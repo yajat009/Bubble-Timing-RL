@@ -7,3 +7,8 @@ scipy==1.17.1
 torch==2.14.1+cu126
 fsspec
 aiohttp
+# Bubbleformer model code (scripts/compare_rollout_timing_v2.py)
+einops
+timm
+transformers
+omegaconf

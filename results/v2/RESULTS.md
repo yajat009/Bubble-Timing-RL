@@ -202,3 +202,80 @@ Against the median:
 - The detector is not validated (T1), and predicted bubbles may have softer edges than simulated ones. The detector-free bubble counts support the result.
 - The heat flux is a proxy on 128 x 128 fields.
 - Bubbleformer's reported accuracy was not reproduced, so a setup error (for example in the input normalization or the conditioning values) cannot be ruled out. Already in frames 105-404 the rollout differs from the simulation: more bubbles in the domain (28.9 against 19.9) and less wall coverage (0.34 against 0.42). Checking the one-step and 10-frame accuracy against the paper's values is the next step before trusting this result.
+
+## 7. GPU tests A-D and a check against the Bubbleformer paper (job 59689741)
+
+`scripts/run_gpu_tests_v2.sbatch` ran tests A-D on one V100 in 64 minutes. All four tests finished. Tables: `accuracy_Twall_97.md`, `rollout_starts_Twall_97.md`, `dwell_times_Twall_97.md`, `window_sweep_Twall_97.md`. Logs: `logs/`.
+
+### Results
+
+**Measured.**
+
+- **A. Short-term accuracy (20 start frames).** Bubbleformer-S is about 3 times better than persistence (repeat the last input frame). Frame 1, relative L2: velx 0.121 against 0.332, vely 0.097 against 0.263. Vapor IoU: 0.875 against 0.756. Frames 6-10: vapor IoU 0.761 against 0.291.
+- **D. Rollouts from 4 more start frames (250, 500, 750, 995; 1,000 frames each).** Every rollout loses activity: 1.4-2.8 departures per 100 frames, against 7.0-8.5 in the simulation over the same frames. Interval W1: 23-49 frames. The mean heat flux is similar or higher (54,000 against 47,100 from start 995).
+- **B. Quiet and active dwell times** (heat flux smoothed over 10 frames, threshold = simulation median). Simulation: mean quiet dwell 17.7 frames, longest 107. Rollouts: mean 28-70, longest up to 621. Quiet-dwell W1 to the simulation: 9-39 frames, against a noise floor of 3.2. The Markov gap (max |P(2L) - P(L)^2|) is small and noisy for both the simulation and the rollouts.
+- **C. Window sweep** (frames until the next departure, 3 seeds). Median baseline 6.55. Window 1: 5.98; 2: 6.36; 5: 6.38; 10: 6.26; 20: 6.45 frames. A longer window does not help.
+
+### Check against the paper
+
+**Source:** the checkpoint's saved settings, and Bubbleformer (arXiv 2507.21244), Table 8 and Section 4.2.
+
+- **Settings match.** The checkpoint uses the same 4 fields in the same order, a 5-frame window, start frame 100, no normalization, full 512 x 512 resolution, and the same 9 conditioning values in the same order. Twall 97 is its validation file. It trained for 250 epochs. It has 28.9M parameters (the paper reports 29.5M).
+- **Short-term error.** The paper reports no 1-10 frame forecast error for subcooled pool boiling, so test A cannot be compared with it directly.
+- **Long rollout, Table 8 (Bubbleformer-S, FC-72, 97 C).** Heat-flux KL divergence: paper 1.06; ours 0.19 over 200 frames and 0.85 over the full rollout, which is consistent. Relative vapor-volume error: paper 2.66; ours 0.15-0.25, about 10 times lower. This difference is not explained: the paper gives no horizon or start frame for Table 8, and the Bubbleformer repository has no evaluation script. Our KL uses the 128 x 128 heat-flux proxy, not the paper's full-resolution heat flux.
+- **Bubbleformer-L.** The paper reports that Bubbleformer-L is much better than S on subcooled boiling (vapor-volume error 0.38 against 2.66 at 97 C).
+
+### What it means
+
+**Interpretation.**
+
+- The setup is correct, so the T6 stall comes from the model, not from a setup error. The stall happens from every start frame.
+- The failure is a rate problem: the rollout is too quiet and stays quiet too long. Longer windows do not help, and the quiet/active switching shows no clear memory. A timing reward on the departure rate, waiting times and dwell times targets this failure directly. A memory head is an ablation, not the main fix.
+- The paper's vapor-volume error for S is much worse than ours, and the paper reports that L is much better. Before RL, check whether Bubbleformer-L also stalls, at Twall 97 and at Twall 107 (also not used in training).
+
+### Limits
+
+- The departure detector is still not checked by hand (T1).
+- The heat flux is a proxy on 128 x 128 fields.
+- One fluid, one held-out wall temperature.
+
+## 8. Bubbleformer-L, and a second held-out wall temperature (Twall 107)
+
+Jobs 59694715 and 59694717, one V100 each, 24 minutes in total. Script: `scripts/run_bubbleformer_l_v2.sbatch`. Tables: `accuracy_Twall_97_L.md`, `rollout_timing_Twall_97_L.md`, `rollout_timing_Twall_107_L.md`, `rollout_timing_Twall_107_S.md`. Twall 107 is not in Bubbleformer's training or validation lists.
+
+**Settings check.** The L checkpoint uses the same data settings as S: the same 4 fields, a 5-frame window, start frame 100, no normalization, the same 9 conditioning values, and 32 training files. It has embedding size 768, 12 heads, 115.3M parameters (the paper reports 115.8M), and 250 epochs of training.
+
+### Results
+
+**Measured.** Departures per 100 frames, frames 105-1999:
+
+| Model | Twall 97 (simulation 8.28) | Twall 107 (simulation 11.7) |
+|---|---|---|
+| Bubbleformer-S | 1.48 | 7.18 |
+| Bubbleformer-L | 2.22 | 1.42 |
+
+Distance from the simulation, with the noise floor (simulation second half against first half) in brackets:
+
+| Statistic | S, Twall 97 | L, Twall 97 | S, Twall 107 | L, Twall 107 |
+|---|---|---|---|---|
+| Interval W1 (frames) | 46.3 (2.08) | 29.9 (2.08) | **5.41 (1.73)** | 58.1 (1.73) |
+| Heat-flux histogram W1 | 3,100 (409) | 8,790 (409) | **590 (1,590)** | 17,700 (1,590) |
+| Heat-flux autocorrelation, RMS | 0.461 (0.119) | 0.577 (0.119) | **0.057 (0.066)** | 0.779 (0.066) |
+| Heat flux around departures, RMS | 2,340 (840) | 7,990 (840) | **1,220 (1,560)** | 15,500 (1,560) |
+| Vapor fraction (simulation) | 0.0225 (0.0263) | 0.0137 (0.0263) | 0.0366 (0.035) | 0.0138 (0.035) |
+
+**L short-term accuracy at Twall 97** (5 start frames) is the same as S: frame-1 relative L2 for velx is 0.120 against 0.332 for persistence, and the vapor IoU is 0.883 against 0.787.
+
+### What it means
+
+**Interpretation.**
+
+- **L also loses bubble activity, by more than S.** At both wall temperatures, L makes 3.7-8 times too few departures, and its vapor fraction is about half of the simulation's. This disagrees with the paper, which reports that L keeps vapor volume much better than S (error 0.38 against 2.66). We have not found the cause. The settings of both checkpoints match the paper's configuration.
+- **S at Twall 107 is the clearest case for a timing reward.** Its heat-flux histogram, autocorrelation and event response are all within the noise floor of the simulation, but it makes 39% too few departures (7.18 against 11.7 per 100 frames). Its interval W1 is 3 times the noise floor. A snapshot reward would pass this rollout. A departure-rate reward would not.
+- **Recommendation:** keep Bubbleformer-S as the backbone. It is better than L in these rollouts, and it is 4 times cheaper to run. Use Twall 107 as a second held-out test, because it isolates the timing error from the snapshot errors.
+
+### Limits
+
+- One rollout per model and wall temperature, from start frame 100.
+- The departure detector is still not checked by hand (T1).
+- The heat flux is a proxy on 128 x 128 fields.

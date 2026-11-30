@@ -13,6 +13,7 @@
 #SBATCH --mem=48G
 #SBATCH --time=06:00:00
 #SBATCH --output=results/posttrain/logs/run_%x_%j.out
+set -euo pipefail   # stop at the first failed step, so no later step reads a missing or stale file
 REWARD=$1; SEED=${2:-0}; NAME=${REWARD}_v2_seed${SEED}
 PY=/pub/ynagaraj/envs/bubble/bin/python
 CKPT=/pub/ynagaraj/bubbleformer_ckpt/Bubbleformer-S-PB-Subcooled.ckpt
@@ -28,6 +29,6 @@ if [ "$SEED" = 0 ]; then
     for T in 97 107; do
         [ $T = 97 ] && NB="96 98" || NB="106 108"
         $PY scripts/eval_posttrain_v2.py --ckpt $CKPT --head $WORK/runs/$NAME/head.pt --twall $T --tag _${REWARD}v2s0
-        $PY scripts/compare_rollout_timing_v2.py --ckpt $CKPT --twall $T --neighbors $NB --tag _${REWARD}v2s0 --out results/posttrain
+        $PY scripts/compare_rollout_timing_v2.py --ckpt $CKPT --twall $T --neighbors $NB --tag _${REWARD}v2s0 --out results/posttrain --require-saved
     done
 fi

@@ -4,6 +4,7 @@
 # Rewards (see posttrain_common.REWARD_TERMS):
 #   R2 = snapshot statistics: heat-flux histogram and vapor fraction;
 #   R3 = timing statistics: departure rate, waiting times between departures, and lengths of quiet periods;
+#   R3d = departure timing only: departure rate and waiting times (no heat-flux term);
 #   R4 = R2 and R3 together.
 #
 # Each iteration:
@@ -52,6 +53,7 @@ parser.add_argument("--work", default="/pub/ynagaraj/bubble_posttrain")
 parser.add_argument("--fixed-starts", type=int, default=12,
                     help="if > 0: draw this many (file, start frame) pairs once and cycle through them, so that the "
                          "reward of the same start can be compared across cycles; 0 = a new random start every iteration")
+parser.add_argument("--pretrained", default=None, help="pretrained head checkpoint; default <work>/head_pretrained.pt")
 parser.add_argument("--name", default=None, help="name of the run folder; default: <reward>_seed<seed>")
 args = parser.parse_args()
 
@@ -61,7 +63,7 @@ torch.manual_seed(args.seed); np.random.seed(args.seed)
 
 # Three copies of the head: the one that is trained, the sampling copy that generates rollouts,
 # and the frozen pretrained head for the lambda_ref term.
-pretrained = torch.load(f"{args.work}/head_pretrained.pt", map_location="cpu")
+pretrained = torch.load(args.pretrained or f"{args.work}/head_pretrained.pt", map_location="cpu")
 normalizer = Normalizer(pretrained["scales"]).to(device)
 train_walls = args.twalls or pretrained["twalls"]
 head = ResidualHead(pretrained["width"]).to(device)

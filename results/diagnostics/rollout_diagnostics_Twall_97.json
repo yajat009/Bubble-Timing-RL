@@ -1,0 +1,366 @@
+{
+ "columns": {
+  "simulation": {
+   "bubbles in domain": 20.670184696569923,
+   "bubbles on wall": 12.461741424802112,
+   "small wall blobs (< 200 px)": 7.430079155672823,
+   "wall vapor coverage": 0.42675587385349917,
+   "wall-row liquid fraction": 0.5444339741173513,
+   "wall-row liquid superheat (Twall - T)": 35.12679672241211,
+   "heat-flux mean": 47267.74266329223,
+   "heat-flux std": 5797.95442829196,
+   "vapor fraction": 0.026300167597063613
+  },
+  "_S (first rollout)": {
+   "bubbles in domain": 7.440633245382585,
+   "bubbles on wall": 5.403693931398417,
+   "small wall blobs (< 200 px)": 2.7097625329815305,
+   "wall vapor coverage": 0.3016349415755748,
+   "wall-row liquid fraction": 0.6625015705490639,
+   "wall-row liquid superheat (Twall - T)": 27.001983642578125,
+   "heat-flux mean": 44218.82558828281,
+   "heat-flux std": 6734.068388696706,
+   "vapor fraction": 0.022501590698564274,
+   "RVV signed, first 200 frames": -0.14017428526895556,
+   "RVV absolute, first 200 frames": 0.17548741064358053,
+   "heat-flux KL (proxy), first 200 frames": 0.012176207381344062,
+   "RVV signed, whole rollout": -0.14132919271297012,
+   "RVV absolute, whole rollout": 0.18764311333173164,
+   "heat-flux KL (proxy), whole rollout": 0.19514874765588253
+  },
+  "_L": {
+   "bubbles in domain": 8.720316622691293,
+   "bubbles on wall": 6.369393139841689,
+   "small wall blobs (< 200 px)": 4.213720316622691,
+   "wall vapor coverage": 0.25141035305942955,
+   "wall-row liquid fraction": 0.736738283703983,
+   "wall-row liquid superheat (Twall - T)": 30.7115535736084,
+   "heat-flux mean": 56006.77174088633,
+   "heat-flux std": 10525.630437161062,
+   "vapor fraction": 0.013679915053234251,
+   "RVV signed, first 200 frames": -0.2022041252708118,
+   "RVV absolute, first 200 frames": 0.20467361718757146,
+   "heat-flux KL (proxy), first 200 frames": 0.026540128836249344,
+   "RVV signed, whole rollout": -0.4650806941029103,
+   "RVV absolute, whole rollout": 0.4653413264951805,
+   "heat-flux KL (proxy), whole rollout": 0.5280280787804496
+  },
+  "_head": {
+   "bubbles in domain": 9.002638522427441,
+   "bubbles on wall": 6.408970976253298,
+   "small wall blobs (< 200 px)": 3.237467018469657,
+   "wall vapor coverage": 0.31926121372031663,
+   "wall-row liquid fraction": 0.6503580851865813,
+   "wall-row liquid superheat (Twall - T)": 28.978342056274414,
+   "heat-flux mean": 46443.79220289699,
+   "heat-flux std": 5552.305069259119,
+   "vapor fraction": 0.019544260231360282,
+   "RVV signed, first 200 frames": -0.12974503087242273,
+   "RVV absolute, first 200 frames": 0.14080816740398003,
+   "heat-flux KL (proxy), first 200 frames": 0.015729347897158515,
+   "RVV signed, whole rollout": -0.24958209683655114,
+   "RVV absolute, whole rollout": 0.25210016088901527,
+   "heat-flux KL (proxy), whole rollout": 0.018553919632278204
+  },
+  "_R2s0": {
+   "bubbles in domain": 11.356200527704486,
+   "bubbles on wall": 6.430079155672823,
+   "small wall blobs (< 200 px)": 4.704485488126649,
+   "wall vapor coverage": 0.2818444528207061,
+   "wall-row liquid fraction": 0.6934351049126775,
+   "wall-row liquid superheat (Twall - T)": 30.996421813964844,
+   "heat-flux mean": 53092.25712131819,
+   "heat-flux std": 6235.478411816641,
+   "vapor fraction": 0.021046023003973242,
+   "RVV signed, first 200 frames": -0.10704235214881702,
+   "RVV absolute, first 200 frames": 0.12004086931442441,
+   "heat-flux KL (proxy), first 200 frames": 0.028815120303205294,
+   "RVV signed, whole rollout": -0.18551442993675224,
+   "RVV absolute, whole rollout": 0.27412999280845607,
+   "heat-flux KL (proxy), whole rollout": 0.4596937855031747
+  },
+  "_R3s0": {
+   "bubbles in domain": 11.37467018469657,
+   "bubbles on wall": 5.300791556728232,
+   "small wall blobs (< 200 px)": 4.189973614775726,
+   "wall vapor coverage": 0.23365686644050762,
+   "wall-row liquid fraction": 0.7418268626711898,
+   "wall-row liquid superheat (Twall - T)": 34.560977935791016,
+   "heat-flux mean": 64055.21280491089,
+   "heat-flux std": 16221.068867636453,
+   "vapor fraction": 0.03018804464617002,
+   "RVV signed, first 200 frames": -0.05378602124973488,
+   "RVV absolute, first 200 frames": 0.08150869689111685,
+   "heat-flux KL (proxy), first 200 frames": 0.05640021639779,
+   "RVV signed, whole rollout": 0.14141703086109417,
+   "RVV absolute, whole rollout": 0.29280568766019477,
+   "heat-flux KL (proxy), whole rollout": 0.7448863778854476
+  }
+ },
+ "blocks": {
+  "simulation": [
+   {
+    "frames": "105-404",
+    "bubbles in domain": 18.45,
+    "bubbles on wall": 11.266666666666667,
+    "wall vapor coverage": 0.40488095238095234
+   },
+   {
+    "frames": "405-704",
+    "bubbles in domain": 18.533333333333335,
+    "bubbles on wall": 10.816666666666666,
+    "wall vapor coverage": 0.4405853174603175
+   },
+   {
+    "frames": "705-1004",
+    "bubbles in domain": 20.45,
+    "bubbles on wall": 12.2,
+    "wall vapor coverage": 0.42848214285714276
+   },
+   {
+    "frames": "1005-1304",
+    "bubbles in domain": 21.3,
+    "bubbles on wall": 12.816666666666666,
+    "wall vapor coverage": 0.4499305555555555
+   },
+   {
+    "frames": "1305-1604",
+    "bubbles in domain": 21.383333333333333,
+    "bubbles on wall": 14.216666666666667,
+    "wall vapor coverage": 0.43621031746031746
+   },
+   {
+    "frames": "1605-1904",
+    "bubbles in domain": 23.35,
+    "bubbles on wall": 12.933333333333334,
+    "wall vapor coverage": 0.4117757936507937
+   },
+   {
+    "frames": "1905-1999",
+    "bubbles in domain": 22.42105263157895,
+    "bubbles on wall": 14.105263157894736,
+    "wall vapor coverage": 0.3909774436090224
+   }
+  ],
+  "_S (first rollout)": [
+   {
+    "frames": "105-404",
+    "bubbles in domain": 11.366666666666667,
+    "bubbles on wall": 7.083333333333333,
+    "wall vapor coverage": 0.32726190476190475
+   },
+   {
+    "frames": "405-704",
+    "bubbles in domain": 7.2,
+    "bubbles on wall": 5.133333333333334,
+    "wall vapor coverage": 0.31082341269841274
+   },
+   {
+    "frames": "705-1004",
+    "bubbles in domain": 5.683333333333334,
+    "bubbles on wall": 5.0,
+    "wall vapor coverage": 0.35154761904761905
+   },
+   {
+    "frames": "1005-1304",
+    "bubbles in domain": 5.566666666666666,
+    "bubbles on wall": 5.15,
+    "wall vapor coverage": 0.32595238095238094
+   },
+   {
+    "frames": "1305-1604",
+    "bubbles in domain": 7.15,
+    "bubbles on wall": 5.416666666666667,
+    "wall vapor coverage": 0.2977579365079365
+   },
+   {
+    "frames": "1605-1904",
+    "bubbles in domain": 7.75,
+    "bubbles on wall": 4.9,
+    "wall vapor coverage": 0.22055555555555553
+   },
+   {
+    "frames": "1905-1999",
+    "bubbles in domain": 7.2105263157894735,
+    "bubbles on wall": 4.578947368421052,
+    "wall vapor coverage": 0.22556390977443616
+   }
+  ],
+  "_L": [
+   {
+    "frames": "105-404",
+    "bubbles in domain": 12.266666666666667,
+    "bubbles on wall": 8.35,
+    "wall vapor coverage": 0.30836309523809524
+   },
+   {
+    "frames": "405-704",
+    "bubbles in domain": 9.966666666666667,
+    "bubbles on wall": 7.466666666666667,
+    "wall vapor coverage": 0.3871825396825397
+   },
+   {
+    "frames": "705-1004",
+    "bubbles in domain": 7.55,
+    "bubbles on wall": 6.25,
+    "wall vapor coverage": 0.3027281746031746
+   },
+   {
+    "frames": "1005-1304",
+    "bubbles in domain": 7.966666666666667,
+    "bubbles on wall": 6.316666666666666,
+    "wall vapor coverage": 0.25915674603174604
+   },
+   {
+    "frames": "1305-1604",
+    "bubbles in domain": 6.733333333333333,
+    "bubbles on wall": 5.0,
+    "wall vapor coverage": 0.16298611111111108
+   },
+   {
+    "frames": "1605-1904",
+    "bubbles in domain": 8.1,
+    "bubbles on wall": 5.366666666666666,
+    "wall vapor coverage": 0.13162698412698415
+   },
+   {
+    "frames": "1905-1999",
+    "bubbles in domain": 7.894736842105263,
+    "bubbles on wall": 4.684210526315789,
+    "wall vapor coverage": 0.11378446115288221
+   }
+  ],
+  "_head": [
+   {
+    "frames": "105-404",
+    "bubbles in domain": 12.45,
+    "bubbles on wall": 7.816666666666666,
+    "wall vapor coverage": 0.36410714285714285
+   },
+   {
+    "frames": "405-704",
+    "bubbles in domain": 10.15,
+    "bubbles on wall": 7.85,
+    "wall vapor coverage": 0.32805555555555554
+   },
+   {
+    "frames": "705-1004",
+    "bubbles in domain": 9.716666666666667,
+    "bubbles on wall": 5.283333333333333,
+    "wall vapor coverage": 0.2964285714285714
+   },
+   {
+    "frames": "1005-1304",
+    "bubbles in domain": 7.45,
+    "bubbles on wall": 6.016666666666667,
+    "wall vapor coverage": 0.2934325396825397
+   },
+   {
+    "frames": "1305-1604",
+    "bubbles in domain": 6.5,
+    "bubbles on wall": 5.483333333333333,
+    "wall vapor coverage": 0.3095734126984127
+   },
+   {
+    "frames": "1605-1904",
+    "bubbles in domain": 8.45,
+    "bubbles on wall": 6.283333333333333,
+    "wall vapor coverage": 0.3082837301587301
+   },
+   {
+    "frames": "1905-1999",
+    "bubbles in domain": 6.7894736842105265,
+    "bubbles on wall": 5.526315789473684,
+    "wall vapor coverage": 0.36879699248120307
+   }
+  ],
+  "_R2s0": [
+   {
+    "frames": "105-404",
+    "bubbles in domain": 11.05,
+    "bubbles on wall": 6.95,
+    "wall vapor coverage": 0.3384920634920635
+   },
+   {
+    "frames": "405-704",
+    "bubbles in domain": 9.8,
+    "bubbles on wall": 5.65,
+    "wall vapor coverage": 0.27267857142857144
+   },
+   {
+    "frames": "705-1004",
+    "bubbles in domain": 10.6,
+    "bubbles on wall": 5.116666666666666,
+    "wall vapor coverage": 0.2667559523809524
+   },
+   {
+    "frames": "1005-1304",
+    "bubbles in domain": 13.433333333333334,
+    "bubbles on wall": 6.816666666666666,
+    "wall vapor coverage": 0.2587003968253968
+   },
+   {
+    "frames": "1305-1604",
+    "bubbles in domain": 14.633333333333333,
+    "bubbles on wall": 7.5,
+    "wall vapor coverage": 0.26976190476190476
+   },
+   {
+    "frames": "1605-1904",
+    "bubbles in domain": 9.216666666666667,
+    "bubbles on wall": 6.666666666666667,
+    "wall vapor coverage": 0.2785019841269841
+   },
+   {
+    "frames": "1905-1999",
+    "bubbles in domain": 9.473684210526315,
+    "bubbles on wall": 6.052631578947368,
+    "wall vapor coverage": 0.30134711779448625
+   }
+  ],
+  "_R3s0": [
+   {
+    "frames": "105-404",
+    "bubbles in domain": 11.383333333333333,
+    "bubbles on wall": 7.816666666666666,
+    "wall vapor coverage": 0.3531845238095238
+   },
+   {
+    "frames": "405-704",
+    "bubbles in domain": 10.583333333333334,
+    "bubbles on wall": 6.816666666666666,
+    "wall vapor coverage": 0.31250992063492067
+   },
+   {
+    "frames": "705-1004",
+    "bubbles in domain": 10.666666666666666,
+    "bubbles on wall": 5.25,
+    "wall vapor coverage": 0.26878968253968255
+   },
+   {
+    "frames": "1005-1304",
+    "bubbles in domain": 14.816666666666666,
+    "bubbles on wall": 5.983333333333333,
+    "wall vapor coverage": 0.2125496031746032
+   },
+   {
+    "frames": "1305-1604",
+    "bubbles in domain": 11.583333333333334,
+    "bubbles on wall": 3.4833333333333334,
+    "wall vapor coverage": 0.15273809523809523
+   },
+   {
+    "frames": "1605-1904",
+    "bubbles in domain": 10.216666666666667,
+    "bubbles on wall": 3.4833333333333334,
+    "wall vapor coverage": 0.1521329365079365
+   },
+   {
+    "frames": "1905-1999",
+    "bubbles in domain": 8.210526315789474,
+    "bubbles on wall": 2.0526315789473686,
+    "wall vapor coverage": 0.07587719298245614
+   }
+  ]
+ }
+}

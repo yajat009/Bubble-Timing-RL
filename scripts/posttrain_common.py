@@ -213,4 +213,4 @@ def reference_statistics(wall_temp, n_frames, data=DATA, n_samples=20, seed=0):
                "quiet_periods": float(np.mean(reference["quiet_periods"])) if len(reference["quiet_periods"]) else 1.0}
     noise_scales = {term: max(float(np.median(values)), 0.05 * typical[term], 1e-6) for term, values in samples.items()}
     return {"statistics": reference, "noise_scales": noise_scales, "quiet_threshold": quiet_threshold,
-            "metadata": metadata}
+            "metadata": metadata, "heat_flux": heat_flux, "vapor_128": vapor_128}

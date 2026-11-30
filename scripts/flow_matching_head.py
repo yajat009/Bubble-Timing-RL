@@ -126,14 +126,48 @@ class Normalizer:
         return (physical / self.residual_std).flatten(1, 2)
 
 
+class NoiseHead(nn.Module):
+    """Baseline with no training: the residual is Gaussian noise, sigma times the true residual std of each field.
+
+    sigma = 1 gives noise with the same per-field size as the backbone's one-step error on the training files.
+    It is white noise on the 128 x 128 grid (no spatial structure), enlarged to 512 x 512 like the head's residual.
+    """
+
+    is_noise = True
+
+    def __init__(self, sigma=1.0):
+        super().__init__()
+        self.sigma = float(sigma)
+
+
+def load_head(spec, device, scales_path):
+    """Return (head, normalizer) for a head spec: 'none', 'noise' or 'noise:<sigma>', or a head checkpoint path.
+
+    scales_path: scales.json from prepare_head_data_v2.py. The noise baseline uses its residual_std.
+    """
+    import json
+    if spec == "none":
+        return None, None
+    if spec.startswith("noise"):
+        sigma = float(spec.split(":", 1)[1]) if ":" in spec else 1.0
+        return NoiseHead(sigma).to(device), Normalizer(json.load(open(scales_path))).to(device)
+    checkpoint = torch.load(spec, map_location="cpu")
+    head = ResidualHead(checkpoint["width"]).to(device).eval()
+    head.load_state_dict(checkpoint["head"])
+    return head, Normalizer(checkpoint["scales"]).to(device)
+
+
 @torch.no_grad()
 def sample_residual(head, condition, steps=8, noise=None):
     """Draw one normalized residual per condition by moving random noise along the head's velocity in Euler steps.
 
     Returns (noise, residual). The rollout code keeps both, because the post-training update needs them.
+    For the NoiseHead baseline, the residual is sigma * noise.
     """
     if noise is None:
         noise = torch.randn(condition.shape[0], RESIDUAL_CHANNELS, *condition.shape[-2:], device=condition.device)
+    if getattr(head, "is_noise", False):
+        return noise, head.sigma * noise
     z = noise
     for k in range(steps):
         tau = torch.full((condition.shape[0],), k / steps, device=condition.device)

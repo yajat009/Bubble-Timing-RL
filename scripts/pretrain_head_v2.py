@@ -20,11 +20,13 @@ parser.add_argument("--epochs", type=int, default=40)
 parser.add_argument("--batch", type=int, default=16)
 parser.add_argument("--lr", type=float, default=2e-4)
 parser.add_argument("--width", type=int, default=64, help="channels of the first U-Net level")
+parser.add_argument("--seed", type=int, default=0, help="seed for the head's initial weights and the batch order")
+parser.add_argument("--out-file", default="head_pretrained.pt", help="file name in --out")
 args = parser.parse_args()
 
 FRAMES, START_FRAME = 5, 100
 device = "cuda" if torch.cuda.is_available() else "cpu"
-torch.manual_seed(0); np.random.seed(0)
+torch.manual_seed(args.seed); np.random.seed(args.seed)
 normalizer = Normalizer(json.load(open(f"{args.head_data}/scales.json"))).to(device)
 
 # Load every window into CPU memory as float16.
@@ -75,9 +77,9 @@ for epoch in range(args.epochs):
                                    for windows in validation_windows.split(args.batch)])
     print(f"epoch {epoch}: train loss {np.mean(train_losses):.4f}, validation loss {validation_loss:.4f}, "
           f"{time.time() - t0:.0f} s", flush=True)
-    torch.manual_seed(epoch + 2)
+    torch.manual_seed(1000 * args.seed + epoch + 2)
 
 os.makedirs(args.out, exist_ok=True)
 torch.save({"head": head.state_dict(), "width": args.width, "scales": normalizer.values, "twalls": args.twalls},
-           f"{args.out}/head_pretrained.pt")
-print("saved", f"{args.out}/head_pretrained.pt")
+           f"{args.out}/{args.out_file}")
+print("saved", f"{args.out}/{args.out_file}")

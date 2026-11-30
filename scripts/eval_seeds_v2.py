@@ -9,14 +9,17 @@
 # Output: <OUT>/eval_seeds.md and eval_seeds.json.
 import argparse, json, os
 import numpy as np, torch
-from flow_matching_head import ResidualHead, Normalizer
+from flow_matching_head import load_head
 from posttrain_common import (DATA, Backbone, load_metadata, run_rollout, rollout_statistics,
                               distances_to_reference, reference_statistics)
 from bubbleformer_io import fluid_params, read_frames
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--ckpt", required=True, help="Bubbleformer-S checkpoint")
-parser.add_argument("--heads", nargs="+", required=True, help="name=path pairs; path none = backbone alone")
+parser.add_argument("--heads", nargs="+", required=True,
+                    help="name=path pairs; path none = backbone alone, noise or noise:<sigma> = Gaussian-noise baseline")
+parser.add_argument("--scales", default="/pub/ynagaraj/bubble_posttrain/head_data/scales.json",
+                    help="scales.json of the head data; the noise baseline uses its residual std")
 parser.add_argument("--twalls", type=int, nargs="+", default=[97, 107])
 parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3])
 parser.add_argument("--frames", type=int, default=1895)
@@ -34,12 +37,7 @@ for wall_temp in args.twalls:
     start = read_frames(args.data, f"Twall_{wall_temp}", START_FRAME, START_FRAME + FRAMES)[None].to(device)
     for spec in args.heads:
         name, path = spec.split("=", 1)
-        head, normalizer = None, None
-        if path != "none":
-            checkpoint = torch.load(path, map_location="cpu")
-            head = ResidualHead(checkpoint["width"]).to(device).eval()
-            head.load_state_dict(checkpoint["head"])
-            normalizer = Normalizer(checkpoint["scales"]).to(device)
+        head, normalizer = load_head(path, device, args.scales)
         rows = []
         for seed in (args.seeds if head is not None else args.seeds[:1]):   # the backbone alone is not random
             torch.manual_seed(seed); np.random.seed(seed)

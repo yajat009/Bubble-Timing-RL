@@ -1,0 +1,65 @@
+Tesla V100-FHHL-16GB, 16384 MiB
+90 {'true_rms': [0.08453098603078504, 0.3104586264440927, 0.026941765012347314, 0.02697903476891881], 'head_rms': [0.026661766061720042, 0.24752060337236303, 0.016510941990104864, 0.016754232762087342], 'between_sample_std': [0.02580106353848991, 0.22948929165981316, 0.016295133951741623, 0.016543340432771673], 'held_out': False}
+98 {'true_rms': [0.14111641126864685, 0.4271104348750245, 0.04744164338730862, 0.04742695641196229], 'head_rms': [0.02743423871447699, 0.33112764736096845, 0.024356092562454877, 0.02445477568897188], 'between_sample_std': [0.026615840852957127, 0.3115816326553683, 0.02408458985325778, 0.02415571659294468], 'held_out': False}
+106 {'true_rms': [0.11231744746224556, 0.5047371667155839, 0.05619802363623303, 0.0560862961574862], 'head_rms': [0.029779884118994005, 0.36537090442416226, 0.029055608391355865, 0.02903774394654526], 'between_sample_std': [0.02837049389515175, 0.34565041902675675, 0.028779110998619555, 0.02867591061744065], 'held_out': False}
+97 {'true_rms': [0.0911771602240735, 0.43926031799755244, 0.053904489334264186, 0.053042253045711245], 'head_rms': [0.027440767597889916, 0.3024056323249046, 0.021777278351845928, 0.02189769702591633], 'between_sample_std': [0.02656202024401744, 0.2830283233892029, 0.02157762082766649, 0.021619315913994748], 'held_out': True}
+107 {'true_rms': [0.16254822557177379, 0.5919896954188537, 0.07870500630377979, 0.07756980037815508], 'head_rms': [0.028350139862051864, 0.38136516401419684, 0.03031131087515019, 0.030380652536119886], 'between_sample_std': [0.02751853697178143, 0.363221715976265, 0.030023754197613547, 0.029990790289035577], 'held_out': True}
+# Head noise size on training and held-out files
+
+Head `/pub/ynagaraj/bubble_posttrain/head_pretrained.pt`. 40 windows per file from true input frames; 4 head samples each. Ratio = head sample RMS / true one-step residual RMS (128 x 128).
+
+| Twall | Held out | dfun: true RMS / ratio | temperature: true RMS / ratio | velx: true RMS / ratio | vely: true RMS / ratio |
+|---|---|---|---|---|---|
+| 90 | no | 0.0845 / 0.32 | 0.31 / 0.80 | 0.0269 / 0.61 | 0.027 / 0.62 |
+| 98 | no | 0.141 / 0.19 | 0.427 / 0.78 | 0.0474 / 0.51 | 0.0474 / 0.52 |
+| 106 | no | 0.112 / 0.27 | 0.505 / 0.72 | 0.0562 / 0.52 | 0.0561 / 0.52 |
+| 97 | yes | 0.0912 / 0.30 | 0.439 / 0.69 | 0.0539 / 0.40 | 0.053 / 0.41 |
+| 107 | yes | 0.163 / 0.17 | 0.592 / 0.64 | 0.0787 / 0.39 | 0.0776 / 0.39 |
+Twall 97, start 100: 5 simulation departures in 50 frames
+Twall 97, start 147: 5 simulation departures in 50 frames
+Twall 97, start 194: 6 simulation departures in 50 frames
+Twall 97, start 241: 7 simulation departures in 50 frames
+Traceback (most recent call last):
+  File "/data/homezvol1/ynagaraj/Bubble-Timing-RL/scripts/short_horizon_events_v2.py", line 69, in <module>
+    else read_frames(args.data, f"Twall_{twall}", s, s + FRAMES))[None].to(device)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/homezvol1/ynagaraj/Bubble-Timing-RL/scripts/bubbleformer_io.py", line 73, in read_frames
+    x = np.stack([f[k][start:stop] for k in FIELDS], axis=1)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/homezvol1/ynagaraj/Bubble-Timing-RL/scripts/bubbleformer_io.py", line 73, in <listcomp>
+    x = np.stack([f[k][start:stop] for k in FIELDS], axis=1)
+                  ~~~~^^^^^^^^^^^^
+  File "h5py/_objects.pyx", line 54, in h5py._objects.with_phil.wrapper
+  File "h5py/_objects.pyx", line 55, in h5py._objects.with_phil.wrapper
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/h5py/_hl/dataset.py", line 872, in __getitem__
+    return self._fast_reader.read(args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "h5py/_objects.pyx", line 54, in h5py._objects.with_phil.wrapper
+  File "h5py/_objects.pyx", line 55, in h5py._objects.with_phil.wrapper
+  File "h5py/_selector.pyx", line 393, in h5py._selector.Reader.read
+  File "h5py/h5fd.pyx", line 159, in h5py.h5fd.H5FD_fileobj_read
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/fsspec/spec.py", line 2207, in readinto
+    data = self.read(out.nbytes)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/fsspec/implementations/http.py", line 649, in read
+    return super().read(length)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/fsspec/spec.py", line 2189, in read
+    out = self.cache._fetch(self.loc, self.loc + length)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/fsspec/caching.py", line 657, in _fetch
+    self.cache = self.fetcher(start, bend)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/fsspec/implementations/http.py", line 704, in async_fetch_range
+    r.raise_for_status()
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/aiohttp/client_reqrep.py", line 842, in raise_for_status
+    raise ClientResponseError(
+aiohttp.client_exceptions.ClientResponseError: 429, message='Too Many Requests', url='https://huggingface.co/datasets/hpcforge/BubbleML_2/resolve/main/PoolBoiling-Subcooled-FC72-2D/Twall_97.hdf5'

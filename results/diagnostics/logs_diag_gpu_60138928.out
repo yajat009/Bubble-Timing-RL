@@ -1,0 +1,54 @@
+Tesla V100-FHHL-16GB, 16384 MiB
+90 {'true_rms': [0.08453098603078504, 0.3104586264440927, 0.026941765012347314, 0.02697903476891881], 'head_rms': [0.026661766061720042, 0.24752060337236303, 0.016510941990104864, 0.016754232762087342], 'between_sample_std': [0.02580106353848991, 0.22948929165981316, 0.016295133951741623, 0.016543340432771673], 'held_out': False}
+98 {'true_rms': [0.14111641126864685, 0.4271104348750245, 0.04744164338730862, 0.04742695641196229], 'head_rms': [0.02743423871447699, 0.33112764736096845, 0.024356092562454877, 0.02445477568897188], 'between_sample_std': [0.026615840852957127, 0.3115816326553683, 0.02408458985325778, 0.02415571659294468], 'held_out': False}
+106 {'true_rms': [0.11231744746224556, 0.5047371667155839, 0.05619802363623303, 0.0560862961574862], 'head_rms': [0.029779884118994005, 0.36537090442416226, 0.029055608391355865, 0.02903774394654526], 'between_sample_std': [0.02837049389515175, 0.34565041902675675, 0.028779110998619555, 0.02867591061744065], 'held_out': False}
+Traceback (most recent call last):
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/fsspec/implementations/http.py", line 447, in _info
+    await _file_info(
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/fsspec/implementations/http.py", line 861, in _file_info
+    r = await session.get(url, allow_redirects=ar, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/aiohttp/client.py", line 900, in _request
+    resp = await handler(req)
+           ^^^^^^^^^^^^^^^^^^
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/aiohttp/client.py", line 878, in _connect_and_send_request
+    await resp.start(conn)
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/aiohttp/client_reqrep.py", line 745, in start
+    message, payload = await protocol.read()  # type: ignore[union-attr]
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/aiohttp/streams.py", line 716, in read
+    await self._waiter
+aiohttp.client_exceptions.ServerDisconnectedError: Server disconnected
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/data/homezvol1/ynagaraj/Bubble-Timing-RL/scripts/heldout_residuals_v2.py", line 49, in <module>
+    else read_frames(args.data, f"Twall_{t}", s, s + FRAMES))[None].to(device)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/homezvol1/ynagaraj/Bubble-Timing-RL/scripts/bubbleformer_io.py", line 71, in read_frames
+    fo = None if os.path.exists(local) else fsspec.open(f"{HF}/{name}.hdf5", "rb", block_size=2**24).open()
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/fsspec/core.py", line 147, in open
+    return self.__enter__()
+           ^^^^^^^^^^^^^^^^
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/fsspec/core.py", line 105, in __enter__
+    f = self.fs.open(self.path, mode=mode)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/fsspec/spec.py", line 1417, in open
+    f = self._open(
+        ^^^^^^^^^^^
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/fsspec/implementations/http.py", line 386, in _open
+    size = size or info.update(self.info(path, **kwargs)) or info["size"]
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/pub/ynagaraj/envs/bubble/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://huggingface.co/datasets/hpcforge/BubbleML_2/resolve/main/PoolBoiling-Subcooled-FC72-2D/Twall_97.hdf5

@@ -1,0 +1,209 @@
+# Departures per Twall, frames 100-2000 (every event counted)
+
+| Twall | Departures | Distinct frames (old count) | Mean interval (frames) | CV |
+|---|---|---|---|---|
+| 86 | 33 | 33 | 26.5 | 0.76 |
+| 88 | 46 | 46 | 39.4 | 0.70 |
+| 90 | 91 | 88 | 20.4 | 0.95 |
+| 92 | 104 | 103 | 18.1 | 0.94 |
+| 94 | 168 | 163 | 11.1 | 0.79 |
+| 96 | 155 | 150 | 12.3 | 0.86 |
+| 97 | 162 | 157 | 11.7 | 0.83 |
+| 98 | 200 | 192 | 9.5 | 0.85 |
+| 100 | 190 | 188 | 10.0 | 0.85 |
+| 102 | 212 | 206 | 9.0 | 0.85 |
+| 104 | 226 | 218 | 8.4 | 0.86 |
+| 106 | 217 | 208 | 8.7 | 0.74 |
+| 108 | 241 | 231 | 7.9 | 0.84 |
+| 110 | 238 | 229 | 8.0 | 0.80 |
+| 112 | 245 | 233 | 7.8 | 0.91 |
+| 114 | 256 | 243 | 7.4 | 0.79 |
+| 116 | 266 | 248 | 7.1 | 0.79 |
+# Bubbleformer rollout vs simulation, Twall 97
+
+Frames 105-1999 (1895 frames, 189.5 time units). Rollout starts from simulation frames 100-104. Checkpoint: `Bubbleformer-S-PB-Subcooled.ckpt`.
+
+| Statistic | Bubbleformer rollout | simulation Twall 97 | simulation, second half vs first half | simulation Twall 96 | simulation Twall 98 |
+|---|---|---|---|---|---|
+| departures | 28 | 162 | 85 | 154 | 199 |
+| departures per 100 frames | 1.48 | 8.55 | 8.97 | 8.13 | 10.5 |
+| mean interval (frames) | 68.3 | 11.7 | 11.1 | 12.4 | 9.46 |
+| interval coefficient of variation | 1.82 | 0.833 | 0.91 | 0.855 | 0.856 |
+| interval distance to simulation (frames) | 46.7 | 0 | 1.98 | 0.98 | 2.16 |
+| heat-flux mean | 4.42e+04 | 4.73e+04 | 4.72e+04 | 4.64e+04 | 4.97e+04 |
+| heat-flux std | 6.73e+03 | 5.8e+03 | 5.75e+03 | 5.54e+03 | 6.21e+03 |
+| heat-flux histogram distance to simulation | 3.1e+03 | 0 | 409 | 909 | 2.48e+03 |
+| heat-flux autocorrelation RMS difference to simulation | 0.461 | 0 | 0.119 | 0.0693 | 0.113 |
+| heat flux around departures, RMS difference to simulation | 2.34e+03 | 0 | 840 | 1.34e+03 | 2.13e+03 |
+| vapor fraction | 0.0225 | 0.0263 | 0.0278 | 0.0258 | 0.0288 |
+# Bubbleformer rollout vs simulation, Twall 97
+
+Frames 105-1999 (1895 frames, 189.5 time units). Rollout starts from simulation frames 100-104. Checkpoint: `Bubbleformer-L-PB-Subcooled.ckpt`.
+
+| Statistic | Bubbleformer rollout | simulation Twall 97 | simulation, second half vs first half | simulation Twall 96 | simulation Twall 98 |
+|---|---|---|---|---|---|
+| departures | 42 | 162 | 85 | 154 | 199 |
+| departures per 100 frames | 2.22 | 8.55 | 8.97 | 8.13 | 10.5 |
+| mean interval (frames) | 44.7 | 11.7 | 11.1 | 12.4 | 9.46 |
+| interval coefficient of variation | 1.42 | 0.833 | 0.91 | 0.855 | 0.856 |
+| interval distance to simulation (frames) | 30.3 | 0 | 1.98 | 0.98 | 2.16 |
+| heat-flux mean | 5.6e+04 | 4.73e+04 | 4.72e+04 | 4.64e+04 | 4.97e+04 |
+| heat-flux std | 1.05e+04 | 5.8e+03 | 5.75e+03 | 5.54e+03 | 6.21e+03 |
+| heat-flux histogram distance to simulation | 8.79e+03 | 0 | 409 | 909 | 2.48e+03 |
+| heat-flux autocorrelation RMS difference to simulation | 0.577 | 0 | 0.119 | 0.0693 | 0.113 |
+| heat flux around departures, RMS difference to simulation | 7.99e+03 | 0 | 840 | 1.34e+03 | 2.13e+03 |
+| vapor fraction | 0.0137 | 0.0263 | 0.0278 | 0.0258 | 0.0288 |
+# Bubbleformer rollout vs simulation, Twall 107
+
+Frames 105-1999 (1895 frames, 189.5 time units). Rollout starts from simulation frames 100-104. Checkpoint: `Bubbleformer-L-PB-Subcooled.ckpt`.
+
+| Statistic | Bubbleformer rollout | simulation Twall 107 | simulation, second half vs first half | simulation Twall 106 | simulation Twall 108 |
+|---|---|---|---|---|---|
+| departures | 27 | 228 | 124 | 217 | 242 |
+| departures per 100 frames | 1.42 | 12 | 13.1 | 11.5 | 12.8 |
+| mean interval (frames) | 69.8 | 8.21 | 7.41 | 8.7 | 7.81 |
+| interval coefficient of variation | 0.992 | 0.817 | 0.803 | 0.742 | 0.843 |
+| interval distance to simulation (frames) | 58.3 | 0 | 1.65 | 0.763 | 0.429 |
+| heat-flux mean | 7.83e+04 | 6.06e+04 | 6.14e+04 | 5.99e+04 | 6.29e+04 |
+| heat-flux std | 1.45e+04 | 7.64e+03 | 7.58e+03 | 6.84e+03 | 7.33e+03 |
+| heat-flux histogram distance to simulation | 1.77e+04 | 0 | 1.59e+03 | 1.01e+03 | 2.31e+03 |
+| heat-flux autocorrelation RMS difference to simulation | 0.779 | 0 | 0.0659 | 0.0416 | 0.0464 |
+| heat flux around departures, RMS difference to simulation | 1.55e+04 | 0 | 1.56e+03 | 1.36e+03 | 1.88e+03 |
+| vapor fraction | 0.0138 | 0.035 | 0.0369 | 0.0344 | 0.0411 |
+# Bubbleformer rollout vs simulation, Twall 107
+
+Frames 105-1999 (1895 frames, 189.5 time units). Rollout starts from simulation frames 100-104. Checkpoint: `Bubbleformer-S-PB-Subcooled.ckpt`.
+
+| Statistic | Bubbleformer rollout | simulation Twall 107 | simulation, second half vs first half | simulation Twall 106 | simulation Twall 108 |
+|---|---|---|---|---|---|
+| departures | 137 | 228 | 124 | 217 | 242 |
+| departures per 100 frames | 7.23 | 12 | 13.1 | 11.5 | 12.8 |
+| mean interval (frames) | 13.8 | 8.21 | 7.41 | 8.7 | 7.81 |
+| interval coefficient of variation | 0.739 | 0.817 | 0.803 | 0.742 | 0.843 |
+| interval distance to simulation (frames) | 5.53 | 0 | 1.65 | 0.763 | 0.429 |
+| heat-flux mean | 6.02e+04 | 6.06e+04 | 6.14e+04 | 5.99e+04 | 6.29e+04 |
+| heat-flux std | 7.36e+03 | 7.64e+03 | 7.58e+03 | 6.84e+03 | 7.33e+03 |
+| heat-flux histogram distance to simulation | 590 | 0 | 1.59e+03 | 1.01e+03 | 2.31e+03 |
+| heat-flux autocorrelation RMS difference to simulation | 0.0568 | 0 | 0.0659 | 0.0416 | 0.0464 |
+| heat flux around departures, RMS difference to simulation | 1.22e+03 | 0 | 1.56e+03 | 1.36e+03 | 1.88e+03 |
+| vapor fraction | 0.0366 | 0.035 | 0.0369 | 0.0344 | 0.0411 |
+start 250: sim 79 departures, rollout 26
+start 500: sim 71 departures, rollout 16
+start 750: sim 77 departures, rollout 28
+start 995: sim 87 departures, rollout 14
+# Bubbleformer rollouts from several start frames, Twall 97
+
+Up to 1000 predicted frames per start. Checkpoint: `Bubbleformer-S-PB-Subcooled.ckpt`.
+
+| Statistic | start 250: sim | start 250: rollout | start 500: sim | start 500: rollout | start 750: sim | start 750: rollout | start 995: sim | start 995: rollout |
+|---|---|---|---|---|---|---|---|---|
+| departures | 79 | 26 | 71 | 16 | 77 | 28 | 87 | 14 |
+| departures per 100 frames | 7.9 | 2.6 | 7.1 | 1.6 | 7.7 | 2.8 | 8.7 | 1.4 |
+| mean interval (frames) | 12.7 | 39.5 | 13.5 | 58.7 | 13.1 | 36.9 | 11.4 | 67.2 |
+| interval CV | 0.722 | 1.07 | 0.738 | 1.09 | 0.841 | 0.771 | 0.903 | 1.18 |
+| interval W1 to sim (frames) | - | 24.5 | - | 40.8 | - | 23.4 | - | 49.1 |
+| heat flux mean | 4.61e+04 | 4.78e+04 | 4.58e+04 | 4.75e+04 | 4.63e+04 | 4.57e+04 | 4.71e+04 | 5.4e+04 |
+| vapor fraction | 0.0258 | 0.0214 | 0.0268 | 0.0167 | 0.0275 | 0.0268 | 0.0277 | 0.0219 |
+# Bubbleformer rollout vs simulation, Twall 97
+
+Frames 105-1999 (1895 frames, 189.5 time units). Rollout starts from simulation frames 100-104. Checkpoint: `Bubbleformer-S-PB-Subcooled.ckpt`.
+
+| Statistic | Bubbleformer rollout | simulation Twall 97 | simulation, second half vs first half | simulation Twall 96 | simulation Twall 98 |
+|---|---|---|---|---|---|
+| departures | 47 | 162 | 85 | 154 | 199 |
+| departures per 100 frames | 2.48 | 8.55 | 8.97 | 8.13 | 10.5 |
+| mean interval (frames) | 40.8 | 11.7 | 11.1 | 12.4 | 9.46 |
+| interval coefficient of variation | 1.38 | 0.833 | 0.91 | 0.855 | 0.856 |
+| interval distance to simulation (frames) | 27 | 0 | 1.98 | 0.98 | 2.16 |
+| heat-flux mean | 4.64e+04 | 4.73e+04 | 4.72e+04 | 4.64e+04 | 4.97e+04 |
+| heat-flux std | 5.55e+03 | 5.8e+03 | 5.75e+03 | 5.54e+03 | 6.21e+03 |
+| heat-flux histogram distance to simulation | 859 | 0 | 409 | 909 | 2.48e+03 |
+| heat-flux autocorrelation RMS difference to simulation | 0.182 | 0 | 0.119 | 0.0693 | 0.113 |
+| heat flux around departures, RMS difference to simulation | 1.77e+03 | 0 | 840 | 1.34e+03 | 2.13e+03 |
+| vapor fraction | 0.0195 | 0.0263 | 0.0278 | 0.0258 | 0.0288 |
+# Bubbleformer rollout vs simulation, Twall 107
+
+Frames 105-1999 (1895 frames, 189.5 time units). Rollout starts from simulation frames 100-104. Checkpoint: `Bubbleformer-S-PB-Subcooled.ckpt`.
+
+| Statistic | Bubbleformer rollout | simulation Twall 107 | simulation, second half vs first half | simulation Twall 106 | simulation Twall 108 |
+|---|---|---|---|---|---|
+| departures | 115 | 228 | 124 | 217 | 242 |
+| departures per 100 frames | 6.07 | 12 | 13.1 | 11.5 | 12.8 |
+| mean interval (frames) | 16.5 | 8.21 | 7.41 | 8.7 | 7.81 |
+| interval coefficient of variation | 1.13 | 0.817 | 0.803 | 0.742 | 0.843 |
+| interval distance to simulation (frames) | 8.04 | 0 | 1.65 | 0.763 | 0.429 |
+| heat-flux mean | 6.45e+04 | 6.06e+04 | 6.14e+04 | 5.99e+04 | 6.29e+04 |
+| heat-flux std | 7.62e+03 | 7.64e+03 | 7.58e+03 | 6.84e+03 | 7.33e+03 |
+| heat-flux histogram distance to simulation | 3.87e+03 | 0 | 1.59e+03 | 1.01e+03 | 2.31e+03 |
+| heat-flux autocorrelation RMS difference to simulation | 0.11 | 0 | 0.0659 | 0.0416 | 0.0464 |
+| heat flux around departures, RMS difference to simulation | 3.42e+03 | 0 | 1.56e+03 | 1.36e+03 | 1.88e+03 |
+| vapor fraction | 0.0259 | 0.035 | 0.0369 | 0.0344 | 0.0411 |
+# Bubbleformer rollout vs simulation, Twall 97
+
+Frames 105-1999 (1895 frames, 189.5 time units). Rollout starts from simulation frames 100-104. Checkpoint: `Bubbleformer-S-PB-Subcooled.ckpt`.
+
+| Statistic | Bubbleformer rollout | simulation Twall 97 | simulation, second half vs first half | simulation Twall 96 | simulation Twall 98 |
+|---|---|---|---|---|---|
+| departures | 69 | 162 | 85 | 154 | 199 |
+| departures per 100 frames | 3.64 | 8.55 | 8.97 | 8.13 | 10.5 |
+| mean interval (frames) | 27.8 | 11.7 | 11.1 | 12.4 | 9.46 |
+| interval coefficient of variation | 0.785 | 0.833 | 0.91 | 0.855 | 0.856 |
+| interval distance to simulation (frames) | 16 | 0 | 1.98 | 0.98 | 2.16 |
+| heat-flux mean | 5.31e+04 | 4.73e+04 | 4.72e+04 | 4.64e+04 | 4.97e+04 |
+| heat-flux std | 6.24e+03 | 5.8e+03 | 5.75e+03 | 5.54e+03 | 6.21e+03 |
+| heat-flux histogram distance to simulation | 5.82e+03 | 0 | 409 | 909 | 2.48e+03 |
+| heat-flux autocorrelation RMS difference to simulation | 0.192 | 0 | 0.119 | 0.0693 | 0.113 |
+| heat flux around departures, RMS difference to simulation | 6.68e+03 | 0 | 840 | 1.34e+03 | 2.13e+03 |
+| vapor fraction | 0.021 | 0.0263 | 0.0278 | 0.0258 | 0.0288 |
+# Bubbleformer rollout vs simulation, Twall 107
+
+Frames 105-1999 (1895 frames, 189.5 time units). Rollout starts from simulation frames 100-104. Checkpoint: `Bubbleformer-S-PB-Subcooled.ckpt`.
+
+| Statistic | Bubbleformer rollout | simulation Twall 107 | simulation, second half vs first half | simulation Twall 106 | simulation Twall 108 |
+|---|---|---|---|---|---|
+| departures | 102 | 228 | 124 | 217 | 242 |
+| departures per 100 frames | 5.38 | 12 | 13.1 | 11.5 | 12.8 |
+| mean interval (frames) | 18.7 | 8.21 | 7.41 | 8.7 | 7.81 |
+| interval coefficient of variation | 0.803 | 0.817 | 0.803 | 0.742 | 0.843 |
+| interval distance to simulation (frames) | 10.3 | 0 | 1.65 | 0.763 | 0.429 |
+| heat-flux mean | 6.27e+04 | 6.06e+04 | 6.14e+04 | 5.99e+04 | 6.29e+04 |
+| heat-flux std | 7.72e+03 | 7.64e+03 | 7.58e+03 | 6.84e+03 | 7.33e+03 |
+| heat-flux histogram distance to simulation | 2.12e+03 | 0 | 1.59e+03 | 1.01e+03 | 2.31e+03 |
+| heat-flux autocorrelation RMS difference to simulation | 0.0665 | 0 | 0.0659 | 0.0416 | 0.0464 |
+| heat flux around departures, RMS difference to simulation | 2.29e+03 | 0 | 1.56e+03 | 1.36e+03 | 1.88e+03 |
+| vapor fraction | 0.0224 | 0.035 | 0.0369 | 0.0344 | 0.0411 |
+# Bubbleformer rollout vs simulation, Twall 97
+
+Frames 105-1999 (1895 frames, 189.5 time units). Rollout starts from simulation frames 100-104. Checkpoint: `Bubbleformer-S-PB-Subcooled.ckpt`.
+
+| Statistic | Bubbleformer rollout | simulation Twall 97 | simulation, second half vs first half | simulation Twall 96 | simulation Twall 98 |
+|---|---|---|---|---|---|
+| departures | 68 | 162 | 85 | 154 | 199 |
+| departures per 100 frames | 3.59 | 8.55 | 8.97 | 8.13 | 10.5 |
+| mean interval (frames) | 26.8 | 11.7 | 11.1 | 12.4 | 9.46 |
+| interval coefficient of variation | 0.822 | 0.833 | 0.91 | 0.855 | 0.856 |
+| interval distance to simulation (frames) | 14.8 | 0 | 1.98 | 0.98 | 2.16 |
+| heat-flux mean | 6.41e+04 | 4.73e+04 | 4.72e+04 | 4.64e+04 | 4.97e+04 |
+| heat-flux std | 1.62e+04 | 5.8e+03 | 5.75e+03 | 5.54e+03 | 6.21e+03 |
+| heat-flux histogram distance to simulation | 1.68e+04 | 0 | 409 | 909 | 2.48e+03 |
+| heat-flux autocorrelation RMS difference to simulation | 0.705 | 0 | 0.119 | 0.0693 | 0.113 |
+| heat flux around departures, RMS difference to simulation | 1.53e+04 | 0 | 840 | 1.34e+03 | 2.13e+03 |
+| vapor fraction | 0.0302 | 0.0263 | 0.0278 | 0.0258 | 0.0288 |
+# Bubbleformer rollout vs simulation, Twall 107
+
+Frames 105-1999 (1895 frames, 189.5 time units). Rollout starts from simulation frames 100-104. Checkpoint: `Bubbleformer-S-PB-Subcooled.ckpt`.
+
+| Statistic | Bubbleformer rollout | simulation Twall 107 | simulation, second half vs first half | simulation Twall 106 | simulation Twall 108 |
+|---|---|---|---|---|---|
+| departures | 173 | 228 | 124 | 217 | 242 |
+| departures per 100 frames | 9.13 | 12 | 13.1 | 11.5 | 12.8 |
+| mean interval (frames) | 10.9 | 8.21 | 7.41 | 8.7 | 7.81 |
+| interval coefficient of variation | 0.883 | 0.817 | 0.803 | 0.742 | 0.843 |
+| interval distance to simulation (frames) | 2.67 | 0 | 1.65 | 0.763 | 0.429 |
+| heat-flux mean | 6.54e+04 | 6.06e+04 | 6.14e+04 | 5.99e+04 | 6.29e+04 |
+| heat-flux std | 9.63e+03 | 7.64e+03 | 7.58e+03 | 6.84e+03 | 7.33e+03 |
+| heat-flux histogram distance to simulation | 4.85e+03 | 0 | 1.59e+03 | 1.01e+03 | 2.31e+03 |
+| heat-flux autocorrelation RMS difference to simulation | 0.32 | 0 | 0.0659 | 0.0416 | 0.0464 |
+| heat flux around departures, RMS difference to simulation | 4.31e+03 | 0 | 1.56e+03 | 1.36e+03 | 1.88e+03 |
+| vapor fraction | 0.0396 | 0.035 | 0.0369 | 0.0344 | 0.0411 |
+done; review with: git diff --stat results/

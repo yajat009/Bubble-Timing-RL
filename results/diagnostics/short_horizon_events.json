@@ -1,0 +1,72 @@
+{
+ "97": {
+  "10": {
+   "hits": 26,
+   "misses": 12,
+   "false alarms": 7,
+   "precision": 0.7878787878787878,
+   "recall": 0.6842105263157895,
+   "count ratio": 0.868421052631579,
+   "rel L2 dfun": 0.04037945800228045,
+   "rel L2 temperature": 0.01155020627193153,
+   "vapor IoU": 0.8088101591485657
+  },
+  "20": {
+   "hits": 39,
+   "misses": 35,
+   "false alarms": 31,
+   "precision": 0.5571428571428572,
+   "recall": 0.527027027027027,
+   "count ratio": 0.9459459459459459,
+   "rel L2 dfun": 0.07213636254891753,
+   "rel L2 temperature": 0.01669450323097408,
+   "vapor IoU": 0.7066035456504903
+  },
+  "50": {
+   "hits": 50,
+   "misses": 127,
+   "false alarms": 88,
+   "precision": 0.36231884057971014,
+   "recall": 0.2824858757062147,
+   "count ratio": 0.7796610169491526,
+   "rel L2 dfun": 0.14984240792691708,
+   "rel L2 temperature": 0.027387834945693613,
+   "vapor IoU": 0.46689108008240365
+  }
+ },
+ "107": {
+  "10": {
+   "hits": 32,
+   "misses": 15,
+   "false alarms": 17,
+   "precision": 0.6530612244897959,
+   "recall": 0.6808510638297872,
+   "count ratio": 1.0425531914893618,
+   "rel L2 dfun": 0.038680937327444556,
+   "rel L2 temperature": 0.015396045590750872,
+   "vapor IoU": 0.8117302710408787
+  },
+  "20": {
+   "hits": 43,
+   "misses": 48,
+   "false alarms": 41,
+   "precision": 0.5119047619047619,
+   "recall": 0.4725274725274725,
+   "count ratio": 0.9230769230769231,
+   "rel L2 dfun": 0.06428151105064898,
+   "rel L2 temperature": 0.02281788131222129,
+   "vapor IoU": 0.703007070067332
+  },
+  "50": {
+   "hits": 58,
+   "misses": 192,
+   "false alarms": 135,
+   "precision": 0.3005181347150259,
+   "recall": 0.232,
+   "count ratio": 0.772,
+   "rel L2 dfun": 0.14632317842915654,
+   "rel L2 temperature": 0.03621167833916843,
+   "vapor IoU": 0.4561331381602572
+  }
+ }
+}

@@ -25,6 +25,7 @@ import numpy as np, torch, h5py, fsspec
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from detect_departures import find_departures
+from bubbleformer_io import FIELDS, load_model, fluid_params, read_frames   # one copy of the loading code
 
 p = argparse.ArgumentParser()
 p.add_argument("--ckpt", required=True)
@@ -35,10 +36,12 @@ p.add_argument("--data", default="/pub/ynagaraj/bubbleml2/PoolBoiling-Subcooled-
 p.add_argument("--out", default="results/v2")
 p.add_argument("--tag", default="", help="suffix for output and rollout file names, for example _L for Bubbleformer-L")
 p.add_argument("--force", action="store_true", help="run the rollout again even if its files exist")
+p.add_argument("--require-saved", action="store_true",
+               help="stop with an error if the rollout files do not exist, instead of running a backbone-only rollout. "
+                    "Use it for head rollouts made by eval_posttrain_v2.py, so a failed head rollout is never replaced "
+                    "by a backbone rollout under the head's tag")
 args = p.parse_args()
 
-HF = "https://huggingface.co/datasets/hpcforge/BubbleML_2/resolve/main/PoolBoiling-Subcooled-FC72-2D"
-FIELDS = ["dfun", "temperature", "velx", "vely"]   # Bubbleformer's fields, in its order
 W, START = 5, 100                                  # Bubbleformer's time window and start frame
 POOL = 4                                           # 512 -> 128, as in download_bubbleml_v2.py
 MAX_LAG = 100                                      # frames (10 time units) for the autocorrelation
@@ -51,66 +54,9 @@ frames = range(first, first + args.frames)
 
 # ---------- 1-2. Rollout ----------
 
-def load_model(path, device):
-    """Build the model from a Bubbleformer checkpoint, as in Bubbleformer's scripts/inference.py."""
-    from bubbleformer.models import get_model
-    import importlib, pickle, types, torch._weights_only_unpickler as wu
-    # Load safely: the file may create only allow-listed classes, so it cannot run other code while it is read.
-    # torch's weights_only=True loader cannot be used, because it cannot fill the defaultdict in this checkpoint.
-    # The allow list is torch's own safe list plus the classes this checkpoint needs for its omegaconf settings
-    # (listed by torch.serialization.get_unsafe_globals_in_checkpoint).
-    extra = ["omegaconf.listconfig.ListConfig", "omegaconf.dictconfig.DictConfig", "omegaconf.base.ContainerMetadata",
-             "omegaconf.base.Metadata", "omegaconf.nodes.AnyNode", "collections.defaultdict", "typing.Any",
-             "builtins.list", "builtins.dict", "builtins.int"]
-    allowed = dict(wu._get_allowed_globals())
-    for key in extra:
-        mod, attr = key.rsplit(".", 1)
-        allowed[key] = getattr(importlib.import_module(mod), attr)
-
-    import _compat_pickle
-
-    class Restricted(pickle.Unpickler):
-        def find_class(self, module, name):
-            # Old pickle protocols use Python 2 names (for example __builtin__.dict). Translate them first,
-            # as the standard unpickler does.
-            if (module, name) in _compat_pickle.NAME_MAPPING:
-                module, name = _compat_pickle.NAME_MAPPING[(module, name)]
-            elif module in _compat_pickle.IMPORT_MAPPING:
-                module = _compat_pickle.IMPORT_MAPPING[module]
-            key = f"{module}.{name}"
-            if key not in allowed:
-                raise pickle.UnpicklingError(f"checkpoint uses a class that is not allowed: {key}")
-            return allowed[key]
-
-    restricted = types.SimpleNamespace(Unpickler=Restricted, load=pickle.load, __name__="restricted_pickle")
-    checkpoint = torch.load(path, map_location="cpu", weights_only=False, pickle_module=restricted)
-    hyper_params = checkpoint["hyper_parameters"]
-    params = dict(hyper_params["model_cfg"]["params"])
-    params["input_fields"] = len(hyper_params["data_cfg"]["input_fields"])
-    params["output_fields"] = len(hyper_params["data_cfg"]["output_fields"])
-    params["time_window"] = hyper_params["data_cfg"]["time_window"]
-    model = get_model(hyper_params["model_cfg"]["name"], **params)
-    model.load_state_dict({k[len("model."):]: v for k, v in checkpoint["state_dict"].items()})  # drop the Lightning prefix
-    field_shift, field_scale = hyper_params["normalization_constants"]
-    return model.to(device).eval(), field_shift, field_scale
-
-
-def fluid_params(metadata):
-    """The 9 conditioning values, in the order of Bubbleformer's BubbleForecast dataset."""
-    h = metadata["heater"]
-    return torch.tensor([[metadata["inv_reynolds"], metadata["cpgas"], metadata["mugas"], metadata["rhogas"], metadata["thcogas"],
-                          metadata["stefan"], metadata["prandtl"], h["nucWaitTime"], h["wallTemp"]]], dtype=torch.float32)
-
-
 def initial_frames():
     """Frames START ... START+W-1 of the 4 fields at 512 x 512, shape (W, 4, 512, 512)."""
-    local = f"{args.data}/{name}.hdf5"
-    remote_file = None if os.path.exists(local) else fsspec.open(f"{HF}/{name}.hdf5", "rb", block_size=2**24).open()
-    with h5py.File(local if remote_file is None else remote_file) as f:
-        x = np.stack([f[k][START:START + W] for k in FIELDS], axis=1)
-    if remote_file is not None:
-        remote_file.close()
-    return torch.from_numpy(x.astype(np.float32))
+    return read_frames(args.data, name, START, START + W)
 
 
 def average_cells(frames):
@@ -172,9 +118,11 @@ def autocorrelation(flux):
 def timing_statistics(vapor, fields, metadata, frame_dt):
     """All statistics for one stretch of frames. Departure frames are relative to the stretch."""
     events, _ = find_departures(vapor, frame_dt)
-    departures = np.array(sorted({t for t, _ in events}))
+    # Keep every event: several bubbles can leave in the same frame (a 0-frame waiting time is real).
+    departures = np.sort(np.array([t for t, _ in events], dtype=int))
     flux = heat_flux(fields, metadata)
-    usable = departures[(departures >= BEFORE) & (departures + AFTER < len(flux))]
+    usable = np.unique(departures)  # each frame once for the event-triggered average
+    usable = usable[(usable >= BEFORE) & (usable + AFTER < len(flux))]
     response = np.mean([flux[d - BEFORE:d + AFTER] for d in usable], axis=0) if len(usable) else np.full(BEFORE + AFTER, np.nan)
     intervals = np.diff(departures)
     return {"departures": departures, "intervals": intervals, "flux": flux, "autocorrelation": autocorrelation(flux), "response": response,
@@ -221,6 +169,8 @@ def simulation_statistics(twall, frame_slice):
 T_total = np.load(f"{args.data}/{name}_vapor.npy", mmap_mode="r").shape[0]
 frame_dt = (meta["t_final"] - meta["t_initial"]) / (T_total - 1)
 vapor_path, fields_path = f"{args.data}/{name}_rollout{args.tag}_vapor.npy", f"{args.data}/{name}_rollout{args.tag}_fields128.npy"
+if args.require_saved and not os.path.exists(vapor_path):
+    raise SystemExit(f"{vapor_path} does not exist; run eval_posttrain_v2.py with --tag {args.tag} first")
 if args.force or not os.path.exists(vapor_path):
     rollout(vapor_path, fields_path)
 roll_vapor, roll_fields = np.load(vapor_path), np.load(fields_path)

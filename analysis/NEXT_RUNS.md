@@ -1,0 +1,58 @@
+# Next runs on HPC3 (Nov 30 - Dec 11)
+
+Run everything from the repo root on HPC3, after `git pull`. Each step lists its job, its cost, what it writes,
+and what to look at. Steps 1-4 use only files that already exist on `/pub`. Steps 1, 2 and 3 can be submitted
+together. Exp 5 should wait for steps 1-4 (see "Gate" below).
+
+All scripts were tested end to end on small synthetic data, with a fake backbone for the GPU scripts.
+They have not yet run on the real files.
+
+| # | What | Command | Cost | Output |
+|---|---|---|---|---|
+| 1 | Recompute the tables with the fixed departure count | `sbatch scripts/recompute_tables_v2.sbatch` | about 1-2 h, no new rollouts | overwrites `results/v2/*.md`, `results/posttrain/rollout_timing_*.md`; new `results/v2/departure_table.md` |
+| 2 | R3 wall diagnostics, Table 8 comparison (RVV, KL), Exp 2 reward sanity, Exp 1 clips | `sbatch scripts/diagnostics_cpu.sbatch` | about 1-2 h, CPU work | `results/diagnostics/rollout_diagnostics_Twall_{97,107}.md`, `reward_sanity.md`, `results/exp1_labels/` |
+| 3 | Held-out head-noise check, Exp 3 short-horizon event audit | `sbatch scripts/diagnostics_gpu.sbatch` | about 1-2 GPU-h | `results/diagnostics/heldout_residuals.md`, `short_horizon_events.md`, `short_horizon_events_head.md` |
+| 4 | Exp 1 labeling (you, by hand) | copy `results/exp1_labels/` to your Mac, fill `labels.csv`, then `python scripts/score_labels_v2.py` | about 1-2 h of labeling | `results/exp1_labels/score.md` |
+| 5a | Exp 5: 3 independent pretrained heads | `sbatch --array=0-2 scripts/exp5_pretrain.sbatch` | 3 x about 0.5 GPU-h | `/pub/.../head_pretrained_s{0,1,2}.pt` |
+| 5b | Exp 5: R3d and R4, 3 seeds each | `for R in R3d R4; do for S in 0 1 2; do sbatch -J e5-$R-s$S scripts/exp5_run.sbatch $R $S; done; done` | 6 x about 4 GPU-h | `results/posttrain/exp5/eval_<R>_s<S>/` |
+| 5c | Exp 5 (optional): R2, 3 seeds, for the Pareto plot | the same loop with `R2` | 3 x about 4 GPU-h | same |
+| 5d | Exp 5: baselines (S alone, 3 pretrained heads, Gaussian noise at sigma 1 and 0.5) | `sbatch scripts/exp5_baselines.sbatch` | about 1 GPU-h | `results/posttrain/exp5/eval_baselines/` |
+| 5e | Exp 5 summary and Pareto plot | `python scripts/summarize_exp5_v2.py` | seconds | `results/posttrain/exp5/summary.md`, `pareto.png` |
+
+Jobs 5b-5d need the heads from 5a: submit them with `--dependency=afterok:<5a job id>`, or after 5a finishes.
+
+## What each result decides
+
+1. **Recompute.** Rates rise by 0-7%. If any conclusion in `results/v2/RESULTS.md` changes, update the text.
+2. **R3 diagnostics.** In `rollout_diagnostics_Twall_97.md`, compare `_R3s0` with `_head`:
+   - many more `small wall blobs` with no more `bubbles on wall` -> the detector is being gamed;
+   - higher `wall-row liquid fraction` or `liquid superheat` -> R3 heats the wall (through the quiet-period term).
+   The RVV and KL rows give the exact Table 8 comparison for S and L (signed and absolute, 200 frames and whole rollout).
+3. **Exp 2.** Pass: R3d and R3 penalize drop, duplicate and stretch by more than 2 noise scales; `shift` near 0 is the
+   expected blind spot (write it in the paper). If R3d fails on duplicate, the waiting-time term needs more weight.
+4. **Held-out noise.** Ratio clearly below 1 at Twall 97 and 107 (and about 1 at 90, 98, 106) -> the head is
+   under-dispersed on held-out files; say so in Limitations, and expect the noise baseline to do relatively well.
+5. **Exp 3.** The key figure: recall and precision of departures against field error at 10, 20 and 50 frames.
+6. **Exp 1.** Pass: precision and recall >= 0.85 within 3 frames, separately for simulation and rollout clips.
+
+## Gate for Exp 5 (from the Nov 26 plan)
+
+Run 5b-5e only if Exp 1 passes on rollout clips and Exp 2 passes for R3d. If Exp 1 fails on rollouts, fix the
+detector first, because every Exp 5 number depends on it. Steps 5a and 5d can run before the gate (they are cheap
+and do not use the reward).
+
+## Exp 5 win rule (fixed before running)
+
+A reward wins if it beats every baseline (S, pretrained head, noise sigma 1 and 0.5) by more than 2 std on both
+departure-rate error and waiting-time W1, at both Twall 97 and 107, with a heat-flux histogram W1 at most 1.5 times
+the pretrained head's. `summarize_exp5_v2.py` applies it. The std is over the 3 training seeds (each from its own
+pretrained head), not over evaluation rollouts.
+
+## Code changes behind these runs
+
+- `flow_matching_head.py`: `NoiseHead` (Gaussian-noise baseline) and `load_head` (`none`, `noise[:sigma]`, or a path).
+- `eval_posttrain_v2.py`, `eval_seeds_v2.py`: accept `noise[:sigma]` heads (`--scales` gives the residual size).
+- `pretrain_head_v2.py`: `--seed` and `--out-file`. `posttrain_v2.py`: `--pretrained`.
+- `posttrain_common.reference_statistics` also returns the simulation's heat flux and coarse vapor mask.
+- Not included (after Dec 11): trained non-RL baselines (multi-step fine-tuning, event-weighted flow matching),
+  Exp 4 (probabilistic probe), a second regime or an extrapolative Twall.

@@ -55,9 +55,10 @@ for t in args.twalls:
 
     vapor = np.load(f"{args.data}/Twall_{t}_vapor.npy", mmap_mode="r")
     vapor_128 = np.stack([vapor[k].reshape(128, 4, 128, 4).mean(axis=(1, 3)) > 0.5 for k in range(FIRST_PREDICTED, len(vapor))])
-    coarse_count = len({frame for frame, _ in find_departures(vapor_128, FRAME_DT, cell=4)[0]})
+    coarse_count = len(find_departures(vapor_128, FRAME_DT, cell=4)[0])
     full_frames_departures = np.load(f"results/v2/departure_frames_Twall_{t}.npy")
-    full_count = int((full_frames_departures >= FIRST_PREDICTED).sum())
+    full_events = np.load(f"results/v2/departure_events_Twall_{t}.npy")
+    full_count = int((full_events[:, 0] >= FIRST_PREDICTED).sum())
     print(f"Twall {t}: {len(window_starts)} windows; departures from frame {FIRST_PREDICTED}: "
           f"coarse detector {coarse_count}, full-resolution detector {full_count}", flush=True)
 

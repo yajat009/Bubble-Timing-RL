@@ -1,0 +1,186 @@
+/pub/ynagaraj/bubbleml2/PoolBoiling-Subcooled-FC72-2D/Twall_107.hdf5
+/pub/ynagaraj/bubbleml2/PoolBoiling-Subcooled-FC72-2D/Twall_97.hdf5
+Twall 97, start 100: 5 simulation departures in 50 frames
+Twall 97, start 147: 5 simulation departures in 50 frames
+Twall 97, start 194: 6 simulation departures in 50 frames
+Twall 97, start 241: 7 simulation departures in 50 frames
+Twall 97, start 289: 3 simulation departures in 50 frames
+Twall 97, start 336: 5 simulation departures in 50 frames
+Twall 97, start 383: 7 simulation departures in 50 frames
+Twall 97, start 431: 1 simulation departures in 50 frames
+Twall 97, start 478: 5 simulation departures in 50 frames
+Twall 97, start 525: 2 simulation departures in 50 frames
+Twall 97, start 573: 5 simulation departures in 50 frames
+Twall 97, start 620: 4 simulation departures in 50 frames
+Twall 97, start 667: 2 simulation departures in 50 frames
+Twall 97, start 715: 6 simulation departures in 50 frames
+Twall 97, start 762: 5 simulation departures in 50 frames
+Twall 97, start 809: 3 simulation departures in 50 frames
+Twall 97, start 856: 5 simulation departures in 50 frames
+Twall 97, start 904: 4 simulation departures in 50 frames
+Twall 97, start 951: 4 simulation departures in 50 frames
+Twall 97, start 998: 2 simulation departures in 50 frames
+Twall 97, start 1046: 4 simulation departures in 50 frames
+Twall 97, start 1093: 4 simulation departures in 50 frames
+Twall 97, start 1140: 5 simulation departures in 50 frames
+Twall 97, start 1188: 4 simulation departures in 50 frames
+Twall 97, start 1235: 1 simulation departures in 50 frames
+Twall 97, start 1282: 3 simulation departures in 50 frames
+Twall 97, start 1330: 4 simulation departures in 50 frames
+Twall 97, start 1377: 3 simulation departures in 50 frames
+Twall 97, start 1424: 4 simulation departures in 50 frames
+Twall 97, start 1471: 1 simulation departures in 50 frames
+Twall 97, start 1519: 3 simulation departures in 50 frames
+Twall 97, start 1566: 4 simulation departures in 50 frames
+Twall 97, start 1613: 9 simulation departures in 50 frames
+Twall 97, start 1661: 5 simulation departures in 50 frames
+Twall 97, start 1708: 3 simulation departures in 50 frames
+Twall 97, start 1755: 5 simulation departures in 50 frames
+Twall 97, start 1803: 9 simulation departures in 50 frames
+Twall 97, start 1850: 8 simulation departures in 50 frames
+Twall 97, start 1897: 8 simulation departures in 50 frames
+Twall 97, start 1945: 4 simulation departures in 50 frames
+Twall 107, start 100: 2 simulation departures in 50 frames
+Twall 107, start 147: 7 simulation departures in 50 frames
+Twall 107, start 194: 6 simulation departures in 50 frames
+Twall 107, start 241: 10 simulation departures in 50 frames
+Twall 107, start 289: 6 simulation departures in 50 frames
+Twall 107, start 336: 5 simulation departures in 50 frames
+Twall 107, start 383: 6 simulation departures in 50 frames
+Twall 107, start 431: 5 simulation departures in 50 frames
+Twall 107, start 478: 4 simulation departures in 50 frames
+Twall 107, start 525: 9 simulation departures in 50 frames
+Twall 107, start 573: 3 simulation departures in 50 frames
+Twall 107, start 620: 5 simulation departures in 50 frames
+Twall 107, start 667: 2 simulation departures in 50 frames
+Twall 107, start 715: 3 simulation departures in 50 frames
+Twall 107, start 762: 6 simulation departures in 50 frames
+Twall 107, start 809: 5 simulation departures in 50 frames
+Twall 107, start 856: 7 simulation departures in 50 frames
+Twall 107, start 904: 9 simulation departures in 50 frames
+Twall 107, start 951: 7 simulation departures in 50 frames
+Twall 107, start 998: 6 simulation departures in 50 frames
+Twall 107, start 1046: 6 simulation departures in 50 frames
+Twall 107, start 1093: 5 simulation departures in 50 frames
+Twall 107, start 1140: 9 simulation departures in 50 frames
+Twall 107, start 1188: 5 simulation departures in 50 frames
+Twall 107, start 1235: 11 simulation departures in 50 frames
+Twall 107, start 1282: 7 simulation departures in 50 frames
+Twall 107, start 1330: 9 simulation departures in 50 frames
+Twall 107, start 1377: 8 simulation departures in 50 frames
+Twall 107, start 1424: 7 simulation departures in 50 frames
+Twall 107, start 1471: 15 simulation departures in 50 frames
+Twall 107, start 1519: 7 simulation departures in 50 frames
+Twall 107, start 1566: 5 simulation departures in 50 frames
+Twall 107, start 1613: 5 simulation departures in 50 frames
+Twall 107, start 1661: 6 simulation departures in 50 frames
+Twall 107, start 1708: 8 simulation departures in 50 frames
+Twall 107, start 1755: 6 simulation departures in 50 frames
+Twall 107, start 1803: 8 simulation departures in 50 frames
+Twall 107, start 1850: 4 simulation departures in 50 frames
+Twall 107, start 1897: 2 simulation departures in 50 frames
+Twall 107, start 1945: 4 simulation departures in 50 frames
+# Experiment 3: departures and field accuracy in short rollouts (head: none)
+
+40 start states per Twall, 1 rollout(s) per start. Departures match within 2 frames and 10 px. Field errors are means over the frames up to the horizon.
+
+| Twall | Horizon (frames) | hits | misses | false alarms | precision | recall | count ratio | rel L2 dfun | rel L2 temperature | vapor IoU |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 97 | 10 | 26 | 12 | 7 | 0.788 | 0.684 | 0.868 | 0.0404 | 0.0116 | 0.809 |
+| 97 | 20 | 39 | 35 | 31 | 0.557 | 0.527 | 0.946 | 0.0721 | 0.0167 | 0.707 |
+| 97 | 50 | 50 | 127 | 88 | 0.362 | 0.282 | 0.78 | 0.15 | 0.0274 | 0.467 |
+| 107 | 10 | 32 | 15 | 17 | 0.653 | 0.681 | 1.04 | 0.0387 | 0.0154 | 0.812 |
+| 107 | 20 | 43 | 48 | 41 | 0.512 | 0.473 | 0.923 | 0.0643 | 0.0228 | 0.703 |
+| 107 | 50 | 58 | 192 | 135 | 0.301 | 0.232 | 0.772 | 0.146 | 0.0362 | 0.456 |
+Twall 97, start 100: 5 simulation departures in 50 frames
+Twall 97, start 147: 5 simulation departures in 50 frames
+Twall 97, start 194: 6 simulation departures in 50 frames
+Twall 97, start 241: 7 simulation departures in 50 frames
+Twall 97, start 289: 3 simulation departures in 50 frames
+Twall 97, start 336: 5 simulation departures in 50 frames
+Twall 97, start 383: 7 simulation departures in 50 frames
+Twall 97, start 431: 1 simulation departures in 50 frames
+Twall 97, start 478: 5 simulation departures in 50 frames
+Twall 97, start 525: 2 simulation departures in 50 frames
+Twall 97, start 573: 5 simulation departures in 50 frames
+Twall 97, start 620: 4 simulation departures in 50 frames
+Twall 97, start 667: 2 simulation departures in 50 frames
+Twall 97, start 715: 6 simulation departures in 50 frames
+Twall 97, start 762: 5 simulation departures in 50 frames
+Twall 97, start 809: 3 simulation departures in 50 frames
+Twall 97, start 856: 5 simulation departures in 50 frames
+Twall 97, start 904: 4 simulation departures in 50 frames
+Twall 97, start 951: 4 simulation departures in 50 frames
+Twall 97, start 998: 2 simulation departures in 50 frames
+Twall 97, start 1046: 4 simulation departures in 50 frames
+Twall 97, start 1093: 4 simulation departures in 50 frames
+Twall 97, start 1140: 5 simulation departures in 50 frames
+Twall 97, start 1188: 4 simulation departures in 50 frames
+Twall 97, start 1235: 1 simulation departures in 50 frames
+Twall 97, start 1282: 3 simulation departures in 50 frames
+Twall 97, start 1330: 4 simulation departures in 50 frames
+Twall 97, start 1377: 3 simulation departures in 50 frames
+Twall 97, start 1424: 4 simulation departures in 50 frames
+Twall 97, start 1471: 1 simulation departures in 50 frames
+Twall 97, start 1519: 3 simulation departures in 50 frames
+Twall 97, start 1566: 4 simulation departures in 50 frames
+Twall 97, start 1613: 9 simulation departures in 50 frames
+Twall 97, start 1661: 5 simulation departures in 50 frames
+Twall 97, start 1708: 3 simulation departures in 50 frames
+Twall 97, start 1755: 5 simulation departures in 50 frames
+Twall 97, start 1803: 9 simulation departures in 50 frames
+Twall 97, start 1850: 8 simulation departures in 50 frames
+Twall 97, start 1897: 8 simulation departures in 50 frames
+Twall 97, start 1945: 4 simulation departures in 50 frames
+Twall 107, start 100: 2 simulation departures in 50 frames
+Twall 107, start 147: 7 simulation departures in 50 frames
+Twall 107, start 194: 6 simulation departures in 50 frames
+Twall 107, start 241: 10 simulation departures in 50 frames
+Twall 107, start 289: 6 simulation departures in 50 frames
+Twall 107, start 336: 5 simulation departures in 50 frames
+Twall 107, start 383: 6 simulation departures in 50 frames
+Twall 107, start 431: 5 simulation departures in 50 frames
+Twall 107, start 478: 4 simulation departures in 50 frames
+Twall 107, start 525: 9 simulation departures in 50 frames
+Twall 107, start 573: 3 simulation departures in 50 frames
+Twall 107, start 620: 5 simulation departures in 50 frames
+Twall 107, start 667: 2 simulation departures in 50 frames
+Twall 107, start 715: 3 simulation departures in 50 frames
+Twall 107, start 762: 6 simulation departures in 50 frames
+Twall 107, start 809: 5 simulation departures in 50 frames
+Twall 107, start 856: 7 simulation departures in 50 frames
+Twall 107, start 904: 9 simulation departures in 50 frames
+Twall 107, start 951: 7 simulation departures in 50 frames
+Twall 107, start 998: 6 simulation departures in 50 frames
+Twall 107, start 1046: 6 simulation departures in 50 frames
+Twall 107, start 1093: 5 simulation departures in 50 frames
+Twall 107, start 1140: 9 simulation departures in 50 frames
+Twall 107, start 1188: 5 simulation departures in 50 frames
+Twall 107, start 1235: 11 simulation departures in 50 frames
+Twall 107, start 1282: 7 simulation departures in 50 frames
+Twall 107, start 1330: 9 simulation departures in 50 frames
+Twall 107, start 1377: 8 simulation departures in 50 frames
+Twall 107, start 1424: 7 simulation departures in 50 frames
+Twall 107, start 1471: 15 simulation departures in 50 frames
+Twall 107, start 1519: 7 simulation departures in 50 frames
+Twall 107, start 1566: 5 simulation departures in 50 frames
+Twall 107, start 1613: 5 simulation departures in 50 frames
+Twall 107, start 1661: 6 simulation departures in 50 frames
+Twall 107, start 1708: 8 simulation departures in 50 frames
+Twall 107, start 1755: 6 simulation departures in 50 frames
+Twall 107, start 1803: 8 simulation departures in 50 frames
+Twall 107, start 1850: 4 simulation departures in 50 frames
+Twall 107, start 1897: 2 simulation departures in 50 frames
+Twall 107, start 1945: 4 simulation departures in 50 frames
+# Experiment 3: departures and field accuracy in short rollouts (head: /pub/ynagaraj/bubble_posttrain/head_pretrained.pt)
+
+40 start states per Twall, 3 rollout(s) per start. Departures match within 2 frames and 10 px. Field errors are means over the frames up to the horizon.
+
+| Twall | Horizon (frames) | hits | misses | false alarms | precision | recall | count ratio | rel L2 dfun | rel L2 temperature | vapor IoU |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 97 | 10 | 71 | 43 | 35 | 0.67 | 0.623 | 0.93 | 0.0569 | 0.0123 | 0.771 |
+| 97 | 20 | 117 | 105 | 94 | 0.555 | 0.527 | 0.95 | 0.11 | 0.0176 | 0.669 |
+| 97 | 50 | 139 | 392 | 279 | 0.333 | 0.262 | 0.787 | 0.213 | 0.0283 | 0.439 |
+| 107 | 10 | 94 | 47 | 57 | 0.623 | 0.667 | 1.07 | 0.0465 | 0.0165 | 0.779 |
+| 107 | 20 | 127 | 146 | 126 | 0.502 | 0.465 | 0.927 | 0.089 | 0.0239 | 0.671 |
+| 107 | 50 | 179 | 571 | 408 | 0.305 | 0.239 | 0.783 | 0.194 | 0.0369 | 0.43 |

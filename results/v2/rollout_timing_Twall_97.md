@@ -4,11 +4,11 @@ Frames 105-1999 (1895 frames, 189.5 time units). Rollout starts from simulation 
 
 | Statistic | Bubbleformer rollout | simulation Twall 97 | simulation, second half vs first half | simulation Twall 96 | simulation Twall 98 |
 |---|---|---|---|---|---|
-| departures | 28 | 157 | 82 | 149 | 191 |
-| departures per 100 frames | 1.48 | 8.28 | 8.65 | 7.86 | 10.1 |
-| mean interval (frames) | 68.3 | 12 | 11.5 | 12.8 | 9.86 |
-| interval coefficient of variation | 1.82 | 0.801 | 0.874 | 0.821 | 0.814 |
-| interval distance to simulation (frames) | 46.3 | 0 | 2.08 | 1.01 | 2.14 |
+| departures | 28 | 162 | 85 | 154 | 199 |
+| departures per 100 frames | 1.48 | 8.55 | 8.97 | 8.13 | 10.5 |
+| mean interval (frames) | 68.3 | 11.7 | 11.1 | 12.4 | 9.46 |
+| interval coefficient of variation | 1.82 | 0.833 | 0.91 | 0.855 | 0.856 |
+| interval distance to simulation (frames) | 46.7 | 0 | 1.98 | 0.98 | 2.16 |
 | heat-flux mean | 4.42e+04 | 4.73e+04 | 4.72e+04 | 4.64e+04 | 4.97e+04 |
 | heat-flux std | 6.73e+03 | 5.8e+03 | 5.75e+03 | 5.54e+03 | 6.21e+03 |
 | heat-flux histogram distance to simulation | 3.1e+03 | 0 | 409 | 909 | 2.48e+03 |

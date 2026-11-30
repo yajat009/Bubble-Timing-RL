@@ -62,7 +62,7 @@ def w1(a, b, n=200):
 
 def departure_stats(vapor, fields, ref_gaps=None):
     events, _ = find_departures(vapor, frame_dt)
-    deps = np.array(sorted({t for t, _ in events}))
+    deps = np.sort(np.array([t for t, _ in events], dtype=int))  # every event, also several in one frame
     gaps = np.diff(deps)
     row = {"departures": len(deps), "departures per 100 frames": 100 * len(deps) / len(vapor),
            "mean interval (frames)": gaps.mean() if len(gaps) else np.nan,

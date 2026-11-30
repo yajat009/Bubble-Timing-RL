@@ -127,7 +127,7 @@ def quiet_period_lengths(heat_flux, threshold):
 def rollout_statistics(heat_flux, vapor_128, quiet_threshold):
     """The statistics of one rollout (or one simulation stretch) that the rewards use, on the 128 x 128 grid."""
     events, _ = find_departures(vapor_128, FRAME_DT, cell=4)
-    departure_frames = np.array(sorted({frame for frame, _ in events}))
+    departure_frames = np.sort(np.array([frame for frame, _ in events], dtype=int))  # every event, also several in one frame
     return {"departure_rate": 100 * len(departure_frames) / len(heat_flux),   # departures per 100 frames
             "waiting_times": np.diff(departure_frames),                        # frames between departures
             "quiet_periods": quiet_period_lengths(heat_flux, quiet_threshold),
@@ -163,13 +163,22 @@ def distances_to_reference(statistics, reference):
 REWARD_TERMS = {
     "R2": ("heat_flux_histogram", "vapor_fraction"),                         # snapshot statistics
     "R3": ("departure_rate", "waiting_times", "quiet_periods"),             # timing statistics
+    # Departure timing only. quiet_periods comes from the heat flux crossing the simulation's median, so R3 also
+    # rewards raising the heat flux of a stalled rollout. R3d leaves the heat flux out, for a clean timing-vs-snapshot test.
+    "R3d": ("departure_rate", "waiting_times"),
     "R4": ("heat_flux_histogram", "vapor_fraction", "departure_rate", "waiting_times", "quiet_periods"),
 }
 
 
+# Each normalized term is capped at this many noise scales. Without a cap, a rollout with fewer than 2 quiet periods
+# or waiting times gets a distance of the whole rollout length (500 frames / a noise scale of 1-8 frames = 60-500),
+# which dominated the group advantage in the calibration run (groups with mean reward -68 and -77).
+TERM_CAP = 10.0
+
+
 def compute_reward(reward_name, distances, noise_scales):
-    """Reward = minus the sum of the reward's distances, each divided by its noise scale. Higher is better."""
-    return -sum(distances[term] / noise_scales[term] for term in REWARD_TERMS[reward_name])
+    """Reward = minus the sum of the reward's distances, each divided by its noise scale and capped at TERM_CAP."""
+    return -sum(min(distances[term] / noise_scales[term], TERM_CAP) for term in REWARD_TERMS[reward_name])
 
 
 def reference_statistics(wall_temp, n_frames, data=DATA, n_samples=20, seed=0):

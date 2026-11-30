@@ -41,6 +41,10 @@ def load_model(path, dev):
     restricted = types.SimpleNamespace(Unpickler=Restricted, load=pickle.load, __name__="restricted_pickle")
     ck = torch.load(path, map_location="cpu", weights_only=False, pickle_module=restricted)
     hp = ck["hyper_parameters"]
+    # The callers hard-code the fields and the 5-frame window; check that the checkpoint agrees.
+    data_cfg = hp["data_cfg"]
+    assert list(data_cfg["input_fields"]) == FIELDS and list(data_cfg["output_fields"]) == FIELDS, data_cfg
+    assert data_cfg["time_window"] == 5, data_cfg
     params = dict(hp["model_cfg"]["params"])
     params["input_fields"] = len(hp["data_cfg"]["input_fields"])
     params["output_fields"] = len(hp["data_cfg"]["output_fields"])

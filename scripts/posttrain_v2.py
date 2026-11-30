@@ -4,6 +4,7 @@
 # Rewards (see posttrain_common.REWARD_TERMS):
 #   R2 = snapshot statistics: heat-flux histogram and vapor fraction;
 #   R3 = timing statistics: departure rate, waiting times between departures, and lengths of quiet periods;
+#   R3d = departure timing only: departure rate and waiting times (no heat-flux term);
 #   R4 = R2 and R3 together.
 #
 # Each iteration:

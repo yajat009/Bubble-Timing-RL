@@ -56,3 +56,16 @@ pretrained head), not over evaluation rollouts.
 - `posttrain_common.reference_statistics` also returns the simulation's heat flux and coarse vapor mask.
 - Not included (after Dec 11): trained non-RL baselines (multi-step fine-tuning, event-weighted flow matching),
   Exp 4 (probabilistic probe), a second regime or an extrapolative Twall.
+
+## Added Dec 1 after the peer review (patch 0003)
+
+| # | What | Command | Cost | Output |
+|---|---|---|---|---|
+| R1 | Table 8 audit: RVV against start frame 0-1000, 200 frames, S and L, Twall 97/107 | `sbatch scripts/review_checks.sbatch rvv` | about 1 GPU-h | `results/diagnostics/rvv_start_sweep.md` |
+| R2 | Unseen-temperature audit, Twall 85 and 117 (the only other unused files; extrapolation) | `python scripts/download_bubbleml_v2.py 85 117`, then `sbatch scripts/review_checks.sbatch unseen` | download + about 2 GPU-h | `results/v2/rollout_timing_Twall_{85,117}_S.md` |
+| R3 | Exp 5 rescaled-noise baseline (pretrained heads with samples scaled to the true residual size) | `sbatch --dependency=afterok:<5a id> scripts/exp5_rescaled.sbatch` | about 1 GPU-h | `results/posttrain/exp5/eval_rescaled/` |
+| R4 | Exp 5 reward runs now use 1,000-frame rollouts by default (`BUNDLES=200`, time limit 16 h) | unchanged `exp5_run.sbatch` call | about 8 GPU-h per run | as before |
+
+Smoke-test first: `posttrain_v2.py ... --iters 1 --bundles 200` and `eval_seeds_v2.py --heads x=rescale:1,1,1,1:<head> --seeds 0 --twalls 97`.
+R1, R2 and R3 need no labels. R4 still waits for the Exp 1 gate. `summarize_exp5_v2.py` does not read `eval_rescaled` yet:
+compare it by hand with the other baselines, or add it to the baseline list there.

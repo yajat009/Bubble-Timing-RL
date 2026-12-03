@@ -1,0 +1,43 @@
+2046 training and 228 validation windows
+head: 3.90M parameters
+epoch 0: train loss 1.9093, validation loss 1.9715, 15 s
+epoch 1: train loss 1.6194, validation loss 1.6686, 25 s
+epoch 2: train loss 1.3181, validation loss 1.3559, 35 s
+epoch 3: train loss 1.1018, validation loss 1.1198, 45 s
+epoch 4: train loss 0.9350, validation loss 1.0195, 55 s
+epoch 5: train loss 0.8479, validation loss 0.9463, 65 s
+epoch 6: train loss 0.7972, validation loss 0.8597, 76 s
+epoch 7: train loss 0.7334, validation loss 0.8382, 86 s
+epoch 8: train loss 0.6981, validation loss 0.8032, 96 s
+epoch 9: train loss 0.6678, validation loss 0.7816, 106 s
+epoch 10: train loss 0.6474, validation loss 0.7824, 116 s
+epoch 11: train loss 0.6511, validation loss 0.7604, 126 s
+epoch 12: train loss 0.6135, validation loss 0.7167, 136 s
+epoch 13: train loss 0.6295, validation loss 0.6974, 146 s
+epoch 14: train loss 0.6022, validation loss 0.7210, 156 s
+epoch 15: train loss 0.5863, validation loss 0.6964, 166 s
+epoch 16: train loss 0.5912, validation loss 0.6728, 177 s
+epoch 17: train loss 0.5779, validation loss 0.6669, 187 s
+epoch 18: train loss 0.5775, validation loss 0.6697, 197 s
+epoch 19: train loss 0.5782, validation loss 0.6409, 207 s
+epoch 20: train loss 0.5554, validation loss 0.6597, 217 s
+epoch 21: train loss 0.5587, validation loss 0.6446, 227 s
+epoch 22: train loss 0.5521, validation loss 0.6304, 237 s
+epoch 23: train loss 0.5520, validation loss 0.6392, 247 s
+epoch 24: train loss 0.5522, validation loss 0.6019, 257 s
+epoch 25: train loss 0.5439, validation loss 0.6085, 268 s
+epoch 26: train loss 0.5482, validation loss 0.6027, 278 s
+epoch 27: train loss 0.5535, validation loss 0.6059, 288 s
+epoch 28: train loss 0.5429, validation loss 0.5960, 298 s
+epoch 29: train loss 0.5364, validation loss 0.6056, 308 s
+epoch 30: train loss 0.5274, validation loss 0.6012, 318 s
+epoch 31: train loss 0.5414, validation loss 0.5969, 328 s
+epoch 32: train loss 0.5351, validation loss 0.5960, 338 s
+epoch 33: train loss 0.5301, validation loss 0.5893, 349 s
+epoch 34: train loss 0.5353, validation loss 0.5901, 359 s
+epoch 35: train loss 0.5289, validation loss 0.5918, 369 s
+epoch 36: train loss 0.5240, validation loss 0.5928, 379 s
+epoch 37: train loss 0.5336, validation loss 0.5930, 389 s
+epoch 38: train loss 0.5203, validation loss 0.5931, 399 s
+epoch 39: train loss 0.5278, validation loss 0.5928, 409 s
+saved /pub/ynagaraj/bubble_posttrain/head_pretrained_s1.pt

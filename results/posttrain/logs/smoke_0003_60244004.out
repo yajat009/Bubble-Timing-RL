@@ -1,0 +1,21 @@
+reference statistics ...
+Twall 90: 4.85 departures per 100 frames; noise scales heat_flux_histogram 1.03e+03, vapor_fraction 0.000919, departure_rate 0.352, waiting_times 2.33, quiet_periods 4.78
+Twall 94: 8.49 departures per 100 frames; noise scales heat_flux_histogram 375, vapor_fraction 0.00102, departure_rate 0.425, waiting_times 0.813, quiet_periods 2.34
+Twall 98: 10.34 departures per 100 frames; noise scales heat_flux_histogram 489, vapor_fraction 0.00149, departure_rate 0.517, waiting_times 0.599, quiet_periods 2.37
+Twall 102: 10.92 departures per 100 frames; noise scales heat_flux_histogram 460, vapor_fraction 0.0015, departure_rate 0.546, waiting_times 0.709, quiet_periods 1.5
+Twall 106: 11.23 departures per 100 frames; noise scales heat_flux_histogram 478, vapor_fraction 0.00201, departure_rate 0.562, waiting_times 0.502, quiet_periods 3.04
+Twall 110: 12.34 departures per 100 frames; noise scales heat_flux_histogram 564, vapor_fraction 0.00276, departure_rate 0.858, waiting_times 0.615, quiet_periods 1.99
+{"iteration": 0, "twall": 90, "start_frame": 784, "reward_mean": -17.419653382697575, "reward_std": 1.867446753305451, "loss": 0.19497640524059534, "departure_rate_rollouts": 2.0, "departure_rate_simulation": 4.852320675105485, "time_s": 177, "distance_heat_flux_histogram": 2490.1443201906786, "distance_vapor_fraction": 0.0022698287963867185, "distance_departure_rate": 2.852320675105485, "distance_waiting_times": 29.236581249999997, "distance_quiet_periods": 16.910937500000003}
+done /pub/ynagaraj/bubble_posttrain/runs/smoke_0003
+Twall 97, x, seed 0: heat_flux_histogram 4.78e+03, vapor_fraction 0.00299, departure_rate 4.7, waiting_times 8.73, quiet_periods 5.1
+# Evaluation spread over seeds (coarse 128 x 128 statistics)
+
+Mean +- standard deviation over seeds of one 1,895-frame rollout each. departure_rate is per 100 frames; the other columns are distances to the simulation (0 = same).
+
+## Twall 97 (simulation: 8.23 departures per 100 frames)
+
+| Head | Seeds | departure_rate | waiting_times | quiet_periods | heat_flux_histogram | vapor_fraction |
+|---|---|---|---|---|---|---|
+| x | 1 | 4.7 +- 0 | 8.73 +- 0 | 5.1 +- 0 | 4.78e+03 +- 0 | 0.00299 +- 0 |
+
+SMOKE_OK

@@ -11,10 +11,13 @@
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=48G
-#SBATCH --time=08:00:00
+#SBATCH --time=16:00:00
 #SBATCH --output=results/posttrain/logs/exp5_%x_%j.out
 set -euo pipefail
 REWARD=$1; SEED=$2; NAME=${REWARD}_exp5_s${SEED}
+# Reward rollouts of 200 bundles = 1,000 frames: Experiment 2 showed R3 only separates a 20% drop in departures from
+# noise at >= 1,000 frames (500 frames: 1.95 < 2). Override with BUNDLES=100 for the old 500-frame setting.
+BUNDLES=${BUNDLES:-200}
 PY=/pub/ynagaraj/envs/bubble/bin/python
 CKPT=/pub/ynagaraj/bubbleformer_ckpt/Bubbleformer-S-PB-Subcooled.ckpt
 WORK=/pub/ynagaraj/bubble_posttrain
@@ -23,7 +26,7 @@ export PYTHONPATH=/pub/ynagaraj/Bubbleformer:scripts
 mkdir -p $OUT
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 $PY scripts/posttrain_v2.py --ckpt $CKPT --reward $REWARD --seed $SEED --name $NAME \
-    --pretrained $WORK/head_pretrained_s${SEED}.pt
+    --pretrained $WORK/head_pretrained_s${SEED}.pt --bundles $BUNDLES
 cp $WORK/runs/$NAME/log.jsonl $OUT/train_log_${NAME}.jsonl
 $PY scripts/eval_seeds_v2.py --ckpt $CKPT --twalls 97 107 --seeds 0 1 2 3 --heads ${REWARD}=$WORK/runs/$NAME/head.pt \
     --out $OUT/eval_${REWARD}_s${SEED}

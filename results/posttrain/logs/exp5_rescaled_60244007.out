@@ -1,0 +1,45 @@
+rescale factors (dfun, temperature, velx, vely): 3.871,1.306,1.826,1.813
+Twall 97, rescaled_s0, seed 0: heat_flux_histogram 3.29e+03, vapor_fraction 0.00884, departure_rate 12.6, waiting_times 4.15, quiet_periods 9.45
+Twall 97, rescaled_s0, seed 1: heat_flux_histogram 3.22e+03, vapor_fraction 0.0055, departure_rate 11.7, waiting_times 3.47, quiet_periods 3.23
+Twall 97, rescaled_s0, seed 2: heat_flux_histogram 2.36e+03, vapor_fraction 0.00657, departure_rate 11.4, waiting_times 3.3, quiet_periods 1.66
+Twall 97, rescaled_s0, seed 3: heat_flux_histogram 3.79e+03, vapor_fraction 0.00964, departure_rate 10.4, waiting_times 2.44, quiet_periods 10.3
+Twall 97, rescaled_s1, seed 0: heat_flux_histogram 3.22e+03, vapor_fraction 0.00821, departure_rate 10.9, waiting_times 2.96, quiet_periods 4.27
+Twall 97, rescaled_s1, seed 1: heat_flux_histogram 8.55e+03, vapor_fraction 0.00626, departure_rate 10.7, waiting_times 2.8, quiet_periods 13.3
+Twall 97, rescaled_s1, seed 2: heat_flux_histogram 1.15e+04, vapor_fraction 0.00497, departure_rate 9.97, waiting_times 2.09, quiet_periods 8.99
+Twall 97, rescaled_s1, seed 3: heat_flux_histogram 1.24e+04, vapor_fraction 0.00471, departure_rate 10.2, waiting_times 2.29, quiet_periods 6.98
+Twall 97, rescaled_s2, seed 0: heat_flux_histogram 4.6e+03, vapor_fraction 0.00294, departure_rate 13.2, waiting_times 4.46, quiet_periods 7.94
+Twall 97, rescaled_s2, seed 1: heat_flux_histogram 3.81e+03, vapor_fraction 0.0048, departure_rate 14.4, waiting_times 5.08, quiet_periods 4.06
+Twall 97, rescaled_s2, seed 2: heat_flux_histogram 2.84e+03, vapor_fraction 0.00421, departure_rate 14.3, waiting_times 5.04, quiet_periods 8.33
+Twall 97, rescaled_s2, seed 3: heat_flux_histogram 2.9e+03, vapor_fraction 0.00234, departure_rate 12.2, waiting_times 3.88, quiet_periods 4.24
+Twall 107, rescaled_s0, seed 0: heat_flux_histogram 1.77e+03, vapor_fraction 0.014, departure_rate 18.2, waiting_times 2.43, quiet_periods 2.79
+Twall 107, rescaled_s0, seed 1: heat_flux_histogram 1.75e+03, vapor_fraction 0.0137, departure_rate 14.1, waiting_times 0.846, quiet_periods 1.96
+Twall 107, rescaled_s0, seed 2: heat_flux_histogram 1.75e+03, vapor_fraction 0.0134, departure_rate 14.2, waiting_times 0.873, quiet_periods 2.01
+Twall 107, rescaled_s0, seed 3: heat_flux_histogram 2.88e+03, vapor_fraction 0.0135, departure_rate 14.9, waiting_times 1.22, quiet_periods 3.41
+Twall 107, rescaled_s1, seed 0: heat_flux_histogram 1.34e+03, vapor_fraction 0.0115, departure_rate 19.1, waiting_times 2.69, quiet_periods 1.88
+Twall 107, rescaled_s1, seed 1: heat_flux_histogram 1.28e+03, vapor_fraction 0.0125, departure_rate 17.3, waiting_times 2.11, quiet_periods 2.85
+Twall 107, rescaled_s1, seed 2: heat_flux_histogram 1.69e+03, vapor_fraction 0.00889, departure_rate 16.2, waiting_times 1.81, quiet_periods 1.89
+Twall 107, rescaled_s1, seed 3: heat_flux_histogram 2.24e+03, vapor_fraction 0.0106, departure_rate 17, waiting_times 2.08, quiet_periods 2.92
+Twall 107, rescaled_s2, seed 0: heat_flux_histogram 2.29e+03, vapor_fraction 0.00816, departure_rate 20.5, waiting_times 3.05, quiet_periods 5.52
+Twall 107, rescaled_s2, seed 1: heat_flux_histogram 6.37e+03, vapor_fraction 0.00525, departure_rate 18.9, waiting_times 2.6, quiet_periods 5.36
+Twall 107, rescaled_s2, seed 2: heat_flux_histogram 4.2e+03, vapor_fraction 0.0067, departure_rate 20.9, waiting_times 3.18, quiet_periods 6.7
+Twall 107, rescaled_s2, seed 3: heat_flux_histogram 5.16e+03, vapor_fraction 0.007, departure_rate 19.1, waiting_times 2.66, quiet_periods 2.97
+# Evaluation spread over seeds (coarse 128 x 128 statistics)
+
+Mean +- standard deviation over seeds of one 1,895-frame rollout each. departure_rate is per 100 frames; the other columns are distances to the simulation (0 = same).
+
+## Twall 97 (simulation: 8.23 departures per 100 frames)
+
+| Head | Seeds | departure_rate | waiting_times | quiet_periods | heat_flux_histogram | vapor_fraction |
+|---|---|---|---|---|---|---|
+| rescaled_s0 | 4 | 11.5 +- 0.77 | 3.34 +- 0.61 | 6.16 +- 3.8 | 3.17e+03 +- 5.2e+02 | 0.00764 +- 0.0017 |
+| rescaled_s1 | 4 | 10.4 +- 0.35 | 2.54 +- 0.36 | 8.38 +- 3.3 | 8.9e+03 +- 3.6e+03 | 0.00604 +- 0.0014 |
+| rescaled_s2 | 4 | 13.5 +- 0.88 | 4.61 +- 0.49 | 6.14 +- 2 | 3.53e+03 +- 7.2e+02 | 0.00357 +- 0.00098 |
+
+## Twall 107 (simulation: 12.39 departures per 100 frames)
+
+| Head | Seeds | departure_rate | waiting_times | quiet_periods | heat_flux_histogram | vapor_fraction |
+|---|---|---|---|---|---|---|
+| rescaled_s0 | 4 | 15.3 +- 1.7 | 1.34 +- 0.65 | 2.54 +- 0.6 | 2.04e+03 +- 4.9e+02 | 0.0136 +- 0.00022 |
+| rescaled_s1 | 4 | 17.4 +- 1.1 | 2.17 +- 0.32 | 2.38 +- 0.5 | 1.64e+03 +- 3.8e+02 | 0.0109 +- 0.0013 |
+| rescaled_s2 | 4 | 19.9 +- 0.86 | 2.87 +- 0.25 | 5.14 +- 1.4 | 4.51e+03 +- 1.5e+03 | 0.00678 +- 0.001 |
+

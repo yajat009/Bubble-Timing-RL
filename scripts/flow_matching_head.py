@@ -141,7 +141,8 @@ class NoiseHead(nn.Module):
 
 
 def load_head(spec, device, scales_path):
-    """Return (head, normalizer) for a head spec: 'none', 'noise' or 'noise:<sigma>', or a head checkpoint path.
+    """Return (head, normalizer) for a head spec: 'none', 'noise' or 'noise:<sigma>', a head checkpoint path, or
+    'rescale:<dfun>,<temperature>,<velx>,<vely>:<path>' (that head with per-field scaled samples).
 
     scales_path: scales.json from prepare_head_data_v2.py. The noise baseline uses its residual_std.
     """
@@ -151,9 +152,19 @@ def load_head(spec, device, scales_path):
     if spec.startswith("noise"):
         sigma = float(spec.split(":", 1)[1]) if ":" in spec else 1.0
         return NoiseHead(sigma).to(device), Normalizer(json.load(open(scales_path))).to(device)
+    factors = None
+    if spec.startswith("rescale:"):
+        # 'rescale:<dfun>,<temperature>,<velx>,<vely>:<path>': the trained head, with every sample multiplied per field
+        # by these factors (no training). Used to test whether the head's too-small noise alone explains the stall.
+        _, factor_text, spec = spec.split(":", 2)
+        factors = [float(f) for f in factor_text.split(",")]
+        assert len(factors) == N_FIELDS, f"rescale needs {N_FIELDS} factors, got {factors}"
     checkpoint = torch.load(spec, map_location="cpu")
     head = ResidualHead(checkpoint["width"]).to(device).eval()
     head.load_state_dict(checkpoint["head"])
+    if factors is not None:
+        # Normalized residual channels are ordered frame by frame, then field (see Normalizer.to_normalized_residual).
+        head.output_scale = torch.tensor(factors * FRAMES_PER_BUNDLE, device=device).view(1, RESIDUAL_CHANNELS, 1, 1)
     return head, Normalizer(checkpoint["scales"]).to(device)
 
 
@@ -172,6 +183,8 @@ def sample_residual(head, condition, steps=8, noise=None):
     for k in range(steps):
         tau = torch.full((condition.shape[0],), k / steps, device=condition.device)
         z = z + head(z, tau, condition) / steps
+    if getattr(head, "output_scale", None) is not None:      # 'rescale:' baseline only (load_head)
+        z = z * head.output_scale
     return noise, z
 
 

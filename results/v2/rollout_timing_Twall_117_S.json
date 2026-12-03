@@ -1,0 +1,67 @@
+{
+ "Bubbleformer rollout": {
+  "departures": 117.0,
+  "departures per 100 frames": 6.174142480211081,
+  "mean interval (frames)": 16.155172413793103,
+  "interval coefficient of variation": 0.8377026522694652,
+  "interval distance to simulation (frames)": 8.809249999999999,
+  "heat-flux mean": 96981.94954498949,
+  "heat-flux std": 29066.037309237105,
+  "heat-flux histogram distance to simulation": 26212.928739795912,
+  "heat-flux autocorrelation RMS difference to simulation": 0.8297047059580247,
+  "heat flux around departures, RMS difference to simulation": 15791.487471638908,
+  "vapor fraction": 0.04414757600245815
+ },
+ "simulation Twall 117": {
+  "departures": 262.0,
+  "departures per 100 frames": 13.825857519788919,
+  "mean interval (frames)": 7.245210727969349,
+  "interval coefficient of variation": 0.8788583698746234,
+  "interval distance to simulation (frames)": 0.0,
+  "heat-flux mean": 70778.01604652416,
+  "heat-flux std": 8711.36858175755,
+  "heat-flux histogram distance to simulation": 0.0,
+  "heat-flux autocorrelation RMS difference to simulation": 0.0,
+  "heat flux around departures, RMS difference to simulation": 0.0,
+  "vapor fraction": 0.049494424784718216
+ },
+ "simulation, second half vs first half": {
+  "departures": 135.0,
+  "departures per 100 frames": 14.240506329113924,
+  "mean interval (frames)": 6.992537313432836,
+  "interval coefficient of variation": 0.8767958024272514,
+  "interval distance to simulation (frames)": 0.8180750000000023,
+  "heat-flux mean": 70247.03048307932,
+  "heat-flux std": 7967.072297076069,
+  "heat-flux histogram distance to simulation": 1331.7648176020405,
+  "heat-flux autocorrelation RMS difference to simulation": 0.07663356315053783,
+  "heat flux around departures, RMS difference to simulation": 1721.5545690439765,
+  "vapor fraction": 0.050018185804664834
+ },
+ "simulation Twall 114": {
+  "departures": 256.0,
+  "departures per 100 frames": 13.509234828496043,
+  "mean interval (frames)": 7.392156862745098,
+  "interval coefficient of variation": 0.7931930433855122,
+  "interval distance to simulation (frames)": 0.5324250000000014,
+  "heat-flux mean": 68452.72591675192,
+  "heat-flux std": 8280.60609577481,
+  "heat-flux histogram distance to simulation": 2320.3130739795915,
+  "heat-flux autocorrelation RMS difference to simulation": 0.038096343605995446,
+  "heat flux around departures, RMS difference to simulation": 2475.933356781195,
+  "vapor fraction": 0.0419363580467204
+ },
+ "simulation Twall 116": {
+  "departures": 267.0,
+  "departures per 100 frames": 14.089709762532982,
+  "mean interval (frames)": 7.048872180451128,
+  "interval coefficient of variation": 0.7923841941325629,
+  "interval distance to simulation (frames)": 0.42900000000000155,
+  "heat-flux mean": 69919.89941306338,
+  "heat-flux std": 8625.290468434056,
+  "heat-flux histogram distance to simulation": 859.4775229591847,
+  "heat-flux autocorrelation RMS difference to simulation": 0.06282057245938916,
+  "heat flux around departures, RMS difference to simulation": 1100.8193695759137,
+  "vapor fraction": 0.04677514954418494
+ }
+}

@@ -2,7 +2,7 @@
 # Usage (from the repo root, after all exp5 jobs): python scripts/summarize_exp5_v2.py
 # Reads results/posttrain/exp5/eval_*/eval_seeds.json.
 # For each method: per training seed, the mean over its 4 evaluation rollouts; then mean +- std over training seeds.
-# (Baselines: the 3 pretrained heads count as 3 seeds of "head"; S alone and the noise baselines have one entry,
+# (Baselines: the 3 pretrained heads count as 3 seeds of "head", and the 3 rescaled heads as 3 seeds of "rescaled"; S alone and the noise baselines have one entry,
 # so their spread is over evaluation rollouts only.)
 # Win rule (fixed in the Nov 26 plan): a reward beats every baseline by more than 2 std on departure rate error and
 # waiting-time W1 at both Twall 97 and 107, with a heat-flux histogram W1 at most 1.5 times the pretrained head's.
@@ -53,7 +53,8 @@ for twall in TWALLS:
         lines.append(f"| {method} | {cells[0][2]} | " + " | ".join(f"{m:.3g} +- {s:.2g}" for m, s, _ in cells) + " |")
     lines.append("")
 
-baselines = [m for m in per_seed if m == "S" or m == "head" or m.startswith("noise")]
+# Baselines need no reward training: S alone, the pretrained heads, Gaussian noise and the rescaled heads.
+baselines = [m for m in per_seed if m in ("S", "head", "rescaled") or m.startswith("noise")]
 lines += ["## Win rule", ""]
 for reward in [m for m in per_seed if m not in baselines]:
     verdicts = []

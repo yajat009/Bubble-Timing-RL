@@ -5,6 +5,8 @@
 # Each run: <WORK>/runs/<reward>_exp5_s<seed>/, and results/posttrain/exp5/eval_<reward>_s<seed>/eval_seeds.{md,json}
 # (4 evaluation rollouts at Twall 97 and 107, coarse statistics). Seed 0 also gets the full-resolution tables
 # results/posttrain/exp5/rollout_timing_Twall_<T>_<reward>e5s0.md.
+# Gate status: started Dec 6 before the Experiment 1 labels exist (see analysis/NEXT_RUNS.md). Results are provisional until then.
+# Safe to submit again after a stop: training continues from runs/<name>/state.pt, and a finished run exits at once.
 #SBATCH --job-name=exp5-run
 #SBATCH --account=eecs195221_class_gpu
 #SBATCH --partition=gpu
@@ -24,6 +26,7 @@ WORK=/pub/ynagaraj/bubble_posttrain
 OUT=results/posttrain/exp5
 export PYTHONPATH=/pub/ynagaraj/Bubbleformer:scripts
 mkdir -p $OUT
+if [ -f $WORK/runs/$NAME/DONE ]; then echo "$NAME is already finished"; exit 0; fi
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 $PY scripts/posttrain_v2.py --ckpt $CKPT --reward $REWARD --seed $SEED --name $NAME \
     --pretrained $WORK/head_pretrained_s${SEED}.pt --bundles $BUNDLES
@@ -38,3 +41,4 @@ if [ "$SEED" = 0 ]; then
             --out $OUT --require-saved
     done
 fi
+date > $WORK/runs/$NAME/DONE

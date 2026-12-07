@@ -79,3 +79,16 @@ pretrained head), not over evaluation rollouts.
 Smoke-test first: `posttrain_v2.py ... --iters 1 --bundles 200` and `eval_seeds_v2.py --heads x=rescale:1,1,1,1:<head> --seeds 0 --twalls 97`.
 R1, R2 and R3 need no labels. R4 still waits for the Exp 1 gate. `summarize_exp5_v2.py` does not read `eval_rescaled` yet:
 compare it by hand with the other baselines, or add it to the baseline list there.
+
+## Added Dec 7 (Yajat: run as many useful experiments as possible)
+
+| # | Question | Command | Cost |
+|---|---|---|---|
+| X1 | Does one tuned noise size, chosen on training files, do as well as a reward? | `sbatch scripts/exp5_tuned_rescale.sbatch` | about 2 GPU-h |
+| X2 | Does a supervised loss that stresses departures do as well as a reward? 3 seeds | `sbatch scripts/exp5_event.sbatch <seed>` | 3 x about 0.6 GPU-h |
+| X3 | What are the departures that the second detector does not confirm? | `python scripts/detector_disagreement_v2.py` | CPU |
+
+X1 and X2 were designed before any Exp 5 reward result existed. They are not in the fixed win rule; `summarize_exp5_v2.py`
+reports the fixed rule and a stricter rule that includes them. `eval_seeds_v2.py` now saves each rollout's vapor mask, so if
+Exp 1 fails, the evaluations can be scored again with a corrected detector without a GPU (the R3d and R4 heads would still
+need new training). Queue: free-gpu first; a run that is stopped there continues on the class allocation.

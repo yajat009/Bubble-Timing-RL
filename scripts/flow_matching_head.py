@@ -188,10 +188,11 @@ def sample_residual(head, condition, steps=8, noise=None):
     return noise, z
 
 
-def flow_matching_loss(head, residual, condition):
-    """Flow-matching loss for normalized residuals (B, 20, H, W) and their conditions."""
+def flow_matching_loss(head, residual, condition, weight=None):
+    """Flow-matching loss for normalized residuals (B, 20, H, W) and their conditions. weight: optional, (B, 1, H, W)."""
     noise = torch.randn_like(residual)
     tau = torch.rand(residual.shape[0], device=residual.device)
     tau_4d = tau.view(-1, 1, 1, 1)
     z_tau = (1 - tau_4d) * noise + tau_4d * residual
-    return ((head(z_tau, tau, condition) - (residual - noise)) ** 2).mean()
+    error = (head(z_tau, tau, condition) - (residual - noise)) ** 2
+    return error.mean() if weight is None else (weight * error).mean()

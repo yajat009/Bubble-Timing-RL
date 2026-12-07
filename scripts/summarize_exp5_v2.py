@@ -64,18 +64,22 @@ for twall in TWALLS:
 
 # Baselines need no reward training: S alone, the pretrained heads, Gaussian noise and the rescaled heads.
 baselines = [m for m in per_seed if m in ("S", "head", "rescaled") or m.startswith("noise")]
-lines += ["## Win rule", ""]
-for reward in [m for m in per_seed if m not in baselines]:
+# Added on Dec 7, after the rule was fixed: one noise size tuned on the training files, and the event-weighted supervised head.
+later = [m for m in per_seed if m in ("rescaledtuned", "event")]
+lines += ["## Win rule", "", "Baselines of the fixed rule: " + ", ".join(baselines) + ". Stricter rule, added Dec 7: also "
+          + (", ".join(later) or "(not run yet)") + ".", ""]
+for reward, compare_with, rule in [(m, b, n) for m in per_seed if m not in baselines + later
+                                   for b, n in ((baselines, "fixed rule"), (baselines + later, "stricter rule"))]:
     verdicts = []
     for twall in TWALLS:
         for stat in ("rate_error", "waiting_times"):
             m, s, _ = summary(reward, twall, stat)
-            for b in baselines:
+            for b in compare_with:
                 mb, sb, _ = summary(b, twall, stat)
                 verdicts.append(m + 2 * max(s, sb) < mb)
         if "head" in per_seed:
             verdicts.append(summary(reward, twall, "heat_flux_histogram")[0] <= 1.5 * summary("head", twall, "heat_flux_histogram")[0])
-    lines.append(f"- {reward}: {'WIN' if all(verdicts) else 'no win'} ({sum(verdicts)} of {len(verdicts)} conditions met)")
+    lines.append(f"- {reward}, {rule}: {'WIN' if all(verdicts) else 'no win'} ({sum(verdicts)} of {len(verdicts)} conditions met)")
 table = "\n".join(lines)
 print(table)
 open(f"{OUT}/summary.md", "w").write(table + "\n")

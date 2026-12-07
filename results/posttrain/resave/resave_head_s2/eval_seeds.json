@@ -1,0 +1,64 @@
+{
+ "97/head_s2": [
+  {
+   "heat_flux_histogram": 10643.330498333864,
+   "vapor_fraction": 0.0009067540199393029,
+   "departure_rate": 3.3773087071240107,
+   "waiting_times": 17.729400000000002,
+   "quiet_periods": 4.2632
+  },
+  {
+   "heat_flux_histogram": 799.610721173469,
+   "vapor_fraction": 0.00031507640346109533,
+   "departure_rate": 3.430079155672823,
+   "waiting_times": 16.670399999999997,
+   "quiet_periods": 8.236799999999997
+  },
+  {
+   "heat_flux_histogram": 13563.313941302615,
+   "vapor_fraction": 0.0012937716650580355,
+   "departure_rate": 4.643799472295514,
+   "waiting_times": 9.240599999999999,
+   "quiet_periods": 5.12495
+  },
+  {
+   "heat_flux_histogram": 3233.792377630738,
+   "vapor_fraction": 0.003968167391257927,
+   "departure_rate": 2.5857519788918206,
+   "waiting_times": 25.963500000000003,
+   "quiet_periods": 15.307199999999998
+  }
+ ],
+ "97/simulation_rate": 8.227848101265822,
+ "107/head_s2": [
+  {
+   "heat_flux_histogram": 5168.42183989158,
+   "vapor_fraction": 0.0009146590725649315,
+   "departure_rate": 7.229551451187335,
+   "waiting_times": 5.814899999999995,
+   "quiet_periods": 2.8719999999999977
+  },
+  {
+   "heat_flux_histogram": 4428.070106688455,
+   "vapor_fraction": 0.006611120631425833,
+   "departure_rate": 6.807387862796833,
+   "waiting_times": 6.310649999999998,
+   "quiet_periods": 3.9175499999999968
+  },
+  {
+   "heat_flux_histogram": 3034.5215523915804,
+   "vapor_fraction": 0.006019997558784011,
+   "departure_rate": 6.279683377308707,
+   "waiting_times": 7.97225,
+   "quiet_periods": 1.8491499999999985
+  },
+  {
+   "heat_flux_histogram": 3856.399378563455,
+   "vapor_fraction": 0.013472438449697598,
+   "departure_rate": 4.274406332453826,
+   "waiting_times": 15.314300000000003,
+   "quiet_periods": 4.99265
+  }
+ ],
+ "107/simulation_rate": 12.39451476793249
+}

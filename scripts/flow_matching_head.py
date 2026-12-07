@@ -140,6 +140,11 @@ class NoiseHead(nn.Module):
         self.sigma = float(sigma)
 
 
+def output_scale_tensor(factors, device):
+    """Per-field factors as a (1, 20, 1, 1) tensor. Normalized residual channels are ordered frame by frame, then field."""
+    return torch.tensor(list(factors) * FRAMES_PER_BUNDLE, device=device).view(1, RESIDUAL_CHANNELS, 1, 1)
+
+
 def load_head(spec, device, scales_path):
     """Return (head, normalizer) for a head spec: 'none', 'noise' or 'noise:<sigma>', a head checkpoint path, or
     'rescale:<dfun>,<temperature>,<velx>,<vely>:<path>' (that head with per-field scaled samples).
@@ -160,11 +165,11 @@ def load_head(spec, device, scales_path):
         factors = [float(f) for f in factor_text.split(",")]
         assert len(factors) == N_FIELDS, f"rescale needs {N_FIELDS} factors, got {factors}"
     checkpoint = torch.load(spec, map_location="cpu")
+    factors = factors or checkpoint.get("output_scale")        # set if the head was post-trained with a fixed rescaling (Exp 6)
     head = ResidualHead(checkpoint["width"]).to(device).eval()
     head.load_state_dict(checkpoint["head"])
     if factors is not None:
-        # Normalized residual channels are ordered frame by frame, then field (see Normalizer.to_normalized_residual).
-        head.output_scale = torch.tensor(factors * FRAMES_PER_BUNDLE, device=device).view(1, RESIDUAL_CHANNELS, 1, 1)
+        head.output_scale = output_scale_tensor(factors, device)
     return head, Normalizer(checkpoint["scales"]).to(device)
 
 

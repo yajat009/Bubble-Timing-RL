@@ -92,3 +92,13 @@ X1 and X2 were designed before any Exp 5 reward result existed. They are not in 
 reports the fixed rule and a stricter rule that includes them. `eval_seeds_v2.py` now saves each rollout's vapor mask, so if
 Exp 1 fails, the evaluations can be scored again with a corrected detector without a GPU (the R3d and R4 heads would still
 need new training). Queue: free-gpu first; a run that is stopped there continues on the class allocation.
+
+### Second batch, Dec 7, 1:30 AM (deadline: Dec 8, 6 AM)
+
+| # | Question | Command | Cost |
+|---|---|---|---|
+| X4 = Exp 6 | Does a reward (R3d, R4; 3 seeds) add anything once the head's noise size is corrected with the tuned factors? Compare with `rescaledtuned`. | `sbatch scripts/exp6_run.sbatch <reward> <seed>` | 6 x about 4 GPU-h, free-gpu |
+| X5 | Do the rankings hold with a stricter definition of a departure? | `sbatch scripts/exp5_resave.sbatch <base or rescaled>`, then `python scripts/rescore_rollouts_v2.py` | about 2 GPU-h, then CPU |
+
+Exp 6 is exploratory. It was designed after X1 chose alpha = 0.75 on the training files and after the first Exp 5 run (R4 seed 0)
+showed no gain over the pretrained head, but before any held-out result of `rescaledtuned`.

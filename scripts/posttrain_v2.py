@@ -27,7 +27,7 @@
 # the proposal's first settings (beta 0.1, lambda_sup 0.1, learning rate 5e-5) did not raise the reward in 60 iterations.
 import argparse, copy, json, os, time
 import numpy as np, torch
-from flow_matching_head import ResidualHead, Normalizer, flow_matching_loss
+from flow_matching_head import ResidualHead, Normalizer, flow_matching_loss, output_scale_tensor
 from posttrain_common import (DATA, Backbone, load_metadata, run_rollout, rollout_statistics,
                               distances_to_reference, compute_reward, reference_statistics, REWARD_TERMS)
 from bubbleformer_io import fluid_params
@@ -55,6 +55,8 @@ parser.add_argument("--fixed-starts", type=int, default=12,
                          "reward of the same start can be compared across cycles; 0 = a new random start every iteration")
 parser.add_argument("--pretrained", default=None, help="pretrained head checkpoint; default <work>/head_pretrained.pt")
 parser.add_argument("--name", default=None, help="name of the run folder; default: <reward>_seed<seed>")
+parser.add_argument("--output-scale", type=float, nargs=4, default=None,
+                    help="Exp 6: fixed factors (dfun, temperature, velx, vely) on every sample of the head, in training and evaluation")
 args = parser.parse_args()
 
 FRAMES, START_FRAME = 5, 100
@@ -70,6 +72,8 @@ head = ResidualHead(pretrained["width"]).to(device)
 head.load_state_dict(pretrained["head"])
 head_pretrained = copy.deepcopy(head).eval().requires_grad_(False)
 head_sampling = copy.deepcopy(head).eval().requires_grad_(False)
+if args.output_scale:
+    head_sampling.output_scale = output_scale_tensor(args.output_scale, device)
 optimizer = torch.optim.AdamW(head.parameters(), args.lr, weight_decay=0.0)
 backbone = Backbone(args.ckpt, device)
 rollout_frames = FRAMES * args.bundles
@@ -212,7 +216,8 @@ for iteration in range(first_iteration, args.iters):
     print(json.dumps(row), flush=True)
     if (iteration + 1) % 10 == 0 or iteration + 1 == args.iters:
         save_atomic({"head": head.state_dict(), "width": pretrained["width"], "scales": pretrained["scales"],
-                     "twalls": train_walls, "iteration": iteration + 1, "args": vars(args)}, f"{run_dir}/head.pt")
+                     "twalls": train_walls, "iteration": iteration + 1, "args": vars(args),
+                     "output_scale": args.output_scale}, f"{run_dir}/head.pt")
     save_atomic({"head": head.state_dict(), "head_sampling": head_sampling.state_dict(), "optimizer": optimizer.state_dict(),
                  "iteration": iteration + 1, "args": vars(args), "rng_numpy": np.random.get_state(),
                  "rng_torch": torch.get_rng_state(),

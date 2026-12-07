@@ -8,7 +8,7 @@
 import argparse, glob, json, os, re, sys
 from multiprocessing import Pool
 import numpy as np
-from scipy import ndimage
+from rising_bubbles import crossing_frames
 p = argparse.ArgumentParser()
 p.add_argument("--rollouts", default="/pub/ynagaraj/bubble_posttrain/eval_rollouts")
 p.add_argument("--workers", type=int, default=8)
@@ -17,24 +17,8 @@ DATA, HEIGHTS = "/pub/ynagaraj/bubbleml2/PoolBoiling-Subcooled-FC72-2D", (8, 12,
 
 
 def count(vapor):
-    n, seen, before = {h: 0 for h in HEIGHTS}, {h: [] for h in HEIGHTS}, None
-    for t, frame in enumerate(vapor):
-        labels, k = ndimage.label(frame)
-        centers = np.array([(0, 0)] + ndimage.center_of_mass(frame, labels, range(1, k + 1)), dtype=float)
-        sizes = np.bincount(labels.ravel(), minlength=k + 1)
-        if before is not None:
-            for b in np.flatnonzero(sizes >= 4):
-                if b == 0: continue
-                parents = before[0][labels == b]; parents = parents[parents > 0]
-                if len(parents) == 0: continue
-                parent = before[1][np.bincount(parents).argmax()]
-                for h in HEIGHTS:
-                    if parent[0] < h <= centers[b][0]:
-                        if not any(t - s <= 10 and abs(x - centers[b][1]) <= 8 for s, x in seen[h]):
-                            n[h] += 1
-                        seen[h] = [(s, x) for s, x in seen[h] if t - s <= 10] + [(t, centers[b][1])]
-        before = labels, centers
-    return [100 * n[h] / len(vapor) for h in HEIGHTS]
+    found = crossing_frames(vapor, HEIGHTS)
+    return [100 * len(found[h]) / len(vapor) for h in HEIGHTS]
 
 
 def run(path):

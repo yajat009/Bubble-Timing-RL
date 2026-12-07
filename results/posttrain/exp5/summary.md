@@ -9,7 +9,7 @@ Mean +- std over training seeds (n = number of seeds; n = 1 shows the spread ove
 | Method | n | rate error | departure_rate | waiting_times | quiet_periods | heat_flux_histogram | vapor_fraction |
 |---|---|---|---|---|---|---|---|
 | R2 | 3 | 4.84 +- 1.1 | 7.23 +- 5.9 | 12 +- 8.3 | 166 +- 2.7e+02 | 5.84e+03 +- 5.9e+03 | 0.0116 +- 0.01 |
-| R3d | 2 | 2.78 +- 2 | 5.45 +- 2 | 7.31 +- 6.8 | 7.91 +- 3.1 | 7.59e+03 +- 1.3e+03 | 0.00451 +- 0.0029 |
+| R3d | 3 | 2.4 +- 1.5 | 5.83 +- 1.5 | 6.15 +- 5.2 | 166 +- 2.7e+02 | 1.11e+04 +- 6.1e+03 | 0.00787 +- 0.0062 |
 | R4 | 3 | 4.5 +- 0.98 | 3.72 +- 0.98 | 16.4 +- 6.7 | 4.68 +- 1.4 | 4.6e+03 +- 2.4e+03 | 0.00373 +- 0.0034 |
 | S | 1 | 6.7 +- 0 | 1.53 +- 0 | 44 +- 0 | 39.1 +- 0 | 3.1e+03 +- 0 | 0.00322 +- 0 |
 | head | 3 | 5.22 +- 0.39 | 3.01 +- 0.39 | 21.4 +- 4.3 | 164 +- 2.7e+02 | 7.85e+03 +- 2.2e+03 | 0.004 +- 0.0023 |
@@ -24,7 +24,7 @@ Mean +- std over training seeds (n = number of seeds; n = 1 shows the spread ove
 | Method | n | rate error | departure_rate | waiting_times | quiet_periods | heat_flux_histogram | vapor_fraction |
 |---|---|---|---|---|---|---|---|
 | R2 | 3 | 5.25 +- 2.2 | 9.04 +- 5.4 | 7.05 +- 5.5 | 7.41 +- 3.2 | 6.37e+03 +- 4e+03 | 0.0107 +- 0.0063 |
-| R3d | 2 | 4.25 +- 0.99 | 8.14 +- 0.99 | 4.48 +- 1.5 | 4.58 +- 1.7 | 9.53e+03 +- 3.5e+03 | 0.00692 +- 0.0036 |
+| R3d | 3 | 4.51 +- 0.83 | 7.88 +- 0.83 | 4.95 +- 1.3 | 5.66 +- 2.2 | 1.71e+04 +- 1.3e+04 | 0.00871 +- 0.004 |
 | R4 | 3 | 5.6 +- 1.4 | 6.79 +- 1.4 | 7.09 +- 2.7 | 6.09 +- 3.7 | 4.54e+03 +- 2.4e+03 | 0.0039 +- 0.0033 |
 | S | 1 | 4.95 +- 0 | 7.44 +- 0 | 5.43 +- 0 | 4.37 +- 0 | 567 +- 0 | 0.00188 +- 0 |
 | head | 3 | 6.19 +- 0.73 | 6.2 +- 0.73 | 8.65 +- 2.2 | 3.19 +- 0.62 | 5.13e+03 +- 2.5e+03 | 0.00535 +- 0.0026 |
@@ -40,7 +40,7 @@ Baselines of the fixed rule: S, head, noise1, noise05, rescaled. Stricter rule, 
 
 - R2, fixed rule: no win (3 of 22 conditions met)
 - R2, stricter rule: no win (3 of 30 conditions met)
-- R3d, fixed rule: no win (5 of 22 conditions met)
-- R3d, stricter rule: no win (5 of 30 conditions met)
+- R3d, fixed rule: no win (8 of 22 conditions met)
+- R3d, stricter rule: no win (8 of 30 conditions met)
 - R4, fixed rule: no win (4 of 22 conditions met)
 - R4, stricter rule: no win (4 of 30 conditions met)

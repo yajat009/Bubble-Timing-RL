@@ -19,3 +19,4 @@ for T in 97 107; do
 done
 $PY scripts/rescore_rollouts_v2.py --workers 16
 $PY scripts/reward_support_v2.py
+$PY scripts/bubble_crossings_v2.py --workers 16

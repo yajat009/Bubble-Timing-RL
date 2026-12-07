@@ -41,6 +41,16 @@ Run 5b-5e only if Exp 1 passes on rollout clips and Exp 2 passes for R3d. If Exp
 detector first, because every Exp 5 number depends on it. Steps 5a and 5d can run before the gate (they are cheap
 and do not use the reward).
 
+**Change on Dec 6: the reward runs start before the Exp 1 labels exist.** The code never needed the labels; the gate
+protects the interpretation, not the run. What this changes:
+- The win rule, the rewards and the settings stay as fixed below. Nothing is tuned on these runs.
+- `summarize_exp5_v2.py` prints the gate status (pending, passed or FAILED) at the top of the summary.
+- If Exp 1 later fails on rollout clips, the R3d and R4 heads were trained on a faulty signal: fix the detector and
+  train them again. R2 does not use the detector in its reward, so its heads stay valid; only its departure columns
+  must be scored again.
+- `detector_checks_v2.py` gives label-free evidence meanwhile. It does not replace Exp 1.
+- The runs use free-gpu (`bash scripts/exp5_submit_free.sh`), because the shared class allocation is almost used up.
+
 ## Exp 5 win rule (fixed before running)
 
 A reward wins if it beats every baseline (S, pretrained head, noise sigma 1 and 0.5) by more than 2 std on both

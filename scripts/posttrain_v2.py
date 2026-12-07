@@ -106,9 +106,37 @@ for k in range(args.fixed_starts):
     fixed_starts.append((t, int(np.random.randint(START_FRAME, last_start))))
 run_dir = f"{args.work}/runs/{args.name or f'{args.reward}_seed{args.seed}'}"
 os.makedirs(run_dir, exist_ok=True)
-log_file = open(f"{run_dir}/log.jsonl", "a")
+# Resume: state.pt is written after every iteration, so a job that is stopped (the free-gpu partition stops jobs when a
+# paying job needs the node) continues from its last finished iteration, with the same random numbers.
+state_path, log_path = f"{run_dir}/state.pt", f"{run_dir}/log.jsonl"
+first_iteration = 0
+if os.path.exists(state_path):
+    state = torch.load(state_path, map_location="cpu", weights_only=False)
+    changed = {k: (v, vars(args).get(k)) for k, v in state["args"].items() if vars(args).get(k) != v}
+    if changed:
+        raise SystemExit(f"{state_path} is from a run with other settings (saved, now): {changed}")
+    head.load_state_dict(state["head"]); head_sampling.load_state_dict(state["head_sampling"])
+    optimizer.load_state_dict(state["optimizer"])
+    first_iteration = state["iteration"]
+    np.random.set_state(state["rng_numpy"]); torch.set_rng_state(state["rng_torch"])
+    if device == "cuda":
+        torch.cuda.set_rng_state(state["rng_cuda"])
+    print(f"resumed after {first_iteration} iterations", flush=True)
+# Keep only the log rows of the iterations that are in the saved state.
+old_rows = [line for line in open(log_path) if json.loads(line)["iteration"] < first_iteration] if os.path.exists(log_path) else []
+with open(log_path, "w") as f:
+    f.writelines(old_rows)
+log_file = open(log_path, "a")
+
+
+def save_atomic(content, path):
+    """Write to a temporary file first, so a job stopped during the write leaves the old file intact."""
+    torch.save(content, path + ".tmp")
+    os.replace(path + ".tmp", path)
+
+
 t0 = time.time()
-for iteration in range(args.iters):
+for iteration in range(first_iteration, args.iters):
     # 1-2. One start state, a group of rollouts from it with the sampling head.
     if args.fixed_starts:
         wall_temp, start = fixed_starts[iteration % len(fixed_starts)]
@@ -183,6 +211,10 @@ for iteration in range(args.iters):
     log_file.write(json.dumps(row) + "\n"); log_file.flush()
     print(json.dumps(row), flush=True)
     if (iteration + 1) % 10 == 0 or iteration + 1 == args.iters:
-        torch.save({"head": head.state_dict(), "width": pretrained["width"], "scales": pretrained["scales"],
-                    "twalls": train_walls, "iteration": iteration + 1, "args": vars(args)}, f"{run_dir}/head.pt")
+        save_atomic({"head": head.state_dict(), "width": pretrained["width"], "scales": pretrained["scales"],
+                     "twalls": train_walls, "iteration": iteration + 1, "args": vars(args)}, f"{run_dir}/head.pt")
+    save_atomic({"head": head.state_dict(), "head_sampling": head_sampling.state_dict(), "optimizer": optimizer.state_dict(),
+                 "iteration": iteration + 1, "args": vars(args), "rng_numpy": np.random.get_state(),
+                 "rng_torch": torch.get_rng_state(),
+                 "rng_cuda": torch.cuda.get_rng_state() if device == "cuda" else None}, state_path)
 print("done", run_dir)

@@ -41,7 +41,16 @@ def summary(method, twall, stat):
     return values[0], eval_std.get(stat if stat != "rate_error" else "departure_rate", float("nan")), 1
 
 
-lines = ["# Experiment 5: matched comparison", "",
+# Gate status. score.md exists only after the hand labels are scored (score_labels_v2.py); one row per kind of clip.
+score_path = "results/exp1_labels/score.md"
+if os.path.exists(score_path):
+    passed = [line.rstrip(" |").endswith("yes") for line in open(score_path) if line.startswith(("| simulation", "| rollout"))]
+    gate = "**Experiment 1 gate: " + ("passed.**" if len(passed) == 2 and all(passed) else
+           "FAILED. The departure columns below are not valid until the detector is fixed.**")
+else:
+    gate = ("**Experiment 1 gate: PENDING (no hand labels yet). Every departure-rate and waiting-time number below, and the win "
+            "rule, is provisional.** The heat-flux, quiet-period and vapor-fraction columns do not use the detector.")
+lines = ["# Experiment 5: matched comparison", "", gate, "",
          "Mean +- std over training seeds (n = number of seeds; n = 1 shows the spread over evaluation rollouts).", ""]
 for twall in TWALLS:
     lines += [f"## Twall {twall} (simulation: {simulation_rate.get(twall, float('nan')):.2f} departures per 100 frames)", "",

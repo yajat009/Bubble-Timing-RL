@@ -106,3 +106,10 @@ showed no gain over the pretrained head, but before any held-out result of `resc
 
 Leave-one-out credit for W1 (kCGM) is not used in Exp 5 or Exp 6: there, W1 compares each rollout's own waiting times with the
 simulation, so each rollout already has its own reward. It would matter if W1 were computed on the pooled group.
+
+### Confirmation of Exp 6 (fixed on Dec 7, 12 PM, before the runs)
+
+Claim to test: R3d on top of the tuned noise size gives more rising bubbles than the tuned noise size alone. It was found on seeds 0-2.
+New seeds 3, 4, 5 (new pretrained heads, `scripts/exp6_confirm.sbatch`). Measure: height-1 count in `crossings.md`, as a ratio to the
+simulation; for each seed, (tuned + R3d) - (tuned), averaged over Twall 97 and 107. Confirmed if the difference is positive for all 3
+new seeds and the mean ratio moves toward 1. Report it whatever it shows. The seeds 0-2 result is not counted as confirmation.

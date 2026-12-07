@@ -1,0 +1,38 @@
+# Exp 5 and Exp 6: what post-training does to bubble timing (Dec 7, 2026)
+
+**Experiment 1 gate: NOT PASSED. Every departure-rate and waiting-time number, and the win rule, is provisional.** Original rule, pass mark 0.85 (precision / recall). First label set (Yajat, a quick pass): simulation 0.72 / 0.53, rollout 0.50 / 0.77. Second label set (who made it is not yet confirmed): simulation 0.91 / 0.64, rollout 0.70 / 0.82. Both fail. Limited to bubbles of 200 pixels or more with repeats merged (exploratory, chosen after the first score), the second set gives simulation 0.93 / 0.91 and rollout 0.82 / 0.93, so rollout precision still fails. The heat-flux, quiet-period and vapor-fraction columns, and the count of rising bubbles in crossings.md, do not use the detector.
+
+Statement types: **measured**, **interpretation**. Values are ratios to the simulation (1 = right), mean +- std over 3 training
+seeds with 4 rollouts each, unless stated. "Rising" = bubbles whose center passes 1 length unit above the wall (`crossings.md`, no
+departure detector, added after the departure definitions disagreed). "Frozen" = the project's detector on the 128 x 128 grid.
+
+| Method | 97: frozen | 97: strict | 97: rising | 107: frozen | 107: strict | 107: rising |
+|---|---|---|---|---|---|---|
+| S alone (8 + 8 rollouts, 2 GPU types) | 0.26, 0.27 | 0.28, 0.28 | 0.29, 0.30 | 0.48, 0.41 | 0.59, 0.52 | 0.63, 0.54 |
+| Pretrained head | 0.36 +- 0.05 | 0.34 +- 0.03 | 0.36 +- 0.04 | 0.53 +- 0.05 | 0.58 +- 0.03 | 0.63 +- 0.04 |
+| R2 | 0.88 +- 0.72 | 0.66 +- 0.40 | 0.62 +- 0.31 | 0.73 +- 0.44 | 0.69 +- 0.25 | 0.71 +- 0.23 |
+| R3d | 0.71 +- 0.19 | 0.53 +- 0.13 | 0.54 +- 0.13 | 0.64 +- 0.07 | 0.62 +- 0.08 | 0.65 +- 0.09 |
+| R4 | 0.45 +- 0.12 | 0.42 +- 0.10 | 0.43 +- 0.10 | 0.55 +- 0.11 | 0.60 +- 0.10 | 0.65 +- 0.11 |
+| Departure-weighted supervised head | 0.45 +- 0.02 | 0.42 +- 0.03 | 0.44 +- 0.03 | 0.60 +- 0.02 | 0.67 +- 0.03 | 0.71 +- 0.03 |
+| Tuned noise size, no reward | 0.91 +- 0.13 | 0.53 +- 0.11 | 0.54 +- 0.10 | 1.00 +- 0.11 | 0.66 +- 0.08 | 0.70 +- 0.06 |
+| Exp 6: tuned noise size + R3d | 1.17 +- 0.33 | 0.57 +- 0.10 | 0.62 +- 0.04 | 1.10 +- 0.23 | 0.69 +- 0.06 | 0.79 +- 0.04 |
+| Exp 6: tuned noise size + R4 | 0.93 +- 0.24 | 0.52 +- 0.07 | 0.53 +- 0.08 | 0.94 +- 0.17 | 0.66 +- 0.10 | 0.70 +- 0.10 |
+
+1. **Measured: no reward meets the win rule of Exp 5** (`exp5/summary.md`; conditions met: R2 3, R3d 8, R4 4 of 22).
+2. **Measured: the ranking depends on the definition of a departure.** The tuned noise size matches the frozen detector's rate
+   almost exactly, but gives only 0.54 and 0.70 of the simulation's rising bubbles, the same as R3d within the spread.
+   **Interpretation:** many of its extra departures are short lift-offs at the wall. A matched detector count is not enough.
+3. **Measured: every method's mean is below the simulation's number of rising bubbles** at 97, 107 and 117.
+4. **Exp 6, exploratory:** R3d on top of the tuned noise size gives more rising bubbles than the tuned noise size alone
+   (0.62 against 0.54, and 0.79 against 0.70). With 3 seeds, the differences are about as large as the spread of the baseline.
+   Three new seeds (3, 4, 5) test this; see "Confirmation" in `analysis/NEXT_RUNS.md`. R4 adds nothing.
+5. **Outside the training range (measured, 2 rollouts per seed).** At 85 the simulation rarely boils (0.84 departures per 100
+   frames), and the methods overshoot rising bubbles: S 1.4 (1 rollout), pretrained head 2.0, R3d and R4 2.7, tuned 3.0. At 117,
+   no method beats the pretrained head (0.78) clearly. **Interpretation:** R3d, R4 and the tuned noise raise activity in general;
+   they do not learn how the rate depends on wall temperature.
+6. **S is chaotic (measured).** Changing the start by 1e-4 of each field's std spreads S over 2.2 +- 0.5 departures per 100 frames at
+   97 and 5.1 +- 1.1 (V100) or 6.0 +- 0.7 (A30) at 107. Earlier comparisons with one S rollout (1.5 and 7.4) are unreliable,
+   in particular the claim that S beats the pretrained head at 107. The S row of `exp5/summary.md` still uses that one rollout.
+
+Limits: R3d and R4 were trained on the frozen detector, so this does not show that timing rewards fail in general. If the detector
+changes, they must be trained again. 3 seeds, one backbone (S), one fluid.

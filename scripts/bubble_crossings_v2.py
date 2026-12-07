@@ -5,7 +5,7 @@
 # Crossings of the same place (8 cells) within 10 frames count once. Bubbles of at least 4 cells (64 pixels).
 # Limits: it misses bubbles that condense below H, and a center can also move past H when bubbles merge or split.
 # Output: results/posttrain/crossings.md. Ratio to the simulation's count per frame; mean +- std over training seeds.
-import argparse, glob, os, re, sys
+import argparse, glob, json, os, re, sys
 from multiprocessing import Pool
 import numpy as np
 from scipy import ndimage
@@ -56,6 +56,7 @@ if __name__ == "__main__":
         seed = re.search(r"_s(\d)$", name) or re.search(r"_s(\d)$", os.path.basename(os.path.dirname(f)))
         table.setdefault((int(twall), re.sub(r"_s\d$", "", name)), {}).setdefault(seed[1] if seed else "0", []).append(
             np.array(found[f]) / np.maximum(found[f"sim{twall}"], 1e-9))
+    json.dump({f"{t}/{m}": {s: [list(map(float, r)) for r in v] for s, v in d.items()} for (t, m), d in table.items()}, open("results/posttrain/crossings.json", "w"), indent=1)
     lines = ["# Bubbles that rise past a height, as a ratio to the simulation (1 = right)", "", "No departure detector. Heights in length units above the wall."]
     for twall in walls:
         lines += ["", f"## Twall {twall} (simulation per 100 frames: " + ", ".join(f"{v:.2f}" for v in found[f"sim{twall}"]) + ")", "",

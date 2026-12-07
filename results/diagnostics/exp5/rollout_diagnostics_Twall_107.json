@@ -45,6 +45,23 @@
    "RVV absolute, whole rollout": 0.26474777592474474,
    "heat-flux KL (proxy), whole rollout": 0.12758444813033437
   },
+  "_R3de5s0": {
+   "bubbles in domain": 14.488126649076516,
+   "bubbles on wall": 7.395778364116095,
+   "small wall blobs (< 200 px)": 6.799472295514512,
+   "wall vapor coverage": 0.2707312476441764,
+   "wall-row liquid fraction": 0.702889810277673,
+   "wall-row liquid superheat (Twall - T)": 42.75239944458008,
+   "heat-flux mean": 74170.24500565398,
+   "heat-flux std": 10038.413688719524,
+   "vapor fraction": 0.04932106843409878,
+   "RVV signed, first 200 frames": 0.26757459630318553,
+   "RVV absolute, first 200 frames": 0.2741844533390699,
+   "heat-flux KL (proxy), first 200 frames": 0.09766048672551311,
+   "RVV signed, whole rollout": 0.42201754653062395,
+   "RVV absolute, whole rollout": 0.4227263893891481,
+   "heat-flux KL (proxy), whole rollout": 0.93009439692799
+  },
   "_R4e5s0": {
    "bubbles in domain": 11.83641160949868,
    "bubbles on wall": 6.163588390501319,
@@ -211,6 +228,50 @@
     "bubbles in domain": 12.947368421052632,
     "bubbles on wall": 8.789473684210526,
     "wall vapor coverage": 0.24282581453634092
+   }
+  ],
+  "_R3de5s0": [
+   {
+    "frames": "105-404",
+    "bubbles in domain": 14.216666666666667,
+    "bubbles on wall": 8.75,
+    "wall vapor coverage": 0.32751984126984124
+   },
+   {
+    "frames": "405-704",
+    "bubbles in domain": 15.3,
+    "bubbles on wall": 7.966666666666667,
+    "wall vapor coverage": 0.27138888888888885
+   },
+   {
+    "frames": "705-1004",
+    "bubbles in domain": 15.916666666666666,
+    "bubbles on wall": 7.433333333333334,
+    "wall vapor coverage": 0.2762599206349206
+   },
+   {
+    "frames": "1005-1304",
+    "bubbles in domain": 16.283333333333335,
+    "bubbles on wall": 8.3,
+    "wall vapor coverage": 0.29575396825396827
+   },
+   {
+    "frames": "1305-1604",
+    "bubbles in domain": 11.966666666666667,
+    "bubbles on wall": 6.0,
+    "wall vapor coverage": 0.23537698412698413
+   },
+   {
+    "frames": "1605-1904",
+    "bubbles in domain": 14.25,
+    "bubbles on wall": 6.566666666666666,
+    "wall vapor coverage": 0.2413492063492063
+   },
+   {
+    "frames": "1905-1999",
+    "bubbles in domain": 11.31578947368421,
+    "bubbles on wall": 5.368421052631579,
+    "wall vapor coverage": 0.19727443609022563
    }
   ],
   "_R4e5s0": [

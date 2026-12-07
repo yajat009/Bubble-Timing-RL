@@ -41,6 +41,16 @@ Run 5b-5e only if Exp 1 passes on rollout clips and Exp 2 passes for R3d. If Exp
 detector first, because every Exp 5 number depends on it. Steps 5a and 5d can run before the gate (they are cheap
 and do not use the reward).
 
+**Change on Dec 6: the reward runs start before the Exp 1 labels exist.** The code never needed the labels; the gate
+protects the interpretation, not the run. What this changes:
+- The win rule, the rewards and the settings stay as fixed below. Nothing is tuned on these runs.
+- `summarize_exp5_v2.py` prints the gate status (pending, passed or FAILED) at the top of the summary.
+- If Exp 1 later fails on rollout clips, the R3d and R4 heads were trained on a faulty signal: fix the detector and
+  train them again. R2 does not use the detector in its reward, so its heads stay valid; only its departure columns
+  must be scored again.
+- `detector_checks_v2.py` gives label-free evidence meanwhile. It does not replace Exp 1.
+- The runs use free-gpu (`bash scripts/exp5_submit_free.sh`), because the shared class allocation is almost used up.
+
 ## Exp 5 win rule (fixed before running)
 
 A reward wins if it beats every baseline (S, pretrained head, noise sigma 1 and 0.5) by more than 2 std on both
@@ -69,3 +79,16 @@ pretrained head), not over evaluation rollouts.
 Smoke-test first: `posttrain_v2.py ... --iters 1 --bundles 200` and `eval_seeds_v2.py --heads x=rescale:1,1,1,1:<head> --seeds 0 --twalls 97`.
 R1, R2 and R3 need no labels. R4 still waits for the Exp 1 gate. `summarize_exp5_v2.py` does not read `eval_rescaled` yet:
 compare it by hand with the other baselines, or add it to the baseline list there.
+
+## Added Dec 7 (Yajat: run as many useful experiments as possible)
+
+| # | Question | Command | Cost |
+|---|---|---|---|
+| X1 | Does one tuned noise size, chosen on training files, do as well as a reward? | `sbatch scripts/exp5_tuned_rescale.sbatch` | about 2 GPU-h |
+| X2 | Does a supervised loss that stresses departures do as well as a reward? 3 seeds | `sbatch scripts/exp5_event.sbatch <seed>` | 3 x about 0.6 GPU-h |
+| X3 | What are the departures that the second detector does not confirm? | `python scripts/detector_disagreement_v2.py` | CPU |
+
+X1 and X2 were designed before any Exp 5 reward result existed. They are not in the fixed win rule; `summarize_exp5_v2.py`
+reports the fixed rule and a stricter rule that includes them. `eval_seeds_v2.py` now saves each rollout's vapor mask, so if
+Exp 1 fails, the evaluations can be scored again with a corrected detector without a GPU (the R3d and R4 heads would still
+need new training). Queue: free-gpu first; a run that is stopped there continues on the class allocation.

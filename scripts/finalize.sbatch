@@ -18,3 +18,4 @@ for T in 97 107; do
     $PY scripts/rollout_diagnostics_v2.py --twall $T --tags "${TAGS[@]}" --out results/diagnostics/exp5
 done
 $PY scripts/rescore_rollouts_v2.py --workers 16
+$PY scripts/reward_support_v2.py

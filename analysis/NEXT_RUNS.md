@@ -102,3 +102,7 @@ need new training). Queue: free-gpu first; a run that is stopped there continues
 
 Exp 6 is exploratory. It was designed after X1 chose alpha = 0.75 on the training files and after the first Exp 5 run (R4 seed 0)
 showed no gain over the pretrained head, but before any held-out result of `rescaledtuned`.
+| X7 | Does the pretrained head ever produce the right departure rate, so that a reward has something to select? | `python scripts/reward_support_v2.py` | CPU |
+
+Leave-one-out credit for W1 (kCGM) is not used in Exp 5 or Exp 6: there, W1 compares each rollout's own waiting times with the
+simulation, so each rollout already has its own reward. It would matter if W1 were computed on the pooled group.

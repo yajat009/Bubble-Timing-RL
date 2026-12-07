@@ -27,6 +27,8 @@ parser.add_argument("--frames", type=int, default=1895)
 parser.add_argument("--data", default=DATA)
 parser.add_argument("--out", default="results/posttrain")
 parser.add_argument("--save", default="/pub/ynagaraj/bubble_posttrain/eval_rollouts", help="folder for the vapor masks; '' = do not save")
+parser.add_argument("--perturb", type=float, default=0.0, help="add Gaussian noise of this size (in units of each field's std) to the "
+                    "start frames, one draw per seed. The backbone alone then also runs once per seed: how chaotic is it?")
 args = parser.parse_args()
 
 FRAMES, START_FRAME = 5, 100
@@ -45,9 +47,10 @@ for wall_temp in args.twalls:
         name, path = spec.split("=", 1)
         head, normalizer = load_head(path, device, args.scales)
         rows = []
-        for seed in (args.seeds if head is not None else args.seeds[:1]):   # the backbone alone is not random
+        for seed in (args.seeds if head is not None or args.perturb else args.seeds[:1]):   # the backbone alone has no noise
             torch.manual_seed(seed); np.random.seed(seed)
-            rollout = run_rollout(backbone, head, normalizer, start, fluid_params(metadata).to(device),
+            first = start + args.perturb * start.std(dim=(1, 3, 4), keepdim=True) * torch.randn_like(start) if args.perturb else start
+            rollout = run_rollout(backbone, head, normalizer, first, fluid_params(metadata).to(device),
                                   torch.tensor([float(wall_temp)], device=device), metadata, -(-args.frames // FRAMES))
             statistics = rollout_statistics(rollout["heat_flux"][0, :args.frames], rollout["vapor_128"][0, :args.frames],
                                             reference["quiet_threshold"])

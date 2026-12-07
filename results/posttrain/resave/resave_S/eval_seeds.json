@@ -1,0 +1,22 @@
+{
+ "97/S": [
+  {
+   "heat_flux_histogram": 4241.192635052615,
+   "vapor_fraction": 0.00035924129112993586,
+   "departure_rate": 2.955145118733509,
+   "waiting_times": 20.6035,
+   "quiet_periods": 9.22695
+  }
+ ],
+ "97/simulation_rate": 8.227848101265822,
+ "107/S": [
+  {
+   "heat_flux_histogram": 6962.02525239158,
+   "vapor_fraction": 0.001031347843249708,
+   "departure_rate": 4.643799472295514,
+   "waiting_times": 13.193749999999998,
+   "quiet_periods": 3.7106500000000024
+  }
+ ],
+ "107/simulation_rate": 12.39451476793249
+}

@@ -9,11 +9,10 @@ TRY=$1; NAME=$2; DONE=$3; shift 3
 WHERE="-p free-gpu -A ynagaraj"
 if [ $TRY -gt 1 ]; then
     LEFT=$(sbank balance statement -a eecs195221_class_gpu 2>/dev/null </dev/null | awk -F'|' '/CLASS_GPU/ {n=split($2, a, " "); gsub(",", "", a[n]); print a[n]}')
-    MINE=$(squeue -h -u $USER -p gpu -o %i </dev/null | wc -l)
-    # One class job may use 4 h x 38 units = 152. Count the jobs that are already there.
-    # The Exp 6 confirmation (e6c) comes first: it needs only 60 units left, and the others leave 350 units until it is finished.
-    NEED=152; [[ $NAME == e6c* ]] && { NEED=60; MINE=0; } || { squeue -h -u $USER -o %j </dev/null | grep -q '^e6c' && NEED=502; }
-    [[ "${LEFT:-0}" =~ ^[0-9]+$ ]] && [ $((LEFT - 152 * MINE)) -ge $NEED ] && WHERE="-p gpu -A eecs195221_class_gpu --time=04:00:00"
+    # Units that my class jobs may still use: 38 per hour of their remaining time limit.
+    MINE=$(squeue -h -u $USER -p gpu -o %L </dev/null | awk -F'[-:]' '{s=0; for (i=1; i<=NF; i++) s=s*60+$i; h+=s/3600} END {print int(38*h)}')
+    case $NAME in a1*) HOURS=1;; *) HOURS=4;; esac
+    [[ "${LEFT:-0}" =~ ^[0-9]+$ ]] && [ $((LEFT - MINE)) -ge $((38 * HOURS)) ] && WHERE="-p gpu -A eecs195221_class_gpu --time=0$HOURS:00:00"
 fi
 ID=$(sbatch --parsable $WHERE -J $NAME "$@" </dev/null) || { echo "submit failed"; exit 1; }
 NEXT=$(sbatch --parsable -p free -A ynagaraj -c 1 --mem=1G -t 0:10:00 -J route-$NAME -o results/posttrain/logs/route_${NAME}_%j.out \

@@ -9,7 +9,7 @@
 #   - departures: the frozen detector, with its pixel thresholds scaled to the coarse grid (detect_departures.py, cell=4);
 #   - heat flux: the same wall heat-flux proxy as dwell_times_v2.py and compare_rollout_timing_v2.py.
 # The final evaluation does not use these coarse scores. It uses the full 512 x 512 detector (compare_rollout_timing_v2.py).
-import json
+import json, os, pickle
 import numpy as np, torch
 from detect_departures import find_departures
 from rising_bubbles import crossing_frames
@@ -189,7 +189,26 @@ def compute_reward(reward_name, distances, noise_scales, cap=TERM_CAP):
     return -sum(min(distances[term] / noise_scales[term], cap) for term in REWARD_TERMS[reward_name])
 
 
+REFERENCE_CACHE = "/pub/ynagaraj/bubble_posttrain/reference_cache_v1"    # new name if the statistics or the detector change
+
+
 def reference_statistics(wall_temp, n_frames, data=DATA, n_samples=20, seed=0):
+    """compute_reference_statistics, kept on disk: it takes minutes, and a stopped free-gpu job needs it again at every start."""
+    if data != DATA:
+        return compute_reference_statistics(wall_temp, n_frames, data, n_samples, seed)
+    path = f"{REFERENCE_CACHE}/Twall_{wall_temp}_{n_frames}_{n_samples}_{seed}.pkl"
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            return pickle.load(f)
+    result = compute_reference_statistics(wall_temp, n_frames, data, n_samples, seed)
+    os.makedirs(REFERENCE_CACHE, exist_ok=True)
+    with open(f"{path}.{os.getpid()}.{os.uname().nodename}", "wb") as f:
+        pickle.dump(result, f)
+    os.replace(f.name, path)
+    return result
+
+
+def compute_reference_statistics(wall_temp, n_frames, data, n_samples, seed):
     """Statistics of one simulation, and the noise scale of each distance for a rollout of n_frames frames.
 
     Noise scale: the median distance between a random n_frames stretch of the simulation and the whole simulation.

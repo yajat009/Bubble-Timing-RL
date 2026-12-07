@@ -5,7 +5,8 @@
 #   something if a rollout with a high reward is better, not lucky. Rollouts of one head at one Twall are split into two halves.
 #   If some rollouts are lastingly better, their two halves agree (correlation above 0). If the differences are luck, it is 0.
 #   Deviations from the group mean are pooled over all groups. With groups of 4, luck gives 0 (each half is centered separately).
-#   95% interval: bootstrap over groups. "Luck share": for counts, variance expected from independent halves / variance seen.
+#   95% interval: bootstrap over groups. A correlation above 0 shows that differences last; it does not show that the head's
+#   noise caused them. They can also come from a slow state that the rollout drifted into.
 # X11, power. Random stretches of the simulations: how often does a stretch of N frames with a true deficit (departures removed
 #   at random) fall below the 5% quantile of unchanged stretches? Stretches overlap, so this is optimistic for long N.
 # Output: results/diagnostics/rl_signal.md and .json

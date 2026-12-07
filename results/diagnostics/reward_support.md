@@ -1,6 +1,8 @@
 # How often do rollouts land near the simulation's departure rate?
 
-**Provisional: Experiment 1 (hand labels) is pending.** Rates are divided by the simulation's rate (1 = right).
+**Experiment 1 gate: NOT PASSED. Every departure-rate and waiting-time number, and the win rule, is provisional.** First labels (Yajat, Dec 7): simulation precision 0.72, recall 0.53; rollout precision 0.50, recall 0.77; pass mark 0.85. Yajat describes them as a quick first pass, and a second labeler will repeat the clips; both scores will be reported. Most missed simulation departures are bubbles under the detector's 200-pixel limit (19 of 30) or likely repeats within 10 frames (10 of 30), so the detector counts larger, separate departures, not every lift-off. The heat-flux, quiet-period and vapor-fraction columns do not use the detector.
+
+Rates are divided by the simulation's rate (1 = right).
 
 | Twall | Method | Rollouts | Mean | Std | Lowest | Highest | Within 20% | z of the simulation |
 |---|---|---|---|---|---|---|---|---|

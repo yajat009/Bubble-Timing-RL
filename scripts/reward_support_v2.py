@@ -8,7 +8,7 @@
 import glob, json, re
 import numpy as np
 lines = ["# How often do rollouts land near the simulation's departure rate?", "",
-         "**Provisional: Experiment 1 (hand labels) is pending.** Rates are divided by the simulation's rate (1 = right).", "",
+         open("results/posttrain/GATE_STATUS.md").read().strip(), "", "Rates are divided by the simulation's rate (1 = right).", "",
          "| Twall | Method | Rollouts | Mean | Std | Lowest | Highest | Within 20% | z of the simulation |", "|---" * 9 + "|"]
 rows, sim = {}, {}
 for path in sorted(glob.glob("results/posttrain/exp5/eval_*/eval_seeds.json")):

@@ -90,8 +90,9 @@ for t, ref in references.items():
           + ", ".join(f"{k} {v:.3g}" for k, v in ref["noise_scales"].items()), flush=True)
 
 # True training pairs for the lambda_sup term (the same data as the pretraining).
-supervised_files = [(t, np.load(f"{args.work}/head_data/Twall_{t}_pred128.npy", mmap_mode="r"),
-                     np.load(f"{args.data}/Twall_{t}_fields128.npy", mmap_mode="r")) for t in train_walls]
+# Read into memory (3 GB): random reads from /pub made every iteration 2-4 times slower when the storage was slow.
+supervised_files = [(t, np.load(f"{args.work}/head_data/Twall_{t}_pred128.npy"),
+                     np.load(f"{args.data}/Twall_{t}_fields128.npy")) for t in train_walls]
 
 
 def supervised_batch(size):

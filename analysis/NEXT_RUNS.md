@@ -113,3 +113,22 @@ Claim to test: R3d on top of the tuned noise size gives more rising bubbles than
 New seeds 3, 4, 5 (new pretrained heads, `scripts/exp6_confirm.sbatch`). Measure: height-1 count in `crossings.md`, as a ratio to the
 simulation; for each seed, (tuned + R3d) - (tuned), averaged over Twall 97 and 107. Confirmed if the difference is positive for all 3
 new seeds and the mean ratio moves toward 1. Report it whatever it shows. The seeds 0-2 result is not counted as confirmation.
+
+## Analysis paper and RL diagnosis (Dec 7, 12:30 PM; fixed before the runs)
+
+The paper is an audit first; the reward training is a case study that the audit judges.
+
+| # | Question | Command | Cost |
+|---|---|---|---|
+| A1 | Do S and L lack bubbles at 85, 97, 107, 117 when each is an ensemble of 8, and do snapshot statistics show it? | `scripts/audit_ensemble.sbatch <S or L> <Twall>` | 8 jobs, about 0.3-1 GPU-h each |
+| X10 | Are high-reward rollouts better, or lucky? | `python scripts/rl_signal_v2.py` | CPU |
+| X11 | How many frames does it take to see a 10, 20 or 40% deficit? | same | CPU |
+| E7 | Exp 7: `shuffled` control, `rise` (detector-free reward), `riselocal` (credit to the next 100 frames); on the tuned noise size, seeds 0-2 | `scripts/exp7_run.sbatch <arm> <seed>` | 9 x about 3.5 GPU-h |
+
+Rules for Exp 7. Baseline: `rescaledtuned`, same seeds. The `rise` arms are trained on the height-1 count, so they are judged on
+counts they were not trained on: the strict detector and the height-2 count. An arm helps if, averaged over Twall 97 and 107, both ratios
+move toward 1 for all 3 seeds against the baseline AND the mean change is larger than that of `shuffled`, with a heat-flux histogram W1 at
+most 1.5 times the baseline's. If `shuffled` changes the counts as much as R3d did in Exp 6, the Exp 6 gain did not come from the reward.
+
+Found in the old logs (measured): the cap of 10 noise scales per reward term removes the signal when the head is far from the target. In
+Exp 5, R3d had groups in which all 8 rollouts were at the cap, so the update had no reward signal: 3, 11 and 2 of 48 (seeds 0, 1, 2).

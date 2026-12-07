@@ -55,7 +55,7 @@ for wall_temp in args.twalls:
             statistics = rollout_statistics(rollout["heat_flux"][0, :args.frames], rollout["vapor_128"][0, :args.frames],
                                             reference["quiet_threshold"])
             row = distances_to_reference(statistics, reference["statistics"])
-            row["departure_rate"] = statistics["departure_rate"]
+            row["departure_rate"], row["rising_rate"] = statistics["departure_rate"], statistics["rising_rate"]   # rates, not distances
             if args.save:
                 try:
                     folder = f"{args.save}/{os.path.basename(args.out.rstrip('/'))}"

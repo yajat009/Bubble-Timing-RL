@@ -55,9 +55,14 @@ parser.add_argument("--fixed-starts", type=int, default=12,
                          "reward of the same start can be compared across cycles; 0 = a new random start every iteration")
 parser.add_argument("--pretrained", default=None, help="pretrained head checkpoint; default <work>/head_pretrained.pt")
 parser.add_argument("--name", default=None, help="name of the run folder; default: <reward>_seed<seed>")
+parser.add_argument("--term-cap", type=float, default=10.0, help="cap of each reward term, in noise scales")
+parser.add_argument("--shuffle-rewards", action="store_true", help="Exp 7 control: give each rollout the reward of a random one in its group")
+parser.add_argument("--local-credit", type=int, default=0, help="Exp 7, reward Rise only: weight each kept step by the rising bubbles in "
+                    "the next N frames, compared over all kept steps of the group; 0 = one weight per rollout")
 parser.add_argument("--output-scale", type=float, nargs=4, default=None,
                     help="Exp 6: fixed factors (dfun, temperature, velx, vely) on every sample of the head, in training and evaluation")
 args = parser.parse_args()
+assert not args.local_credit or args.reward == "Rise", "--local-credit is defined for the Rise reward only"
 
 FRAMES, START_FRAME = 5, 100
 device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -164,10 +169,11 @@ for iteration in range(first_iteration, args.iters):
     statistics = [rollout_statistics(rollouts["heat_flux"][g], rollouts["vapor_128"][g], reference["quiet_threshold"])
                   for g in range(args.group)]
     distances = [distances_to_reference(s, reference["statistics"]) for s in statistics]
-    rewards = np.array([compute_reward(args.reward, d, reference["noise_scales"]) for d in distances])
+    rewards = np.array([compute_reward(args.reward, d, reference["noise_scales"], args.term_cap) for d in distances])
 
     # 4. Weights from the rewards, relative to the group.
-    advantage = (rewards - rewards.mean()) / (rewards.std() + 1e-8)
+    used = np.random.permutation(rewards) if args.shuffle_rewards else rewards
+    advantage = (used - used.mean()) / (used.std() + 1e-8)
     weights = np.clip(0.5 + 0.25 * advantage, 0.0, 1.0)
 
     # 5. DiffusionNFT update. kept_steps holds one (noise, sample, condition) triple per kept step, each for the whole
@@ -175,7 +181,16 @@ for iteration in range(first_iteration, args.iters):
     noise = torch.cat([step[0] for step in rollouts["kept_steps"]])
     samples = torch.cat([step[1] for step in rollouts["kept_steps"]])
     conditions = torch.cat([step[2] for step in rollouts["kept_steps"]])
-    sample_weights = torch.from_numpy(np.tile(weights, len(rollouts["kept_steps"]))).float()
+    sample_weights = np.tile(weights, len(rollouts["kept_steps"]))
+    if args.local_credit:
+        # Step k makes frames 5k ... 5k+4. Its score: how close the count in the next N frames is to the simulation's mean count.
+        target, window = reference["statistics"]["rising_rate"] * args.local_credit / 100, args.local_credit
+        first = FRAMES * np.array(rollouts["kept_at"])
+        score = np.array([[-abs(((s["rising_frames"] >= f) & (s["rising_frames"] < f + window)).sum() - target) for s in statistics] for f in first])
+        whole = first + window <= rollout_frames                     # steps near the end have no full window: neutral weight
+        advantage = np.where(whole[:, None], (score - score[whole].mean()) / (score[whole].std() + 1e-8), 0.0)
+        sample_weights = np.clip(0.5 + 0.25 * advantage, 0.0, 1.0).reshape(-1)     # (kept steps, group), the order of torch.cat
+    sample_weights = torch.from_numpy(sample_weights).float()
     head.train()
     losses = []
     for _ in range(args.epochs):
@@ -209,7 +224,9 @@ for iteration in range(first_iteration, args.iters):
     row = {"iteration": iteration, "twall": wall_temp, "start_frame": start,
            "reward_mean": float(rewards.mean()), "reward_std": float(rewards.std()), "loss": float(np.mean(losses)),
            "departure_rate_rollouts": float(np.mean([s["departure_rate"] for s in statistics])),
-           "departure_rate_simulation": reference["statistics"]["departure_rate"], "time_s": round(time.time() - t0)}
+           "departure_rate_simulation": reference["statistics"]["departure_rate"],
+           "rising_rate_rollouts": float(np.mean([s["rising_rate"] for s in statistics])),
+           "rising_rate_simulation": reference["statistics"]["rising_rate"], "rewards": rewards.tolist(), "time_s": round(time.time() - t0)}
     for term in REWARD_TERMS["R4"]:
         row[f"distance_{term}"] = float(np.mean([d[term] for d in distances]))
     log_file.write(json.dumps(row) + "\n"); log_file.flush()

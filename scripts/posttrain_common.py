@@ -12,6 +12,7 @@
 import json
 import numpy as np, torch
 from detect_departures import find_departures
+from rising_bubbles import crossing_frames
 from bubbleformer_io import FIELDS, load_model
 from flow_matching_head import FRAMES_PER_BUNDLE, average_to_128, sample_residual
 
@@ -109,7 +110,7 @@ def run_rollout(backbone, head, normalizer, frames, fluid, wall_temp, metadata, 
         if save_full_vapor:
             vapor_512.append(vapor.cpu()); fields_128.append(coarse.half().cpu())
     result = {"heat_flux": torch.cat(heat_flux, 1).numpy(), "vapor_128": torch.cat(vapor_128, 1).numpy(),
-              "kept_steps": kept_steps}
+              "kept_steps": kept_steps, "kept_at": sorted(keep_steps)}
     if save_full_vapor:
         result["vapor_512"] = torch.cat(vapor_512, 1).numpy()
         result["fields_128"] = torch.cat(fields_128, 1).numpy()
@@ -131,7 +132,9 @@ def rollout_statistics(heat_flux, vapor_128, quiet_threshold):
     """The statistics of one rollout (or one simulation stretch) that the rewards use, on the 128 x 128 grid."""
     events, _ = find_departures(vapor_128, FRAME_DT, cell=4)
     departure_frames = np.sort(np.array([frame for frame, _ in events], dtype=int))  # every event, also several in one frame
-    return {"departure_rate": 100 * len(departure_frames) / len(heat_flux),   # departures per 100 frames
+    rising_frames = np.array(crossing_frames(vapor_128)[8], dtype=int)
+    return {"rising_frames": rising_frames, "rising_rate": 100 * len(rising_frames) / len(heat_flux),   # bubbles past height 1
+            "departure_rate": 100 * len(departure_frames) / len(heat_flux),   # departures per 100 frames
             "waiting_times": np.diff(departure_frames),                        # frames between departures
             "quiet_periods": quiet_period_lengths(heat_flux, quiet_threshold),
             "heat_flux": heat_flux,
@@ -157,6 +160,7 @@ def distances_to_reference(statistics, reference):
         "vapor_fraction": abs(statistics["vapor_fraction"] - reference["vapor_fraction"]),
         # timing statistics (R3)
         "departure_rate": abs(statistics["departure_rate"] - reference["departure_rate"]),
+        "rising_rate": abs(statistics["rising_rate"] - reference["rising_rate"]),        # Exp 7: bubbles that rise past height 1
         # With fewer than 2 departures or quiet periods, the distance is set to the rollout length (a large value).
         "waiting_times": waiting if waiting is not None else longest_possible,
         "quiet_periods": quiet if quiet is not None else longest_possible,
@@ -170,6 +174,7 @@ REWARD_TERMS = {
     # rewards raising the heat flux of a stalled rollout. R3d leaves the heat flux out, for a clean timing-vs-snapshot test.
     "R3d": ("departure_rate", "waiting_times"),
     "R4": ("heat_flux_histogram", "vapor_fraction", "departure_rate", "waiting_times", "quiet_periods"),
+    "Rise": ("rising_rate",),                                                 # Exp 7: does not use the departure detector
 }
 
 
@@ -179,9 +184,9 @@ REWARD_TERMS = {
 TERM_CAP = 10.0
 
 
-def compute_reward(reward_name, distances, noise_scales):
-    """Reward = minus the sum of the reward's distances, each divided by its noise scale and capped at TERM_CAP."""
-    return -sum(min(distances[term] / noise_scales[term], TERM_CAP) for term in REWARD_TERMS[reward_name])
+def compute_reward(reward_name, distances, noise_scales, cap=TERM_CAP):
+    """Reward = minus the sum of the reward's distances, each divided by its noise scale and capped."""
+    return -sum(min(distances[term] / noise_scales[term], cap) for term in REWARD_TERMS[reward_name])
 
 
 def reference_statistics(wall_temp, n_frames, data=DATA, n_samples=20, seed=0):
@@ -203,7 +208,7 @@ def reference_statistics(wall_temp, n_frames, data=DATA, n_samples=20, seed=0):
     reference = rollout_statistics(heat_flux, vapor_128, quiet_threshold)
 
     rng = np.random.default_rng(seed)
-    samples = {term: [] for term in REWARD_TERMS["R4"]}
+    samples = {term: [] for term in REWARD_TERMS["R4"] + REWARD_TERMS["Rise"]}
     for _ in range(n_samples):
         start = rng.integers(0, len(heat_flux) - n_frames)
         stretch = rollout_statistics(heat_flux[start:start + n_frames], vapor_128[start:start + n_frames], quiet_threshold)
@@ -211,7 +216,7 @@ def reference_statistics(wall_temp, n_frames, data=DATA, n_samples=20, seed=0):
             samples[term].append(value)
     typical = {"heat_flux_histogram": float(np.std(reference["heat_flux"])),
                "vapor_fraction": reference["vapor_fraction"],
-               "departure_rate": reference["departure_rate"],
+               "departure_rate": reference["departure_rate"], "rising_rate": reference["rising_rate"],
                "waiting_times": float(np.mean(reference["waiting_times"])) if len(reference["waiting_times"]) else 1.0,
                "quiet_periods": float(np.mean(reference["quiet_periods"])) if len(reference["quiet_periods"]) else 1.0}
     noise_scales = {term: max(float(np.median(values)), 0.05 * typical[term], 1e-6) for term, values in samples.items()}

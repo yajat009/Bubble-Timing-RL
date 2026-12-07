@@ -1,0 +1,69 @@
+{
+ "117/ensL": [
+  {
+   "heat_flux_histogram": 19508.816365146682,
+   "vapor_fraction": 0.02815387952997014,
+   "departure_rate": 2.058047493403694,
+   "rising_rate": 1.8469656992084433,
+   "waiting_times": 33.19374999999998,
+   "quiet_periods": 17.368949999999998
+  },
+  {
+   "heat_flux_histogram": 23511.412030381052,
+   "vapor_fraction": 0.03181122204316275,
+   "departure_rate": 1.4775725593667546,
+   "rising_rate": 1.1609498680738786,
+   "waiting_times": 48.07749999999999,
+   "quiet_periods": 2.2858000000000005
+  },
+  {
+   "heat_flux_histogram": 15680.380913584184,
+   "vapor_fraction": 0.031653851186467505,
+   "departure_rate": 2.216358839050132,
+   "rising_rate": 2.005277044854881,
+   "waiting_times": 35.4383,
+   "quiet_periods": 10.736400000000001
+  },
+  {
+   "heat_flux_histogram": 21126.86115069356,
+   "vapor_fraction": 0.03129350220064956,
+   "departure_rate": 2.37467018469657,
+   "rising_rate": 2.1108179419525066,
+   "waiting_times": 32.80359999999999,
+   "quiet_periods": 3.9884
+  },
+  {
+   "heat_flux_histogram": 21420.136301865434,
+   "vapor_fraction": 0.030708917458730035,
+   "departure_rate": 2.005277044854881,
+   "rising_rate": 1.6886543535620053,
+   "waiting_times": 34.6847,
+   "quiet_periods": 3.2574
+  },
+  {
+   "heat_flux_histogram": 23884.107450693562,
+   "vapor_fraction": 0.0279169858232584,
+   "departure_rate": 4.221635883905013,
+   "rising_rate": 3.430079155672823,
+   "waiting_times": 14.613599999999996,
+   "quiet_periods": 3.3078000000000003
+  },
+  {
+   "heat_flux_histogram": 12165.112346787306,
+   "vapor_fraction": 0.030709787088924627,
+   "departure_rate": 2.058047493403694,
+   "rising_rate": 1.7941952506596306,
+   "waiting_times": 37.57175,
+   "quiet_periods": 5.152199999999998
+  },
+  {
+   "heat_flux_histogram": 14875.604167490434,
+   "vapor_fraction": 0.03215002352527027,
+   "departure_rate": 2.37467018469657,
+   "rising_rate": 2.005277044854881,
+   "waiting_times": 30.878899999999994,
+   "quiet_periods": 6.049050000000001
+  }
+ ],
+ "117/simulation_rate": 13.924050632911392
+}

@@ -1,0 +1,69 @@
+{
+ "107/ensS": [
+  {
+   "heat_flux_histogram": 29102.468879735334,
+   "vapor_fraction": 0.0016920762580035845,
+   "departure_rate": 4.1688654353562,
+   "rising_rate": 3.271767810026385,
+   "waiting_times": 15.574449999999997,
+   "quiet_periods": 3.5944499999999984
+  },
+  {
+   "heat_flux_histogram": 4149.09049536033,
+   "vapor_fraction": 0.006671253948955517,
+   "departure_rate": 3.2189973614775726,
+   "rising_rate": 2.5857519788918206,
+   "waiting_times": 22.874850000000002,
+   "quiet_periods": 14.801750000000002
+  },
+  {
+   "heat_flux_histogram": 2751.525048875955,
+   "vapor_fraction": 0.0052112092692886275,
+   "departure_rate": 4.1688654353562,
+   "rising_rate": 3.271767810026385,
+   "waiting_times": 15.9051,
+   "quiet_periods": 4.029650000000001
+  },
+  {
+   "heat_flux_histogram": 2510.9563102519155,
+   "vapor_fraction": 0.0010003981680464652,
+   "departure_rate": 6.596306068601583,
+   "rising_rate": 4.96042216358839,
+   "waiting_times": 7.16135,
+   "quiet_periods": 18.46365
+  },
+  {
+   "heat_flux_histogram": 8448.950967235329,
+   "vapor_fraction": 0.003630578587324171,
+   "departure_rate": 5.646437994722955,
+   "rising_rate": 4.327176781002638,
+   "waiting_times": 9.835900000000002,
+   "quiet_periods": 4.157899999999997
+  },
+  {
+   "heat_flux_histogram": 3836.8977398915795,
+   "vapor_fraction": 0.0026021576428869146,
+   "departure_rate": 4.96042216358839,
+   "rising_rate": 3.4828496042216357,
+   "waiting_times": 11.539950000000003,
+   "quiet_periods": 7.560099999999998
+  },
+  {
+   "heat_flux_histogram": 1641.0842187978308,
+   "vapor_fraction": 0.007046096771349975,
+   "departure_rate": 5.382585751978892,
+   "rising_rate": 4.327176781002638,
+   "waiting_times": 9.353250000000001,
+   "quiet_periods": 4.016199999999998
+  },
+  {
+   "heat_flux_histogram": 627.4995187021693,
+   "vapor_fraction": 0.001420330208437702,
+   "departure_rate": 6.649076517150395,
+   "rising_rate": 4.696569920844327,
+   "waiting_times": 6.754549999999998,
+   "quiet_periods": 3.931050000000003
+  }
+ ],
+ "107/simulation_rate": 12.39451476793249
+}

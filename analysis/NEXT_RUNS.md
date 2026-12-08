@@ -114,6 +114,8 @@ New seeds 3, 4, 5 (new pretrained heads, `scripts/exp6_confirm.sbatch`). Measure
 simulation; for each seed, (tuned + R3d) - (tuned), averaged over Twall 97 and 107. Confirmed if the difference is positive for all 3
 new seeds and the mean ratio moves toward 1. Report it whatever it shows. The seeds 0-2 result is not counted as confirmation.
 
+**Result (Dec 7, 4:50 PM): not confirmed.** Seeds 3, 4, 5: -0.188, +0.003, +0.136.
+
 ## Analysis paper and RL diagnosis (Dec 7, 12:30 PM; fixed before the runs)
 
 The paper is an audit first; the reward training is a case study that the audit judges.

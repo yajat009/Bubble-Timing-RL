@@ -23,9 +23,11 @@ departure detector, added after the departure definitions disagreed). "Frozen" =
    almost exactly, but gives only 0.54 and 0.70 of the simulation's rising bubbles, the same as R3d within the spread.
    **Interpretation:** many of its extra departures are short lift-offs at the wall. A matched detector count is not enough.
 3. **Measured: every method's mean is below the simulation's number of rising bubbles** at 97, 107 and 117.
-4. **Exp 6, exploratory:** R3d on top of the tuned noise size gives more rising bubbles than the tuned noise size alone
-   (0.62 against 0.54, and 0.79 against 0.70). With 3 seeds, the differences are about as large as the spread of the baseline.
-   Three new seeds (3, 4, 5) test this; see "Confirmation" in `analysis/NEXT_RUNS.md`. R4 adds nothing.
+4. **Exp 6: the gain did not replicate.** On seeds 0-2, R3d on top of the tuned noise size gave more rising bubbles than the tuned
+   noise size alone (0.62 against 0.54, and 0.79 against 0.70). The rule for the repeat was fixed first: the change, averaged over 97 and 107,
+   must be positive for all 3 new seeds. **Measured:** seeds 0-2: +0.118, +0.132, +0.015; new seeds 3-5: -0.188, +0.003, +0.136
+   (mean -0.016). The rule is not met, so there is no evidence that R3d helps here. Over all 6 seeds the mean change is +0.036, with a 95%
+   bootstrap interval of -0.068 to +0.111 (`results/course_analyses/`). The table above shows seeds 0-2 only. R4 adds nothing.
 5. **Outside the training range (measured, 2 rollouts per seed).** At 85 the simulation rarely boils (0.84 departures per 100
    frames), and the methods overshoot rising bubbles: S 1.4 (1 rollout), pretrained head 2.0, R3d and R4 2.7, tuned 3.0. At 117,
    no method beats the pretrained head (0.78) clearly. **Interpretation:** R3d, R4 and the tuned noise raise activity in general;

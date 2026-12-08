@@ -80,8 +80,9 @@ head = ResidualHead(pretrained["width"]).to(device)
 head.load_state_dict(pretrained["head"])
 head_pretrained = copy.deepcopy(head).eval().requires_grad_(False)
 head_sampling = copy.deepcopy(head).eval().requires_grad_(False)
-if args.output_scale:
-    head_sampling.output_scale = output_scale_tensor(args.output_scale, device)
+if args.output_scale:                  # in all 3 copies, so that every saved state_dict has it (the velocity does not use it)
+    for copy_ in (head, head_pretrained, head_sampling):
+        copy_.output_scale.copy_(output_scale_tensor(args.output_scale, device))
 optimizer = torch.optim.AdamW(head.parameters(), args.lr, weight_decay=0.0)
 backbone = Backbone(args.ckpt, device)
 rollout_frames = FRAMES * args.bundles

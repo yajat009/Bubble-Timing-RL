@@ -66,6 +66,13 @@ class ResidualHead(nn.Module):
         self.output_conv = nn.Conv2d(width, RESIDUAL_CHANNELS, 3, padding=1)
         # Start with a zero output: before training, the head adds no correction.
         nn.init.zeros_(self.output_conv.weight); nn.init.zeros_(self.output_conv.bias)
+        # Fixed factor on every sample (sample_residual), per channel. A buffer, so state_dict() always carries it: before Dec 8 it was a plain
+        # attribute, and a head trained with a factor silently lost it when only its state_dict was copied.
+        self.register_buffer("output_scale", torch.ones(1, RESIDUAL_CHANNELS, 1, 1))
+
+    def _load_from_state_dict(self, state_dict, prefix, *args, **kwargs):
+        state_dict.setdefault(prefix + "output_scale", torch.ones(1, RESIDUAL_CHANNELS, 1, 1))     # checkpoints from before Dec 8: factor 1
+        super()._load_from_state_dict(state_dict, prefix, *args, **kwargs)
 
     def time_features(self, tau):
         """Sine and cosine features of tau (one value per sample), passed through a small MLP."""
@@ -165,11 +172,18 @@ def load_head(spec, device, scales_path):
         factors = [float(f) for f in factor_text.split(",")]
         assert len(factors) == N_FIELDS, f"rescale needs {N_FIELDS} factors, got {factors}"
     checkpoint = torch.load(spec, map_location="cpu")
-    factors = factors or checkpoint.get("output_scale")        # set if the head was post-trained with a fixed rescaling (Exp 6)
     head = ResidualHead(checkpoint["width"]).to(device).eval()
-    head.load_state_dict(checkpoint["head"])
+    head.load_state_dict(dict(checkpoint["head"]))
+    stored = checkpoint.get("output_scale")                    # Exp 6 and 7: the factors are beside the state_dict, not in it
+    if stored is not None:
+        stored = output_scale_tensor(stored, device)
+        if (head.output_scale != 1).any() and not torch.allclose(head.output_scale, stored):
+            raise ValueError(f"{spec}: output_scale in the state_dict and beside it differ")
+        head.output_scale.copy_(stored)
     if factors is not None:
-        head.output_scale = output_scale_tensor(factors, device)
+        if (head.output_scale != 1).any():
+            raise ValueError(f"{spec} already has an output_scale; 'rescale:' would silently replace it")
+        head.output_scale.copy_(output_scale_tensor(factors, device))
     return head, Normalizer(checkpoint["scales"]).to(device)
 
 
@@ -188,9 +202,7 @@ def sample_residual(head, condition, steps=8, noise=None):
     for k in range(steps):
         tau = torch.full((condition.shape[0],), k / steps, device=condition.device)
         z = z + head(z, tau, condition) / steps
-    if getattr(head, "output_scale", None) is not None:      # 'rescale:' baseline only (load_head)
-        z = z * head.output_scale
-    return noise, z
+    return noise, z * head.output_scale
 
 
 def flow_matching_loss(head, residual, condition, weight=None):

@@ -106,7 +106,7 @@ def run_rollout(backbone, head, normalizer, frames, fluid, wall_temp, metadata, 
             prediction = prediction + residual_512.view_as(prediction)
             if step in keep_steps:
                 # The update trains the head itself, so it needs the head's own sample, before any fixed rescaling (Exp 6).
-                if getattr(head, "output_scale", None) is not None:
+                if hasattr(head, "output_scale"):
                     sample = sample / head.output_scale
                 kept_steps.append((noise.half().cpu(), sample.half().cpu(), condition.half().cpu()))
         if not torch.isfinite(prediction).all():

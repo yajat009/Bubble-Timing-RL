@@ -159,3 +159,5 @@ Rules.
   bootstrap intervals over the 6 seeds are above 0, the mean change against the tuned noise size is above 0 for both, and the heat-flux W1 is at most 1.5 times the
   baseline's. Twall 85 and 117 are secondary: does the learned slope reduce the overshoot at 85 (tuned: about 3 times the simulation)?
 - One test decides: 8B. No arm is added or dropped after results are read. A larger weight-space run (groups of 24, more iterations) is only planned if 8A passes.
+
+**Status (Dec 8, 11 AM): on hold until Yajat approves the plan.** The jobs were stopped within 3 minutes; no training step was done.

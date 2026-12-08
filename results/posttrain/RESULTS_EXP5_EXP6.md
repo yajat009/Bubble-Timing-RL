@@ -1,6 +1,6 @@
 # Exp 5 and Exp 6: what post-training does to bubble timing (Dec 7, 2026)
 
-**Experiment 1 gate: NOT PASSED. Every departure-rate and waiting-time number, and the win rule, is provisional.** Original rule, pass mark 0.85 (precision / recall). First label set (mine, a quick pass): simulation 0.72 / 0.53, rollout 0.50 / 0.77. Second label set (a second person clicked through the clips; not confirmed that they worked without seeing the first labels or results; the file was saved 10 minutes after the labeling kit was made): simulation 0.91 / 0.64, rollout 0.70 / 0.82. Both fail. Limited to bubbles of 200 pixels or more with repeats merged (exploratory, chosen after the first score), the second set gives simulation 0.93 / 0.91 and rollout 0.82 / 0.93, so rollout precision still fails. The heat-flux, quiet-period and vapor-fraction columns, and the count of rising bubbles in crossings.md, do not use the detector.
+**Experiment 1 gate: NOT PASSED. Every departure-rate and waiting-time number, and the win rule, is provisional.** Original rule, pass mark 0.85 (precision / recall). First label set (mine, a quick pass): simulation 0.72 / 0.53, rollout 0.50 / 0.77. Second label set (a second person clicked through the clips; not confirmed that they worked without seeing the first labels or results; the file was saved 10 minutes after the labeling kit was made): simulation 0.91 / 0.64, rollout 0.70 / 0.82. Both fail. A third set made by an AI assistant that had already seen the detector's answers and both label sets gives simulation 0.91 / 0.65, rollout 0.50 / 0.77; it is not blind and not a human check, and it does not count toward the gate. Limited to bubbles of 200 pixels or more with repeats merged (exploratory, chosen after the first score), the second set gives simulation 0.93 / 0.91 and rollout 0.82 / 0.93, so rollout precision still fails. The heat-flux, quiet-period and vapor-fraction columns, and the count of rising bubbles in crossings.md, do not use the detector.
 
 Statement types: **measured**, **interpretation**. Values are ratios to the simulation (1 = right), mean +- std over 3 training
 seeds with 4 rollouts each, unless stated. "Rising" = bubbles whose center passes 1 length unit above the wall (`crossings.md`, no
@@ -23,9 +23,11 @@ departure detector, added after the departure definitions disagreed). "Frozen" =
    almost exactly, but gives only 0.54 and 0.70 of the simulation's rising bubbles, the same as R3d within the spread.
    **Interpretation:** many of its extra departures are short lift-offs at the wall. A matched detector count is not enough.
 3. **Measured: every method's mean is below the simulation's number of rising bubbles** at 97, 107 and 117.
-4. **Exp 6, exploratory:** R3d on top of the tuned noise size gives more rising bubbles than the tuned noise size alone
-   (0.62 against 0.54, and 0.79 against 0.70). With 3 seeds, the differences are about as large as the spread of the baseline.
-   Three new seeds (3, 4, 5) test this; see "Confirmation" in `analysis/NEXT_RUNS.md`. R4 adds nothing.
+4. **Exp 6: the gain did not replicate.** On seeds 0-2, R3d on top of the tuned noise size gave more rising bubbles than the tuned
+   noise size alone (0.62 against 0.54, and 0.79 against 0.70). The rule for the repeat was fixed first: the change, averaged over 97 and 107,
+   must be positive for all 3 new seeds. **Measured:** seeds 0-2: +0.118, +0.132, +0.015; new seeds 3-5: -0.188, +0.003, +0.136
+   (mean -0.016). The rule is not met, so there is no evidence that R3d helps here. Over all 6 seeds the mean change is +0.036, with a 95%
+   bootstrap interval of -0.068 to +0.111 (`results/course_analyses/`). The table above shows seeds 0-2 only. R4 adds nothing.
 5. **Outside the training range (measured, 2 rollouts per seed).** At 85 the simulation rarely boils (0.84 departures per 100
    frames), and the methods overshoot rising bubbles: S 1.4 (1 rollout), pretrained head 2.0, R3d and R4 2.7, tuned 3.0. At 117,
    no method beats the pretrained head (0.78) clearly. **Interpretation:** R3d, R4 and the tuned noise raise activity in general;

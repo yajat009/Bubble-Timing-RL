@@ -59,6 +59,9 @@ parser.add_argument("--term-cap", type=float, default=10.0, help="cap of each re
 parser.add_argument("--shuffle-rewards", action="store_true", help="Exp 7 control: give each rollout the reward of a random one in its group")
 parser.add_argument("--local-credit", type=int, default=0, help="Exp 7, reward Rise only: weight each kept step by the rising bubbles in "
                     "the next N frames, compared over all kept steps of the group; 0 = one weight per rollout")
+parser.add_argument("--easy", choices=["amplitude", "vapor"], default=None, help="Exp 8 positive control: replace the reward by the mean "
+                    "square of the head's samples, or by the vapor fraction. More is better. Can the update raise something easy?")
+parser.add_argument("--easy-reliability", type=float, default=0.0, help="Exp 8A: add noise to the easy reward until only this share of its variance is real")
 parser.add_argument("--output-scale", type=float, nargs=4, default=None,
                     help="Exp 6: fixed factors (dfun, temperature, velx, vely) on every sample of the head, in training and evaluation")
 args = parser.parse_args()
@@ -77,8 +80,9 @@ head = ResidualHead(pretrained["width"]).to(device)
 head.load_state_dict(pretrained["head"])
 head_pretrained = copy.deepcopy(head).eval().requires_grad_(False)
 head_sampling = copy.deepcopy(head).eval().requires_grad_(False)
-if args.output_scale:
-    head_sampling.output_scale = output_scale_tensor(args.output_scale, device)
+if args.output_scale:                  # in all 3 copies, so that every saved state_dict has it (the velocity does not use it)
+    for copy_ in (head, head_pretrained, head_sampling):
+        copy_.output_scale.copy_(output_scale_tensor(args.output_scale, device))
 optimizer = torch.optim.AdamW(head.parameters(), args.lr, weight_decay=0.0)
 backbone = Backbone(args.ckpt, device)
 rollout_frames = FRAMES * args.bundles
@@ -172,9 +176,15 @@ for iteration in range(first_iteration, args.iters):
     distances = [distances_to_reference(s, reference["statistics"]) for s in statistics]
     rewards = np.array([compute_reward(args.reward, d, reference["noise_scales"], args.term_cap) for d in distances])
 
+    if args.easy:
+        rewards = rollouts["sample_square"].astype(float) if args.easy == "amplitude" else np.array([s["vapor_fraction"] for s in statistics])
+
     # 4. Weights from the rewards, relative to the group.
+    clean = rewards
+    if args.easy_reliability:          # noise sd so that (variance between rollouts) / (variance with noise) = the given reliability
+        rewards = rewards + np.random.normal(0, rewards.std(ddof=1) * np.sqrt((1 - args.easy_reliability) / args.easy_reliability), len(rewards))
     used = np.random.permutation(rewards) if args.shuffle_rewards else rewards
-    advantage = (used - used.mean()) / (used.std() + 1e-8)
+    advantage = (used - used.mean()) / (used.std() + (1e-12 if args.easy else 1e-8))
     weights = np.clip(0.5 + 0.25 * advantage, 0.0, 1.0)
 
     # 5. DiffusionNFT update. kept_steps holds one (noise, sample, condition) triple per kept step, each for the whole
@@ -223,11 +233,12 @@ for iteration in range(first_iteration, args.iters):
             p_sampling.mul_(args.ema).add_((1 - args.ema) * p_trained)
 
     row = {"iteration": iteration, "twall": wall_temp, "start_frame": start,
-           "reward_mean": float(rewards.mean()), "reward_std": float(rewards.std()), "loss": float(np.mean(losses)),
+           "reward_mean": float(clean.mean()), "reward_std": float(rewards.std()), "loss": float(np.mean(losses)),
            "departure_rate_rollouts": float(np.mean([s["departure_rate"] for s in statistics])),
            "departure_rate_simulation": reference["statistics"]["departure_rate"],
            "rising_rate_rollouts": float(np.mean([s["rising_rate"] for s in statistics])),
-           "rising_rate_simulation": reference["statistics"]["rising_rate"], "rewards": rewards.tolist(), "time_s": round(time.time() - t0)}
+           "rising_rate_simulation": reference["statistics"]["rising_rate"], "rewards": rewards.tolist(),
+           "sample_square": float(rollouts["sample_square"].mean()), "vapor_fraction": float(np.mean([s["vapor_fraction"] for s in statistics])), "time_s": round(time.time() - t0)}
     for term in REWARD_TERMS["R4"]:
         row[f"distance_{term}"] = float(np.mean([d[term] for d in distances]))
     log_file.write(json.dumps(row) + "\n"); log_file.flush()

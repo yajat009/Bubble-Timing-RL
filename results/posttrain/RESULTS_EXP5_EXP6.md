@@ -57,3 +57,8 @@ Twall 97 and 107; mean and 95% bootstrap interval over 6 seeds (`exp7/verdict.md
 3. **Measured: the update did not raise its own reward.** On the training files, the rising ratio of the `rise` arm changed by -0.04 +- 0.08 from the first to the last
    cycle over the same starts. **Interpretation:** Exp 5-7 test this update at this budget, not timing rewards in general. Exp 8 tests the two explanations separately.
 4. **Measured: in Exp 5, the cap on each reward term removed the signal in part of the R3d training** (all 8 rollouts at the cap in 3, 11 and 2 of 48 groups). Exp 7's `rise` arms had no cap.
+
+**Stricter test (Dec 8).** A bootstrap over 6 seeds gives intervals that are too narrow, so the arms were tested again with paired t-tests over seeds. Strict count, change against the tuned noise size:
+shuffled +0.087 (-0.033 to +0.208), rise -0.014 (-0.116 to +0.088), local credit +0.029 (-0.112 to +0.170), R3d +0.026 (-0.111 to +0.162). Against the shuffled control: rise -0.101 (-0.288 to +0.085),
+local credit -0.059 (-0.224 to +0.107), R3d -0.062 (-0.181 to +0.058). No arm, including shuffled, differs reliably from no reward. With 6 seeds, only a difference of about 0.16 to 0.25 would be found
+with 80% power, so smaller effects of a reward are not ruled out.

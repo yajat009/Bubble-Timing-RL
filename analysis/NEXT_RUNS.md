@@ -161,3 +161,19 @@ Rules.
 - One test decides: 8B. No arm is added or dropped after results are read. A larger weight-space run (groups of 24, more iterations) is only planned if 8A passes.
 
 **Status (Dec 8, 11 AM): on hold until Yajat approves the plan.** The jobs were stopped within 3 minutes; no training step was done.
+
+### Exp 8, revised plan (Dec 8, after an independent audit; nothing has run; waits for Yajat's approval)
+
+This replaces the Exp 8 rules above.
+- **8A adds a `noisy` arm:** the amplitude reward with noise, so that only 40% of its variance is real (like the rising reward, by the half-split check). If `amplitude` passes and `noisy` fails,
+  the noise of the reward explains Exp 5-7. Pass for an arm: its trained quantity rises from cycle 1 to cycle 4 by more than in the same-seed `shuffled` run in 3 of 3 seeds, and the mean
+  difference is more than twice the std of `shuffled` over seeds. 12 runs, about 18 GPU-h.
+- **8B, bug fixed:** candidates did not share noise, although the header said so. Now all candidates at one Twall get the same start and the same noise at every step (tested).
+- **8B, gate:** a candidate with a mean departure ratio (frozen detector) outside 0.8-1.25 ranks below all candidates inside.
+- **8B adds a `grid` arm:** 12 fixed settings, scored once with the same reward and gate. The shuffled search only shows that the reward carries information; the grid shows whether a search is needed.
+- **8B rule, one main measure:** strict rate ratio, mean over Twall 97 and 107, 6 seeds, paired t-tests. The reward helps if the 95% intervals of (search - shuffled search) and of
+  (search - tuned noise size) are both above 0, the departure ratio is in 0.8-1.25, and the heat-flux W1 is at most 1.5 times the tuned noise size's. The strict and height-2 counts move together with
+  the trained height-1 count, so they are not independent evidence; the departure ratio and the heat flux are the independent checks. 18 runs, about 63 GPU-h.
+- **8B is calibration of 4 numbers with a reward, not RL.** The paper must call it that.
+- **Full RL with groups of 24 is dropped** for this paper.
+- Not taken from the audit: it says Exp 7 used 500-frame rollouts; it used 1,000 (`exp7_run.sbatch`, `--bundles 200`).

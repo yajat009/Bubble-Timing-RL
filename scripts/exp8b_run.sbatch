@@ -1,6 +1,6 @@
 #!/bin/bash
 # Exp 8B: search 4 numbers with the rising reward (scale_search_v2.py), then evaluate like every other method (plus 2 rollouts at 85 and 117).
-#   sbatch -J e8b-search-s0 scripts/exp8b_run.sbatch search 0       arms: search, search_shuffled; seeds 0-5 (about 4.5 GPU-h each)
+#   sbatch -J e8b-search-s0 scripts/exp8b_run.sbatch search 0       arms: search, search_shuffled (about 4.5 GPU-h each), grid (about 1.5); seeds 0-5
 #SBATCH --job-name=exp8b
 #SBATCH --account=ynagaraj
 #SBATCH --partition=free-gpu
@@ -14,7 +14,7 @@ ARM=$1; SEED=$2; NAME=${ARM}_s${SEED}; W=/pub/ynagaraj/bubble_posttrain; PY=/pub
 CKPT=/pub/ynagaraj/bubbleformer_ckpt/Bubbleformer-S-PB-Subcooled.ckpt; OUT=results/posttrain/exp8
 export PYTHONPATH=/pub/ynagaraj/Bubbleformer:scripts
 [ -f $W/runs/$NAME/DONE ] && exit 0
-mkdir -p $OUT; SH=""; [ $ARM = search_shuffled ] && SH="--shuffle"
+mkdir -p $OUT; SH=""; case $ARM in search) ;; search_shuffled) SH="--shuffle";; grid) SH="--grid";; *) exit 1;; esac
 [ -f $W/runs/$NAME/policy.json ] || $PY scripts/scale_search_v2.py --ckpt $CKPT --seed $SEED --start $($PY scripts/tuned_factors.py) $SH
 cp $W/runs/$NAME/log.jsonl $OUT/search_log_$NAME.jsonl; cp $W/runs/$NAME/policy.json $OUT/policy_$NAME.json
 for T in 97 107 85 117; do

@@ -61,6 +61,7 @@ parser.add_argument("--local-credit", type=int, default=0, help="Exp 7, reward R
                     "the next N frames, compared over all kept steps of the group; 0 = one weight per rollout")
 parser.add_argument("--easy", choices=["amplitude", "vapor"], default=None, help="Exp 8 positive control: replace the reward by the mean "
                     "square of the head's samples, or by the vapor fraction. More is better. Can the update raise something easy?")
+parser.add_argument("--easy-reliability", type=float, default=0.0, help="Exp 8A: add noise to the easy reward until only this share of its variance is real")
 parser.add_argument("--output-scale", type=float, nargs=4, default=None,
                     help="Exp 6: fixed factors (dfun, temperature, velx, vely) on every sample of the head, in training and evaluation")
 args = parser.parse_args()
@@ -178,6 +179,9 @@ for iteration in range(first_iteration, args.iters):
         rewards = rollouts["sample_square"].astype(float) if args.easy == "amplitude" else np.array([s["vapor_fraction"] for s in statistics])
 
     # 4. Weights from the rewards, relative to the group.
+    clean = rewards
+    if args.easy_reliability:          # noise sd so that (variance between rollouts) / (variance with noise) = the given reliability
+        rewards = rewards + np.random.normal(0, rewards.std(ddof=1) * np.sqrt((1 - args.easy_reliability) / args.easy_reliability), len(rewards))
     used = np.random.permutation(rewards) if args.shuffle_rewards else rewards
     advantage = (used - used.mean()) / (used.std() + (1e-12 if args.easy else 1e-8))
     weights = np.clip(0.5 + 0.25 * advantage, 0.0, 1.0)
@@ -228,7 +232,7 @@ for iteration in range(first_iteration, args.iters):
             p_sampling.mul_(args.ema).add_((1 - args.ema) * p_trained)
 
     row = {"iteration": iteration, "twall": wall_temp, "start_frame": start,
-           "reward_mean": float(rewards.mean()), "reward_std": float(rewards.std()), "loss": float(np.mean(losses)),
+           "reward_mean": float(clean.mean()), "reward_std": float(rewards.std()), "loss": float(np.mean(losses)),
            "departure_rate_rollouts": float(np.mean([s["departure_rate"] for s in statistics])),
            "departure_rate_simulation": reference["statistics"]["departure_rate"],
            "rising_rate_rollouts": float(np.mean([s["rising_rate"] for s in statistics])),

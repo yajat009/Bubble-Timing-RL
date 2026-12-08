@@ -5,6 +5,7 @@
 import argparse, glob, itertools, json, os, sys
 from multiprocessing import Pool
 import numpy as np
+from scipy.stats import ttest_1samp
 p = argparse.ArgumentParser(); p.add_argument("--workers", type=int, default=8); args = p.parse_args()
 sys.argv = sys.argv[:1]
 import detect_departures as dd
@@ -14,7 +15,7 @@ from rising_bubbles import crossing_frames
 W = "/pub/ynagaraj/bubble_posttrain/eval_rollouts"
 MEASURES = ["strict", "height 2", "height 1", "frozen", "heat-flux W1"]
 ARMS = {"shuffled": "eval_tuned_shuffled_s{}", "rise": "eval_tuned_rise_s{}", "riselocal": "eval_tuned_riselocal_s{}", "R3d (Exp 6)": "eval_tuned_R3d_s{}",
-        "search (Exp 8B)": "eval_search_s{}", "search, shuffled": "eval_search_shuffled_s{}"}
+        "search (Exp 8B)": "eval_search_s{}", "search, shuffled": "eval_search_shuffled_s{}", "grid (Exp 8B)": "eval_grid_s{}"}
 
 
 def counts(vapor):
@@ -76,13 +77,25 @@ if __name__ == "__main__":
             f3 = np.mean([value(arm, s)[4] for s in range(3)]) / np.mean([base[s][4] for s in range(3)])
             ok = (d[:3, :2] > 0).all() and (d[:3, :2].mean(axis=0) > control[:3, :2].mean(axis=0)).all() and f3 <= 1.5
             lines.append(f"- {arm}, first rule (seeds 0-2): {'helps' if ok else 'does not pass'}")
-    a, b = out.get("search (Exp 8B)"), out.get("search, shuffled")
-    if a and b:
-        both = [s for s in a["seeds"] if s in b["seeds"]]
-        x = np.array([np.array(a["change"][a["seeds"].index(s)]) - np.array(b["change"][b["seeds"].index(s)]) for s in both])
-        means = np.array([x[list(c)].mean(axis=0) for c in itertools.product(range(len(both)), repeat=len(both))]); lo = np.quantile(means, .025, axis=0); hi = np.quantile(means, .975, axis=0)
-        better = all(np.mean([c[k] for c in a["change"]]) > 0 for k in (0, 1))
-        lines.append(f"- Exp 8B, search minus shuffled search ({len(both)} seeds{'' if len(both) == 6 else ', NOT COMPLETE'}): strict {x[:, 0].mean():+.3f} ({lo[0]:+.3f} to {hi[0]:+.3f}), height 2 "
-                     f"{x[:, 1].mean():+.3f} ({lo[1]:+.3f} to {hi[1]:+.3f}): {'the reward helps' if lo[0] > 0 and lo[1] > 0 and better and a['flux'] <= 1.5 else 'does not pass'} "
-                     f"(better than the tuned noise size: {better}; heat flux ok: {a['flux'] <= 1.5})")
+    # Paired t-tests over seeds (added Dec 8): the bootstrap over 6 seeds gives intervals that are too narrow.
+    def paired(name, other=None, k=0):
+        x, y = out.get(name), out.get(other) if other else None
+        if not x or (other and not y): return None
+        both = [q for q in x["seeds"] if y is None or q in y["seeds"]]
+        d = np.array([x["change"][x["seeds"].index(q)][k] - (y["change"][y["seeds"].index(q)][k] if y else 0) for q in both])
+        if len(d) < 3: return None
+        t = ttest_1samp(d, 0); ci = t.confidence_interval()
+        return d.mean(), ci.low, ci.high, t.pvalue, len(d)
+    show = lambda r: "-" if r is None else f"{r[0]:+.3f} ({r[1]:+.3f} to {r[2]:+.3f}), p = {r[3]:.2f}, n = {r[4]}"
+    lines += ["", "## Paired t-tests over seeds (95% intervals)", "", "| Arm | Strict, against tuned | Strict, against its shuffled control | Height 2, against tuned | Height 2, against its shuffled control |", "|---|---|---|---|---|"]
+    S8, C8, G8 = "search (Exp 8B)", "search, shuffled", "grid (Exp 8B)"
+    for arm in out:
+        control = {S8: C8, G8: None, C8: None, "shuffled": None}.get(arm, "shuffled")
+        lines.append(f"| {arm} | {show(paired(arm))} | {show(paired(arm, control)) if control else '-'} | {show(paired(arm, k=1))} | {show(paired(arm, control, 1)) if control else '-'} |")
+    if S8 in out and C8 in out:
+        seeds = out[S8]["seeds"]; frozen = np.mean([base[q][3] + c[3] for q, c in zip(seeds, out[S8]["change"])])
+        wins = [r is not None and r[1] > 0 for r in (paired(S8, C8), paired(S8))]; gates = [0.8 <= frozen <= 1.25, out[S8]["flux"] <= 1.5]
+        complete = all(len(out.get(q, {"seeds": []})["seeds"]) == 6 for q in (S8, C8, G8))
+        lines += ["", f"**Exp 8B ({'complete' if complete else 'NOT COMPLETE'}): {'the reward helps' if all(wins + gates) else 'does not pass'}.** Better than shuffled: {wins[0]}; better than the tuned noise size: {wins[1]}; "
+                  f"departure ratio {frozen:.2f} in 0.8-1.25: {gates[0]}; heat flux at most 1.5 times: {gates[1]}. Search against the plain grid, strict: {show(paired(S8, G8))}."]
     print("\n".join(lines)); open("results/posttrain/exp7/verdict.md", "w").write("\n".join(lines) + "\n"); json.dump(out, open("results/posttrain/exp7/verdict.json", "w"), indent=1)

@@ -66,7 +66,7 @@ class Backbone:
 
 @torch.no_grad()
 def run_rollout(backbone, head, normalizer, frames, fluid, wall_temp, metadata, n_bundles,
-                bundles_to_keep=0, save_full_vapor=False, flow_steps=8, flux_wall_temp=None):
+                bundles_to_keep=0, save_full_vapor=False, flow_steps=8, flux_wall_temp=None, noise_seeds=None):
     """Roll the model forward n_bundles bundles (5 frames each) from the start frames.
 
     Each step: the backbone predicts the next 5 frames; if a head is given, the head samples a residual on the
@@ -76,6 +76,7 @@ def run_rollout(backbone, head, normalizer, frames, fluid, wall_temp, metadata, 
     bundles_to_keep: number of steps (the same steps for every rollout in the group) whose head noise, head sample
         and condition are kept for the post-training update.
     flux_wall_temp: optional, (B,) wall temperatures for the heat flux, when the rollouts of one batch have different Twall.
+    noise_seeds: optional list of B integers. Rollouts with the same number get exactly the same noise at every step, also in different calls.
     save_full_vapor: also return the 512 x 512 vapor mask and the 128 x 128 fields (for the evaluation files).
     Returns a dict:
         heat_flux (B, frames), vapor_128 (B, frames, 128, 128) bool, kept_steps (list of (noise, sample, condition)),
@@ -88,11 +89,16 @@ def run_rollout(backbone, head, normalizer, frames, fluid, wall_temp, metadata, 
     heat_flux, vapor_128, vapor_512, fields_128, kept_steps = [], [], [], [], []
     sample_square = torch.zeros(len(frames), device=frames.device)
     flux_wall = metadata["heater"]["wallTemp"] if flux_wall_temp is None else flux_wall_temp.view(-1, 1, 1)
+    generators = {s: torch.Generator(device=frames.device).manual_seed(int(s)) for s in sorted(set(noise_seeds or []))}
     for step in range(n_bundles):
         prediction = backbone(frames, fluid)                                       # (B, 5, 4, 512, 512)
         if head is not None:
             condition = normalizer.build_condition(average_to_128(prediction), average_to_128(frames[:, -1]), wall_temp)
-            noise, sample = sample_residual(head, condition, flow_steps)
+            shared = None
+            if generators:
+                draws = {s: torch.randn(1, 4 * FRAMES_PER_BUNDLE, 128, 128, device=frames.device, generator=g) for s, g in generators.items()}
+                shared = torch.cat([draws[s] for s in noise_seeds])
+            noise, sample = sample_residual(head, condition, flow_steps, noise=shared)
             sample_square += sample.square().mean(dim=(1, 2, 3)) / n_bundles
             residual = normalizer.to_physical_residual(sample)                      # (B, 5, 4, 128, 128)
             residual_512 = torch.nn.functional.interpolate(

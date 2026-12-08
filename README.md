@@ -86,3 +86,8 @@ The node's V100 GPU needs the CUDA 12.6 build of PyTorch:
 ```
 pip install -r requirements.txt --index-url https://download.pytorch.org/whl/cu126 --extra-index-url https://pypi.org/simple
 ```
+
+## Current work (Dec 8, 2026)
+
+Results of the post-training experiments: `results/posttrain/RESULTS_EXP5_EXP6.md`. Audit of Bubbleformer-S and L: `results/posttrain/audit/audit_table.md`.
+Current RL plan (local gain policy with paired forks, not run yet): `analysis/FORK_RL.md`. Tests: `python tests/test_fork_rl.py`, `python tests/test_fork_score.py`, and `scripts/test_*.py`.

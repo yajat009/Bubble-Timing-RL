@@ -131,6 +131,9 @@ if os.path.exists(state_path):
         raise SystemExit(f"{state_path} is from a run with other settings (saved, now): {changed}")
     head.load_state_dict(state["head"]); head_sampling.load_state_dict(state["head_sampling"])
     optimizer.load_state_dict(state["optimizer"])
+    if args.output_scale:              # a state from before Dec 8 has no factor in its state_dicts
+        for copy_ in (head, head_sampling):
+            copy_.output_scale.copy_(output_scale_tensor(args.output_scale, device))
     first_iteration = state["iteration"]
     np.random.set_state(state["rng_numpy"]); torch.set_rng_state(state["rng_torch"])
     if device == "cuda":

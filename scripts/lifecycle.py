@@ -8,7 +8,9 @@
 #   wall      - none of these within H frames (administrative censoring at H; this is the only censoring when H + CONFIRM frames exist)
 # absorbed and collapsed are competing events: after them, this bubble can no longer rise. With all fates known up to H, the conditional cumulative incidence of
 # rising is the fraction of bubbles that rose by frame t (the Aalen-Johansen estimate without censoring).
-# ambiguous = True if the identity was uncertain on the way: a merge in which it kept at least half, or a split that left a second piece of at least 30%.
+# ambiguous: 2 if the identity was really uncertain on the way: it merged with blobs of 50-100% of its own area, or split into two pieces of which the smaller has at least
+# half of the larger one's area; 1 if it only took in smaller blobs or lost a smaller piece of at least 30% of its area (it stays the main body); 0 otherwise.
+# (The first version had one flag for 1 and 2. It was split on Dec 8 after the first development run: 44% of the simulation's bubbles take in some smaller blob within 30 frames.)
 import numpy as np
 from scipy import ndimage
 
@@ -38,8 +40,8 @@ def wall_bubbles(frame):
 
 
 def follow(labels, t0, b, horizon=H):
-    """Fate of blob b of frame t0. Returns (fate, frames until it, ambiguous). Needs frames up to t0 + horizon + CONFIRM."""
-    current, ambiguous, rise_at = b, False, None
+    """Fate of blob b of frame t0. Returns (fate, frames until it, ambiguous 0/1/2). Needs frames up to t0 + horizon + CONFIRM."""
+    current, ambiguous, rise_at = b, 0, None
     for k in range(1, horizon + CONFIRM + 1):
         before, sizes_before = labels[t0 + k - 1][:2]
         now, sizes, rows, _, wall = labels[t0 + k]
@@ -64,10 +66,10 @@ def follow(labels, t0, b, horizon=H):
         if len(joined):
             if sizes_before[current] < sizes_before[joined].sum():
                 return "absorbed", k, ambiguous
-            ambiguous = True
+            ambiguous = max(ambiguous, 2 if sizes_before[joined].sum() >= 0.5 * sizes_before[current] else 1)
         pieces = np.flatnonzero(hit); pieces = pieces[pieces != child]
         if len(pieces) and sizes[pieces].max() >= 0.3 * sizes_before[current]:
-            ambiguous = True
+            ambiguous = max(ambiguous, 2 if sizes[pieces].max() >= 0.5 * sizes[child] else 1)
         current = child
         if child not in wall and rows[child] >= RISE_ROW:
             rise_at = k

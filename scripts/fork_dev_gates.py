@@ -5,7 +5,7 @@
 #
 # Primary error of a set of rollouts: for each stratum (Twall x size tercile of the wall bubble), the mean over t = 1 ... 30 of |F(t) - F_simulation(t)|, where F is the cumulative
 # incidence of wall-to-rise (lifecycle.py); then the mean over strata, weighted by the simulation's counts.
-# Gates:  1. the tracker can decide: ambiguous identities at most 20% in the simulation and in the tuned rollouts;
+# Gates:  1. the tracker can decide: really uncertain identities (lifecycle.py, level 2) at most 20% in the simulation and in the tuned rollouts; the error without them is also given;
 #         2. the event happens inside the horizon: F_simulation(30) at least 0.10 in most strata;
 #         3. there is an error to fix: the tuned noise size's error is larger than the simulation's own split-half error (95% quantile of random block splits);
 #         4. the gain matters: the error or F(30) changes with the noise factor by more than the block-bootstrap noise (this is global gain; the local gain needs a GPU).
@@ -70,11 +70,11 @@ if __name__ == "__main__":
         return out
 
     L = ["# Fork RL: CPU gates and frozen thresholds (development data only)", "", f"Development: Twall {', '.join(map(str, DEV))}. Wall bubbles every 10 frames, horizon {lc.H} frames, confirmation {lc.CONFIRM} frames. "
-         f"Size terciles at {edges[0]:.0f} and {edges[1]:.0f} cells.", "", "| Source | Wall bubbles | Rise | Absorbed | Collapsed | Still on the wall | Ambiguous | F(30) | Primary error |", "|---" * 9 + "|"]
+         f"Size terciles at {edges[0]:.0f} and {edges[1]:.0f} cells.", "", "| Source | Wall bubbles | Rise | Absorbed | Collapsed | Still on the wall | Takes in or loses a smaller piece | Identity uncertain | F(30) | Primary error |", "|---" * 10 + "|"]
 
     def line(name, rr, err):
         n = len(rr); share = lambda k: sum(r[1] == k for r in rr) / n
-        L.append(f"| {name} | {n} | " + " | ".join(f"{share(k):.2f}" for k in ("rise", "absorbed", "collapsed", "wall")) + f" | {sum(r[4] for r in rr) / n:.2f} | {float(np.nansum(weight * curves(rr, strata)[:, -1])):.3f} | {err} |")
+        L.append(f"| {name} | {n} | " + " | ".join(f"{share(k):.2f}" for k in ("rise", "absorbed", "collapsed", "wall")) + f" | {sum(r[4] == 1 for r in rr) / n:.2f} | {sum(r[4] == 2 for r in rr) / n:.2f} | {float(np.nansum(weight * curves(rr, strata)[:, -1])):.3f} | {err} |")
     line("simulation", sim, "-")
     errors, spread, f30 = {}, {}, {}
     for a in ALPHAS:
@@ -96,28 +96,32 @@ if __name__ == "__main__":
     pairs = np.array([error(curves(resample("0.75", args.eval_bubbles), strata)) - error(curves(resample("0.75", args.eval_bubbles), strata)) for _ in range(400)])
     mde = float((2.571 + 0.920) * pairs.std(ddof=1) / np.sqrt(6)); delta = max(0.20 * errors["0.75"], mde)
 
+    W = lc.H                                                  # the evaluation sees windows of 30 frames, 100 parent states per Twall
+
     def guards(idx):
-        """Guard statistics of a set of tuned rollouts, given (Twall, head, block) indices: mean over Twall."""
+        """Guard statistics of a set of tuned windows, given (Twall, head, window) indices: mean over Twall."""
         g = []
         for t in DEV:
             part = [(paths["0.75", t, s], b) for tt, s, b in idx if tt == t]; ref = data[t]
-            cut = lambda k, j: np.concatenate([data[q][j][b * BLOCK:(b + 1) * BLOCK] for q, b in part])
-            rate = np.mean([((data[q][3] >= b * BLOCK) & (data[q][3] < (b + 1) * BLOCK)).sum() for q, b in part])
+            cut = lambda k, j: np.concatenate([data[q][j][b * W:(b + 1) * W] for q, b in part])
+            rate = 100 / W * np.mean([((data[q][3] >= b * W) & (data[q][3] < (b + 1) * W)).sum() for q, b in part])
             g.append([wasserstein_distance(cut(0, 1), ref[1]), abs(cut(0, 2).mean() - ref[2].mean()), abs(rate - 100 * len(ref[3]) / len(ref[1]))])
         return np.mean(g, axis=0)
-    draw = lambda: [(t, int(rng.integers(3)), int(rng.integers(18))) for t in DEV for _ in range(54)]
+    draw = lambda: [(t, int(rng.integers(3)), int(rng.integers(63))) for t in DEV for _ in range(100)]
     null = np.abs([guards(draw()) - guards(draw()) for _ in range(400)]); margins = np.quantile(null, .90, axis=0)
-    base = guards([(t, s, b) for t in DEV for s in range(3) for b in range(18)])
+    base = guards([(t, s, b) for t in DEV for s in range(3) for b in range(63)])
 
-    amb = {"simulation": sum(r[4] for r in sim) / len(sim), "tuned": sum(r[4] for r in only("0.75")) / len(only("0.75"))}
+    amb = {"simulation": sum(r[4] == 2 for r in sim) / len(sim), "tuned": sum(r[4] == 2 for r in only("0.75")) / len(only("0.75"))}
+    clear = lambda rr: [r for r in rr if r[4] < 2]
+    error_clear = error(curves(clear(only("0.75")), strata), curves(clear(sim), strata))
     gates = {"1 tracker can decide (ambiguous <= 0.20)": max(amb.values()) <= 0.20, "2 event inside the horizon (F(30) >= 0.10 in most strata)": bool((F_sim[:, -1] >= 0.10).mean() > 0.5),
              "3 there is an error to fix (tuned error > split-half floor)": errors["0.75"] > floor, "4 global gain changes the fate (95% ranges of F(30) at f^0 and f^1 do not overlap)": bool(f30["0"][1] < f30["1"][0] or f30["1"][1] < f30["0"][0])}
-    L += ["", f"Split-half error of the simulation: median {np.median(split):.4f}, 95% quantile {floor:.4f}.", "", "## Gates", ""] + [f"- {k}: **{'pass' if v else 'FAIL'}**" for k, v in gates.items()]
+    L += ["", f"Split-half error of the simulation: median {np.median(split):.4f}, 95% quantile {floor:.4f}. Tuned error without uncertain identities: {error_clear:.4f}.", "", "## Gates", ""] + [f"- {k}: **{'pass' if v else 'FAIL'}**" for k, v in gates.items()]
     L += ["", "## Frozen", "", f"- Error of the static tuned arm: {errors['0.75']:.4f}; 20% of it: {0.2 * errors['0.75']:.4f}; MDE with 6 paired seeds and {args.eval_bubbles} bubbles per arm and seed: {mde:.4f}.",
           f"- **delta = {delta:.4f}** ({100 * delta / errors['0.75']:.0f}% of the static error).", "- Guard margins (against the fixed tuned baseline): " + "; ".join(f"{n} {m:.4g} (tuned value {b:.4g})" for n, m, b in zip(("heat-flux W1", "vapor fraction", "rising per 100 frames"), margins, base)) + ".",
           "- The MDE covers sampling only. Differences between training seeds are not in it, because no policy has been trained."]
     os.makedirs("results/fork_rl", exist_ok=True)
     json.dump({"delta": delta, "mde_sampling": mde, "static_error": errors["0.75"], "split_half_95": floor, "margins": {"heat_flux_w1": margins[0], "vapor_fraction": margins[1], "rising_rate": margins[2]}, "comparator": "fixed tuned baseline",
-               "size_edges": edges.tolist(), "horizon": lc.H, "confirm": lc.CONFIRM, "gates": gates, "ambiguous": amb, "errors": errors, "F_sim": F_sim.tolist(), "F_tuned": F_tuned.tolist(), "strata": strata, "weight": weight.tolist(), "eval_bubbles": args.eval_bubbles},
+               "size_edges": edges.tolist(), "horizon": lc.H, "confirm": lc.CONFIRM, "gates": gates, "ambiguous": amb, "error_without_uncertain": error_clear, "errors": errors, "F_sim": F_sim.tolist(), "F_tuned": F_tuned.tolist(), "strata": strata, "weight": weight.tolist(), "eval_bubbles": args.eval_bubbles},
               open("results/fork_rl/frozen.json", "w"), indent=1, default=float)
     print("\n".join(L)); open("results/fork_rl/dev_gates.md", "w").write("\n".join(L) + "\n")

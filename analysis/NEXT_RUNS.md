@@ -134,3 +134,10 @@ most 1.5 times the baseline's. If `shuffled` changes the counts as much as R3d d
 
 Found in the old logs (measured): the cap of 10 noise scales per reward term removes the signal when the head is far from the target. In
 Exp 5, R3d had groups in which all 8 rollouts were at the cap, so the update had no reward signal: 3, 11 and 2 of 48 (seeds 0, 1, 2).
+
+**Exp 7, extended to 6 seeds (fixed on Dec 7, 6:10 PM, before any held-out Exp 7 result was read).** The Exp 6 repeat showed that the change
+from training differs by 0.3 between seeds, so 3 seeds cannot decide. All 3 arms also run with seeds 3, 4, 5 (free-gpu; the baselines are
+`eval_confirm_tuned_s{3,4,5}`). The 3-seed rule above is still reported. Main rule with 6 seeds (`exp7_verdict_v2.py`): for each seed, the change against
+the tuned noise size without a reward, averaged over Twall 97 and 107, in the strict rate ratio and in the height-2 ratio. An arm helps if the
+95% bootstrap interval over seeds (exact enumeration) is above 0 for both, the mean change is larger than that of `shuffled` for both, and the mean
+heat-flux histogram W1 is at most 1.5 times the baseline's. If some seeds are not finished by Dec 8, 4 AM, the table says how many are in.

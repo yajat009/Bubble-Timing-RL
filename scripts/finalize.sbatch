@@ -20,3 +20,4 @@ done
 $PY scripts/rescore_rollouts_v2.py --workers 8
 $PY scripts/reward_support_v2.py
 $PY scripts/bubble_crossings_v2.py --workers 8
+$PY scripts/exp7_verdict_v2.py --workers 8

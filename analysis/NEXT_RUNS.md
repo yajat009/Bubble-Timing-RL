@@ -141,3 +141,21 @@ from training differs by 0.3 between seeds, so 3 seeds cannot decide. All 3 arms
 the tuned noise size without a reward, averaged over Twall 97 and 107, in the strict rate ratio and in the height-2 ratio. An arm helps if the
 95% bootstrap interval over seeds (exact enumeration) is above 0 for both, the mean change is larger than that of `shuffled` for both, and the mean
 heat-flux histogram W1 is at most 1.5 times the baseline's. If some seeds are not finished by Dec 8, 4 AM, the table says how many are in.
+
+## Exp 8: does any reward beat random rewards? (fixed on Dec 8, 11 AM, before the runs)
+
+Why (measured, Exp 7 training logs, 6 seeds): on the training files, the `rise` arm did not raise its own reward. The rising ratio changed by -0.04 +- 0.08 from
+the first to the last cycle over the same 12 starts (`shuffled`: +0.04 +- 0.02). So Exp 5-7 may test a weak optimizer, not the rewards.
+
+| # | Question | Command | Cost |
+|---|---|---|---|
+| 8A | Positive control: can the same update raise something easy (size of the head's samples; vapor fraction)? Control: shuffled. Seeds 0-2 | `scripts/exp8a_run.sbatch <arm> <seed>` | 9 x about 1.5 GPU-h |
+| 8B | Does the rising reward work when it searches 4 numbers (noise size per field and its slope with Twall) instead of 3.9M weights? Control: the same search with shuffled scores. Seeds 0-5 | `scripts/exp8b_run.sbatch <arm> <seed>` | 12 x about 4.5 GPU-h |
+
+Rules.
+- 8A: the update works for a quantity if its mean rises from cycle 1 to cycle 4 (same 12 starts) in all 3 seeds, by more than in every `shuffled` seed. If it fails for both
+  quantities, Exp 5-7 say nothing about the rewards themselves, only about this update at this budget.
+- 8B (main test): per seed, search minus shuffled search, averaged over Twall 97 and 107, in the strict rate ratio and the height-2 ratio (neither is trained on). The reward helps if both 95%
+  bootstrap intervals over the 6 seeds are above 0, the mean change against the tuned noise size is above 0 for both, and the heat-flux W1 is at most 1.5 times the
+  baseline's. Twall 85 and 117 are secondary: does the learned slope reduce the overshoot at 85 (tuned: about 3 times the simulation)?
+- One test decides: 8B. No arm is added or dropped after results are read. A larger weight-space run (groups of 24, more iterations) is only planned if 8A passes.

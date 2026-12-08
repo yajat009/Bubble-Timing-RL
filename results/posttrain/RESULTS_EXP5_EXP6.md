@@ -38,3 +38,22 @@ departure detector, added after the departure definitions disagreed). "Frozen" =
 
 Limits: R3d and R4 were trained on the frozen detector, so this does not show that timing rewards fail in general. If the detector
 changes, they must be trained again. 3 seeds, one backbone (S), one fluid.
+
+## Exp 7: a random-reward control (Dec 7-8, 6 seeds)
+
+All arms start from the tuned noise size. Values: change against the tuned noise size without a reward, as a ratio to the simulation's count, averaged over
+Twall 97 and 107; mean and 95% bootstrap interval over 6 seeds (`exp7/verdict.md`). The rules were fixed first (`analysis/NEXT_RUNS.md`).
+
+| Arm | Strict detector | Rising past height 2 | Heat-flux W1 / baseline |
+|---|---|---|---|
+| Shuffled rewards (control) | +0.087 (+0.007 to +0.174) | +0.076 (-0.004 to +0.158) | 1.19 |
+| Rising reward, one weight per rollout | -0.014 (-0.091 to +0.049) | -0.027 (-0.103 to +0.036) | 3.99 |
+| Rising reward, local credit | +0.029 (-0.070 to +0.124) | +0.045 (-0.040 to +0.122) | 1.19 |
+| R3d (Exp 6, seeds 0-5) | +0.026 (-0.075 to +0.121) | +0.019 (-0.105 to +0.110) | 1.35 |
+
+1. **Measured: no reward passes, and none has a larger mean change than shuffled rewards.**
+2. **Measured: on seeds 0-2, shuffled rewards raised the height-1 count by +0.080, about as much as R3d did in Exp 6 (+0.088).** The first Exp 6 gain is therefore no
+   evidence for the reward. The positive mean of the shuffled arm is not evidence that random rewards help: it comes mostly from 2 of 6 seeds.
+3. **Measured: the update did not raise its own reward.** On the training files, the rising ratio of the `rise` arm changed by -0.04 +- 0.08 from the first to the last
+   cycle over the same starts. **Interpretation:** Exp 5-7 test this update at this budget, not timing rewards in general. Exp 8 tests the two explanations separately.
+4. **Measured: in Exp 5, the cap on each reward term removed the signal in part of the R3d training** (all 8 rollouts at the cap in 3, 11 and 2 of 48 groups). Exp 7's `rise` arms had no cap.

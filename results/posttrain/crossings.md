@@ -10,7 +10,7 @@ No departure detector. Heights in length units above the wall.
 | R3d | 3 | 6 | 2.73 +- 0.74 | 2.52 +- 0.65 | 2.45 +- 0.67 |
 | R4 | 3 | 6 | 2.73 +- 0.82 | 2.57 +- 0.72 | 2.50 +- 0.93 |
 | S | 1 | 1 | 1.44 +- nan | 1.24 +- nan | 1.18 +- nan |
-| ensL | 1 | 4 | 1.22 +- nan | 1.12 +- nan | 1.12 +- nan |
+| ensL | 1 | 8 | 1.13 +- nan | 1.07 +- nan | 1.07 +- nan |
 | ensS | 1 | 8 | 1.39 +- nan | 1.24 +- nan | 1.23 +- nan |
 | event | 3 | 6 | 2.00 +- 0.33 | 1.77 +- 0.28 | 1.81 +- 0.34 |
 | head | 3 | 6 | 2.01 +- 0.28 | 1.81 +- 0.27 | 1.79 +- 0.31 |
@@ -26,6 +26,7 @@ No departure detector. Heights in length units above the wall.
 | S | 1 | 1 | 0.36 +- nan | 0.40 +- nan | 0.45 +- nan |
 | SchaosA30 | 1 | 8 | 0.29 +- nan | 0.33 +- nan | 0.37 +- nan |
 | SchaosV100 | 1 | 8 | 0.30 +- nan | 0.32 +- nan | 0.37 +- nan |
+| ensL | 1 | 8 | 0.25 +- nan | 0.27 +- nan | 0.30 +- nan |
 | ensS | 1 | 8 | 0.30 +- nan | 0.32 +- nan | 0.37 +- nan |
 | event | 3 | 12 | 0.44 +- 0.03 | 0.47 +- 0.03 | 0.55 +- 0.03 |
 | head | 3 | 12 | 0.36 +- 0.04 | 0.39 +- 0.04 | 0.45 +- 0.03 |
@@ -33,8 +34,11 @@ No departure detector. Heights in length units above the wall.
 | noise1 | 1 | 4 | 0.40 +- nan | 0.42 +- nan | 0.48 +- nan |
 | rescaled | 3 | 12 | 0.66 +- 0.07 | 0.66 +- 0.08 | 0.71 +- 0.08 |
 | rescaledtuned | 6 | 24 | 0.55 +- 0.07 | 0.58 +- 0.06 | 0.67 +- 0.08 |
-| tuned+R3d | 3 | 12 | 0.62 +- 0.04 | 0.64 +- 0.03 | 0.71 +- 0.03 |
+| tuned+R3d | 6 | 24 | 0.60 +- 0.11 | 0.63 +- 0.11 | 0.69 +- 0.11 |
 | tuned+R4 | 3 | 12 | 0.53 +- 0.08 | 0.56 +- 0.08 | 0.64 +- 0.10 |
+| tuned+rise | 6 | 24 | 0.60 +- 0.10 | 0.62 +- 0.09 | 0.70 +- 0.11 |
+| tuned+riselocal | 6 | 24 | 0.65 +- 0.15 | 0.68 +- 0.16 | 0.76 +- 0.20 |
+| tuned+shuffled | 6 | 24 | 0.67 +- 0.10 | 0.69 +- 0.10 | 0.79 +- 0.13 |
 
 ## Twall 107 (simulation per 100 frames: 7.12, 6.43, 6.33)
 
@@ -46,6 +50,7 @@ No departure detector. Heights in length units above the wall.
 | S | 1 | 1 | 0.56 +- nan | 0.58 +- nan | 0.61 +- nan |
 | SchaosA30 | 1 | 8 | 0.63 +- nan | 0.68 +- nan | 0.65 +- nan |
 | SchaosV100 | 1 | 8 | 0.54 +- nan | 0.60 +- nan | 0.58 +- nan |
+| ensL | 1 | 8 | 0.17 +- nan | 0.17 +- nan | 0.18 +- nan |
 | ensS | 1 | 8 | 0.54 +- nan | 0.60 +- nan | 0.58 +- nan |
 | event | 3 | 12 | 0.71 +- 0.03 | 0.74 +- 0.01 | 0.75 +- 0.02 |
 | head | 3 | 12 | 0.63 +- 0.04 | 0.68 +- 0.03 | 0.66 +- 0.04 |
@@ -53,8 +58,11 @@ No departure detector. Heights in length units above the wall.
 | noise1 | 1 | 4 | 0.64 +- nan | 0.68 +- nan | 0.67 +- nan |
 | rescaled | 3 | 12 | 0.83 +- 0.15 | 0.81 +- 0.13 | 0.76 +- 0.10 |
 | rescaledtuned | 6 | 24 | 0.76 +- 0.10 | 0.80 +- 0.10 | 0.79 +- 0.12 |
-| tuned+R3d | 3 | 12 | 0.79 +- 0.04 | 0.82 +- 0.03 | 0.81 +- 0.03 |
+| tuned+R3d | 6 | 24 | 0.79 +- 0.07 | 0.82 +- 0.07 | 0.80 +- 0.07 |
 | tuned+R4 | 3 | 12 | 0.70 +- 0.10 | 0.77 +- 0.12 | 0.76 +- 0.14 |
+| tuned+rise | 6 | 24 | 0.70 +- 0.14 | 0.73 +- 0.15 | 0.71 +- 0.15 |
+| tuned+riselocal | 6 | 24 | 0.76 +- 0.20 | 0.79 +- 0.20 | 0.79 +- 0.19 |
+| tuned+shuffled | 6 | 24 | 0.80 +- 0.12 | 0.84 +- 0.11 | 0.82 +- 0.10 |
 
 ## Twall 117 (simulation per 100 frames: 7.91, 7.01, 6.70)
 
@@ -64,7 +72,8 @@ No departure detector. Heights in length units above the wall.
 | R3d | 3 | 6 | 0.67 +- 0.05 | 0.73 +- 0.03 | 0.76 +- 0.02 |
 | R4 | 3 | 6 | 0.70 +- 0.05 | 0.74 +- 0.04 | 0.78 +- 0.04 |
 | S | 1 | 1 | 0.65 +- nan | 0.71 +- nan | 0.76 +- nan |
-| ensL | 1 | 3 | 0.21 +- nan | 0.22 +- nan | 0.22 +- nan |
+| ensL | 1 | 8 | 0.25 +- nan | 0.26 +- nan | 0.27 +- nan |
+| ensS | 1 | 8 | 0.59 +- nan | 0.62 +- nan | 0.64 +- nan |
 | event | 3 | 6 | 0.79 +- 0.01 | 0.86 +- 0.02 | 0.88 +- 0.02 |
 | head | 3 | 6 | 0.78 +- 0.08 | 0.84 +- 0.07 | 0.85 +- 0.06 |
 | rescaledtuned | 3 | 6 | 0.75 +- 0.08 | 0.79 +- 0.07 | 0.76 +- 0.07 |

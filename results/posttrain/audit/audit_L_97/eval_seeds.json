@@ -1,0 +1,69 @@
+{
+ "97/ensL": [
+  {
+   "heat_flux_histogram": 2134.3769717713644,
+   "vapor_fraction": 0.012103751112811359,
+   "departure_rate": 1.3720316622691293,
+   "rising_rate": 1.266490765171504,
+   "waiting_times": 50.0625,
+   "quiet_periods": 22.334600000000005
+  },
+  {
+   "heat_flux_histogram": 747.089653013392,
+   "vapor_fraction": 0.009213519056825211,
+   "departure_rate": 1.6886543535620053,
+   "rising_rate": 1.3192612137203166,
+   "waiting_times": 38.51230000000001,
+   "quiet_periods": 10.773549999999995
+  },
+  {
+   "heat_flux_histogram": 4895.805191645407,
+   "vapor_fraction": 0.01066506068570054,
+   "departure_rate": 2.5857519788918206,
+   "rising_rate": 2.2691292875989446,
+   "waiting_times": 24.91709999999999,
+   "quiet_periods": 7.984299999999999
+  },
+  {
+   "heat_flux_histogram": 10836.675965409757,
+   "vapor_fraction": 0.011321502648513865,
+   "departure_rate": 1.266490765171504,
+   "rising_rate": 1.2137203166226913,
+   "waiting_times": 44.4418,
+   "quiet_periods": 23.397300000000005
+  },
+  {
+   "heat_flux_histogram": 2472.6584634406877,
+   "vapor_fraction": 0.009620538196419538,
+   "departure_rate": 1.3720316622691293,
+   "rising_rate": 1.1609498680738786,
+   "waiting_times": 40.58529999999998,
+   "quiet_periods": 59.0754
+  },
+  {
+   "heat_flux_histogram": 5234.200291302614,
+   "vapor_fraction": 0.012267048338240119,
+   "departure_rate": 2.796833773087071,
+   "rising_rate": 2.37467018469657,
+   "waiting_times": 21.607950000000002,
+   "quiet_periods": 8.4258
+  },
+  {
+   "heat_flux_histogram": 2593.773629974489,
+   "vapor_fraction": 0.011899967770545528,
+   "departure_rate": 2.532981530343008,
+   "rising_rate": 1.8997361477572559,
+   "waiting_times": 20.74240000000001,
+   "quiet_periods": 8.436999999999998
+  },
+  {
+   "heat_flux_histogram": 5680.902561316167,
+   "vapor_fraction": 0.010439182294786952,
+   "departure_rate": 1.8469656992084433,
+   "rising_rate": 1.6886543535620053,
+   "waiting_times": 36.609449999999995,
+   "quiet_periods": 26.76285
+  }
+ ],
+ "97/simulation_rate": 8.227848101265822
+}

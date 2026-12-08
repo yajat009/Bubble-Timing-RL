@@ -17,7 +17,7 @@ Frozen: delta 0.0119 (20% of the static error 0.0593; sampling MDE 0.0105). Marg
 Choices the plan left open, made on development data before any GPU run:
 - **Gate "the tracker can decide" fails** (limit 20% uncertain identities, set by me before the first run): 20% in the simulation, 30% in the tuned rollouts. The first version of the flag also counted small merges (44% and 51%);
   it was split into two levels after that run. The limit was not changed. Uncertain bubbles stay in the primary score; the score without them and their share are reported.
-- **Forks: 4,800 per arm and seed, not 120-200.** In an optimistic toy with the real policy, credit and rule (`results/fork_rl/toy.md`), the primary rule passes in 0% of repeats with 200 forks, 21% with 1,600, and 92% with 4,800.
+- **Forks: 4,800 per arm and seed, not 120-200.** In an optimistic toy with the real policy, credit and rule (`results/fork_rl/toy.md`), the primary rule passes in 0% of repeats with 200 forks, 21% with 1,600, 92% with 4,800 and 100% with 9,600.
   One path carries about 2 separate target bubbles, so this is about 3.0M training frames: 25 frames/s for 33 GPU-hours.
 - Three changes to the update that the toy showed to be necessary are in `Learner` (gain_policy.py). 2,400 evaluation bubbles per arm and seed.
 - Action gate for the preflight (240 training bubbles): some gain changes at least 15% of the fates, and its change in F(30) against gain 1 is different from 0 (98.75% interval, 4 gains).

@@ -1,0 +1,69 @@
+{
+ "85/ensL": [
+  {
+   "heat_flux_histogram": 14036.222838337051,
+   "vapor_fraction": 0.0006012621670491904,
+   "departure_rate": 1.0026385224274406,
+   "rising_rate": 0.7915567282321899,
+   "waiting_times": 11.379399999999997,
+   "quiet_periods": 1895.0
+  },
+  {
+   "heat_flux_histogram": 15914.67878169643,
+   "vapor_fraction": 0.00047539124851356945,
+   "departure_rate": 1.0554089709762533,
+   "rising_rate": 1.0026385224274406,
+   "waiting_times": 10.994599999999997,
+   "quiet_periods": 1895.0
+  },
+  {
+   "heat_flux_histogram": 10366.28287700893,
+   "vapor_fraction": 0.00035457706851686754,
+   "departure_rate": 1.5303430079155673,
+   "rising_rate": 1.424802110817942,
+   "waiting_times": 25.762299999999996,
+   "quiet_periods": 1895.0
+  },
+  {
+   "heat_flux_histogram": 14646.601148883929,
+   "vapor_fraction": 0.001443579531824916,
+   "departure_rate": 0.9498680738786279,
+   "rising_rate": 0.8970976253298153,
+   "waiting_times": 14.33610000000001,
+   "quiet_periods": 1895.0
+  },
+  {
+   "heat_flux_histogram": 10155.578244391743,
+   "vapor_fraction": 0.001369384270945533,
+   "departure_rate": 0.633245382585752,
+   "rising_rate": 0.5804749340369393,
+   "waiting_times": 44.28090000000001,
+   "quiet_periods": 1895.0
+  },
+  {
+   "heat_flux_histogram": 17646.30909419643,
+   "vapor_fraction": 0.0005733373752451008,
+   "departure_rate": 0.9498680738786279,
+   "rising_rate": 1.0026385224274406,
+   "waiting_times": 16.2507,
+   "quiet_periods": 1895.0
+  },
+  {
+   "heat_flux_histogram": 13351.434505133926,
+   "vapor_fraction": 0.0011263577619535434,
+   "departure_rate": 1.0026385224274406,
+   "rising_rate": 0.8443271767810027,
+   "waiting_times": 10.6315,
+   "quiet_periods": 1895.0
+  },
+  {
+   "heat_flux_histogram": 9428.266609626116,
+   "vapor_fraction": 0.0015878415185498502,
+   "departure_rate": 1.1609498680738786,
+   "rising_rate": 1.0554089709762533,
+   "waiting_times": 13.304099999999995,
+   "quiet_periods": 1895.0
+  }
+ ],
+ "85/simulation_rate": 0.8438818565400844
+}

@@ -1,0 +1,38 @@
+{
+ "ranking.md": [
+  "- **Measured:** the two counts that need a real rise (strict and rising) give almost the same order (tau 0.99 at 97, 0.89 at 107). So do frozen and loose (0.83, 0.89). Across the two groups the agreement is weak (0.28 to 0.44).",
+  "- **Measured:** tuned noise is 1st on frozen and loose at both temperatures, but 4th on strict and rising.",
+  "- **Measured:** S alone is last on rising, strict and frozen at both temperatures, but 1st (97) and 4th (107) on heat flux W1, and 2nd and 1st on vapor fraction.",
+  "- **Measured:** heat flux W1 has tau between -0.20 and -0.06 with the rising order. Vapor fraction has -0.65 (97) and -0.39 (107).",
+  "- **Interpretation:** a good snapshot score does not show that a method has the right number of bubbles. The negative sign for vapor fraction is not firm: with all complete seeds it is -0.44 and -0.33, under the 0.56 limit.",
+  "- **Limit:** ranks in the middle are not stable (see the rank ranges). R2 is 1st or 2nd on strict and rising, but its range is 1 to 8 or 9, because one seed is far higher than the other two. The agreement between frozen / loose and rising also rises (0.56 to 0.72) if the error is taken from the mean over seeds."
+ ],
+ "bootstrap.md": [
+  "- **Measured: the Exp 6 claim is not confirmed.** The rule in `analysis/NEXT_RUNS.md` needs a positive difference for all 3 new seeds. They give -0.188, +0.003 and +0.135 (mean of 97 and 107); the mean is -0.017.",
+  "- **Measured:** over all 6 seeds the gain is +0.036, 95% bootstrap [-0.068, +0.111], so it is not different from 0. The first 3 seeds alone gave +0.088.",
+  "- **Interpretation:** there is no evidence that R3d adds rising bubbles on top of the tuned noise size. The interval is wide, so a gain or a loss of up to about 0.1 is still possible.",
+  "- **Measured:** the mean rising ratio is below 1 for all methods at both temperatures. All bootstrap intervals are below 1. The t intervals of R2 (3 seeds that differ a lot) include 1.",
+  "- **Measured:** for tuned noise, the frozen ratio is 0.91 [0.85, 0.97] at 97 and 1.07 [0.97, 1.18] at 107, but the rising ratio is only 0.55 [0.51, 0.60] and 0.76 [0.70, 0.84]. The gap between the two counts is much larger than the seed spread."
+ ],
+ "agreement.md": [
+  "- **Measured:** F1 between the detector and set 2 (0.75 simulation, 0.76 rollout) is about the same as, or higher than, F1 between the two label sets (0.73, 0.60). Difference, 95% over clips: simulation [-0.05, +0.09], rollout [-0.14, +0.36].",
+  "- **Measured:** against set 1 the detector is worse than set 2 is on simulation clips (0.61 against 0.73; difference [-0.21, -0.03]), and not distinguishable on rollout clips.",
+  "- **Interpretation:** the two label sets disagree with each other about as much as the detector disagrees with set 2. Part of the failed gate is therefore an unclear definition of a departure, not only detector error.",
+  "- **Limit:** this does not pass the gate (precision and recall of 0.85). Rollout clips hold only 13 to 20 events, and the independence of set 2 is not confirmed."
+ ],
+ "timing_detectorfree.md": [
+  "- **Measured:** every method waits too long between rising bubbles. Mean wait at 97: simulation 15 frames, S 55, pretrained head 43, tuned noise 28. At 107: 14, 25, 23, 19.",
+  "- **Measured:** with the simulation's rate, KS is 0.33 to 0.54 at 97 (simulation 0.18) and 0.25 to 0.35 at 107 (simulation 0.13). With each rollout's own rate it falls to 0.14 to 0.18 for every method.",
+  "- **Interpretation:** most of the timing error is a wrong rate. After the rate is removed, the waiting times differ from an exponential by about as much as the simulation's do. This does not prove that the shapes are equal: KS has low power with 40 to 130 events per rollout.",
+  "- **Measured:** the simulation is more regular than a Poisson process (Fano 0.61 at 97, 0.32 at 107). S at 97 is close to Poisson (1.05 +- 0.32); tuned noise is nearer to the simulation (0.57, 0.41).",
+  "- **Limit:** the simulation's Fano factor comes from 18 windows of one run. Its halves give 0.24 and 0.38 at 97, and 0.20 and 0.51 at 107, so small differences between methods mean nothing."
+ ],
+ "structure.md": [
+  "- **Measured:** S makes fewer but larger rising bubbles: median area 85 cells against 44 in the simulation at 97, and 84 against 62 at 107. Tuned noise (63, 64) and R3d (58, 68) are closer.",
+  "- **Measured:** S bubbles stay on the wall longer before they lift: median 104 frames against 42 at 97, and 59 against 33 at 107.",
+  "- **Measured:** tuned-noise bubbles lift sooner than in the simulation: median 27 against 42, and 20 against 33. The W1 (18.0, 10.9) is only a little above the simulation's half-to-half value (13.7, 7.9).",
+  "- **Interpretation:** fewer, larger and longer-attached bubbles can keep the vapor fraction of S near the simulation while the bubble count is far too low. This fits the ranking result, but it was not tested directly.",
+  "- **Interpretation:** the short attached times of tuned noise fit the idea that many of its extra frozen departures are short lift-offs at the wall.",
+  "- **Limit:** for S, 11% (97) and 5% (107) of the attached times were dropped because the bubble was already there at the first frame, so its long times are probably underestimated."
+ ]
+}

@@ -177,3 +177,5 @@ This replaces the Exp 8 rules above.
 - **8B is calibration of 4 numbers with a reward, not RL.** The paper must call it that.
 - **Full RL with groups of 24 is dropped** for this paper.
 - Not taken from the audit: it says Exp 7 used 500-frame rollouts; it used 1,000 (`exp7_run.sbatch`, `--bundles 200`).
+
+**Exp 8 was not run. It is replaced by the fork plan in `FORK_RL.md` (Dec 8).**

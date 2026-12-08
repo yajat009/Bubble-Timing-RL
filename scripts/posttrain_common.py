@@ -66,7 +66,7 @@ class Backbone:
 
 @torch.no_grad()
 def run_rollout(backbone, head, normalizer, frames, fluid, wall_temp, metadata, n_bundles,
-                bundles_to_keep=0, save_full_vapor=False, flow_steps=8):
+                bundles_to_keep=0, save_full_vapor=False, flow_steps=8, flux_wall_temp=None, noise_seeds=None):
     """Roll the model forward n_bundles bundles (5 frames each) from the start frames.
 
     Each step: the backbone predicts the next 5 frames; if a head is given, the head samples a residual on the
@@ -75,6 +75,8 @@ def run_rollout(backbone, head, normalizer, frames, fluid, wall_temp, metadata, 
     frames: (B, 5, 4, 512, 512) start frames in physical units, on the GPU; fluid: (B, 9); wall_temp: (B,).
     bundles_to_keep: number of steps (the same steps for every rollout in the group) whose head noise, head sample
         and condition are kept for the post-training update.
+    flux_wall_temp: optional, (B,) wall temperatures for the heat flux, when the rollouts of one batch have different Twall.
+    noise_seeds: optional list of B integers. Rollouts with the same number get exactly the same noise at every step, also in different calls.
     save_full_vapor: also return the 512 x 512 vapor mask and the 128 x 128 fields (for the evaluation files).
     Returns a dict:
         heat_flux (B, frames), vapor_128 (B, frames, 128, 128) bool, kept_steps (list of (noise, sample, condition)),
@@ -85,18 +87,26 @@ def run_rollout(backbone, head, normalizer, frames, fluid, wall_temp, metadata, 
     if bundles_to_keep:
         keep_steps = set(np.random.choice(n_bundles, size=min(bundles_to_keep, n_bundles), replace=False).tolist())
     heat_flux, vapor_128, vapor_512, fields_128, kept_steps = [], [], [], [], []
+    sample_square = torch.zeros(len(frames), device=frames.device)
+    flux_wall = metadata["heater"]["wallTemp"] if flux_wall_temp is None else flux_wall_temp.view(-1, 1, 1)
+    generators = {s: torch.Generator(device=frames.device).manual_seed(int(s)) for s in sorted(set(noise_seeds or []))}
     for step in range(n_bundles):
         prediction = backbone(frames, fluid)                                       # (B, 5, 4, 512, 512)
         if head is not None:
             condition = normalizer.build_condition(average_to_128(prediction), average_to_128(frames[:, -1]), wall_temp)
-            noise, sample = sample_residual(head, condition, flow_steps)
+            shared = None
+            if generators:
+                draws = {s: torch.randn(1, 4 * FRAMES_PER_BUNDLE, 128, 128, device=frames.device, generator=g) for s, g in generators.items()}
+                shared = torch.cat([draws[s] for s in noise_seeds])
+            noise, sample = sample_residual(head, condition, flow_steps, noise=shared)
+            sample_square += sample.square().mean(dim=(1, 2, 3)) / n_bundles
             residual = normalizer.to_physical_residual(sample)                      # (B, 5, 4, 128, 128)
             residual_512 = torch.nn.functional.interpolate(
                 residual.flatten(0, 1), scale_factor=4, mode="bilinear", align_corners=False)
             prediction = prediction + residual_512.view_as(prediction)
             if step in keep_steps:
                 # The update trains the head itself, so it needs the head's own sample, before any fixed rescaling (Exp 6).
-                if getattr(head, "output_scale", None) is not None:
+                if hasattr(head, "output_scale"):
                     sample = sample / head.output_scale
                 kept_steps.append((noise.half().cpu(), sample.half().cpu(), condition.half().cpu()))
         if not torch.isfinite(prediction).all():
@@ -104,13 +114,12 @@ def run_rollout(backbone, head, normalizer, frames, fluid, wall_temp, metadata, 
         frames = prediction
         vapor = frames[:, :, 0] > 0                                                 # (B, 5, 512, 512)
         coarse = average_to_128(frames)
-        heat_flux.append(wall_heat_flux(coarse[:, :, 0, 0, columns], coarse[:, :, 1, 0, columns],
-                                        metadata["heater"]["wallTemp"]).cpu())
+        heat_flux.append(wall_heat_flux(coarse[:, :, 0, 0, columns], coarse[:, :, 1, 0, columns], flux_wall).cpu())
         vapor_128.append((average_to_128(vapor.float()) > 0.5).cpu())
         if save_full_vapor:
             vapor_512.append(vapor.cpu()); fields_128.append(coarse.half().cpu())
     result = {"heat_flux": torch.cat(heat_flux, 1).numpy(), "vapor_128": torch.cat(vapor_128, 1).numpy(),
-              "kept_steps": kept_steps, "kept_at": sorted(keep_steps)}
+              "kept_steps": kept_steps, "kept_at": sorted(keep_steps), "sample_square": sample_square.cpu().numpy()}
     if save_full_vapor:
         result["vapor_512"] = torch.cat(vapor_512, 1).numpy()
         result["fields_128"] = torch.cat(fields_128, 1).numpy()

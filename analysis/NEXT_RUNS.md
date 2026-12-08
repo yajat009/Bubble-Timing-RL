@@ -141,3 +141,39 @@ from training differs by 0.3 between seeds, so 3 seeds cannot decide. All 3 arms
 the tuned noise size without a reward, averaged over Twall 97 and 107, in the strict rate ratio and in the height-2 ratio. An arm helps if the
 95% bootstrap interval over seeds (exact enumeration) is above 0 for both, the mean change is larger than that of `shuffled` for both, and the mean
 heat-flux histogram W1 is at most 1.5 times the baseline's. If some seeds are not finished by Dec 8, 4 AM, the table says how many are in.
+
+## Exp 8: does any reward beat random rewards? (fixed on Dec 8, 11 AM, before the runs)
+
+Why (measured, Exp 7 training logs, 6 seeds): on the training files, the `rise` arm did not raise its own reward. The rising ratio changed by -0.04 +- 0.08 from
+the first to the last cycle over the same 12 starts (`shuffled`: +0.04 +- 0.02). So Exp 5-7 may test a weak optimizer, not the rewards.
+
+| # | Question | Command | Cost |
+|---|---|---|---|
+| 8A | Positive control: can the same update raise something easy (size of the head's samples; vapor fraction)? Control: shuffled. Seeds 0-2 | `scripts/exp8a_run.sbatch <arm> <seed>` | 9 x about 1.5 GPU-h |
+| 8B | Does the rising reward work when it searches 4 numbers (noise size per field and its slope with Twall) instead of 3.9M weights? Control: the same search with shuffled scores. Seeds 0-5 | `scripts/exp8b_run.sbatch <arm> <seed>` | 12 x about 4.5 GPU-h |
+
+Rules.
+- 8A: the update works for a quantity if its mean rises from cycle 1 to cycle 4 (same 12 starts) in all 3 seeds, by more than in every `shuffled` seed. If it fails for both
+  quantities, Exp 5-7 say nothing about the rewards themselves, only about this update at this budget.
+- 8B (main test): per seed, search minus shuffled search, averaged over Twall 97 and 107, in the strict rate ratio and the height-2 ratio (neither is trained on). The reward helps if both 95%
+  bootstrap intervals over the 6 seeds are above 0, the mean change against the tuned noise size is above 0 for both, and the heat-flux W1 is at most 1.5 times the
+  baseline's. Twall 85 and 117 are secondary: does the learned slope reduce the overshoot at 85 (tuned: about 3 times the simulation)?
+- One test decides: 8B. No arm is added or dropped after results are read. A larger weight-space run (groups of 24, more iterations) is only planned if 8A passes.
+
+**Status (Dec 8, 11 AM): on hold until Yajat approves the plan.** The jobs were stopped within 3 minutes; no training step was done.
+
+### Exp 8, revised plan (Dec 8, after an independent audit; nothing has run; waits for Yajat's approval)
+
+This replaces the Exp 8 rules above.
+- **8A adds a `noisy` arm:** the amplitude reward with noise, so that only 40% of its variance is real (like the rising reward, by the half-split check). If `amplitude` passes and `noisy` fails,
+  the noise of the reward explains Exp 5-7. Pass for an arm: its trained quantity rises from cycle 1 to cycle 4 by more than in the same-seed `shuffled` run in 3 of 3 seeds, and the mean
+  difference is more than twice the std of `shuffled` over seeds. 12 runs, about 18 GPU-h.
+- **8B, bug fixed:** candidates did not share noise, although the header said so. Now all candidates at one Twall get the same start and the same noise at every step (tested).
+- **8B, gate:** a candidate with a mean departure ratio (frozen detector) outside 0.8-1.25 ranks below all candidates inside.
+- **8B adds a `grid` arm:** 12 fixed settings, scored once with the same reward and gate. The shuffled search only shows that the reward carries information; the grid shows whether a search is needed.
+- **8B rule, one main measure:** strict rate ratio, mean over Twall 97 and 107, 6 seeds, paired t-tests. The reward helps if the 95% intervals of (search - shuffled search) and of
+  (search - tuned noise size) are both above 0, the departure ratio is in 0.8-1.25, and the heat-flux W1 is at most 1.5 times the tuned noise size's. The strict and height-2 counts move together with
+  the trained height-1 count, so they are not independent evidence; the departure ratio and the heat flux are the independent checks. 18 runs, about 63 GPU-h.
+- **8B is calibration of 4 numbers with a reward, not RL.** The paper must call it that.
+- **Full RL with groups of 24 is dropped** for this paper.
+- Not taken from the audit: it says Exp 7 used 500-frame rollouts; it used 1,000 (`exp7_run.sbatch`, `--bundles 200`).

@@ -1,0 +1,72 @@
+{
+ "97/tuned+rise": [
+  {
+   "heat_flux_histogram": 4494.732403411989,
+   "vapor_fraction": 0.0014340075860672687,
+   "departure_rate": 11.556728232189974,
+   "rising_rate": 4.802110817941952,
+   "waiting_times": 3.359799999999999,
+   "quiet_periods": 8.80575
+  },
+  {
+   "heat_flux_histogram": 8020.240790521364,
+   "vapor_fraction": 0.0030704905696589575,
+   "departure_rate": 9.70976253298153,
+   "rising_rate": 4.643799472295514,
+   "waiting_times": 1.7155999999999982,
+   "quiet_periods": 10.6183
+  },
+  {
+   "heat_flux_histogram": 8689.768748333865,
+   "vapor_fraction": 0.0016095762597974801,
+   "departure_rate": 10.659630606860159,
+   "rising_rate": 4.327176781002638,
+   "waiting_times": 2.757500000000002,
+   "quiet_periods": 4.9796
+  },
+  {
+   "heat_flux_histogram": 4192.087213958864,
+   "vapor_fraction": 0.0007268694037618623,
+   "departure_rate": 12.242744063324539,
+   "rising_rate": 4.591029023746702,
+   "waiting_times": 3.9086999999999987,
+   "quiet_periods": 8.708
+  }
+ ],
+ "97/simulation_rate": 8.227848101265822,
+ "107/tuned+rise": [
+  {
+   "heat_flux_histogram": 12767.30043676658,
+   "vapor_fraction": 0.004198028393557679,
+   "departure_rate": 16.464379947229553,
+   "rising_rate": 5.910290237467018,
+   "waiting_times": 1.82785,
+   "quiet_periods": 4.977749999999998
+  },
+  {
+   "heat_flux_histogram": 16388.831684422832,
+   "vapor_fraction": 0.0022911226279739016,
+   "departure_rate": 14.300791556728232,
+   "rising_rate": 5.75197889182058,
+   "waiting_times": 0.9473500000000007,
+   "quiet_periods": 9.349649999999999
+  },
+  {
+   "heat_flux_histogram": 15321.861945750958,
+   "vapor_fraction": 0.0035932811145339277,
+   "departure_rate": 14.248021108179419,
+   "rising_rate": 5.013192612137203,
+   "waiting_times": 0.9722499999999994,
+   "quiet_periods": 6.056749999999998
+  },
+  {
+   "heat_flux_histogram": 10204.24761411033,
+   "vapor_fraction": 0.00310258422510451,
+   "departure_rate": 17.04485488126649,
+   "rising_rate": 5.75197889182058,
+   "waiting_times": 2.0393000000000003,
+   "quiet_periods": 9.385749999999998
+  }
+ ],
+ "107/simulation_rate": 12.39451476793249
+}

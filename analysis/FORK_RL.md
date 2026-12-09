@@ -21,3 +21,13 @@ Choices the plan left open, made on development data before any GPU run:
   One path carries about 2 separate target bubbles, so this is about 3.0M training frames: 25 frames/s for 33 GPU-hours.
 - Three changes to the update that the toy showed to be necessary are in `Learner` (gain_policy.py). 2,400 evaluation bubbles per arm and seed.
 - Action gate for the preflight (240 training bubbles): some gain changes at least 15% of the fates, and its change in F(30) against gain 1 is different from 0 (98.75% interval, 4 gains).
+
+## What was actually tested (Dec 8, 9:50 PM)
+
+**The intervention tested is the plan's fallback, band-limited near-wall noise (`--action noise`), not the residual gain.** Preflight on the A100 (seed 0, 241 training bubbles):
+- Gain (the planned action): it changed 17-47% of the fates, but not F(30); every 95% interval included 0. Action check failed.
+- Band-limited noise (the plan's one pivot): passed the action check only through fewer rises: F(30) 0.203 with no noise, 0.162 at 1.5 and 0.112 at 2.0 (95% intervals below 0). No level raised it.
+  So preflight showed that this intervention can reliably reduce rises, not restore the missing ones. The paper must say so.
+- Speed: 61 frames/s for one pair, 66 batched; 32 needed.
+
+The scoring rules stay as frozen. The preflight reports and logs are in `results/fork_rl/lambda/` (`preflight_gain_report_s0.json`, `preflight_noise_report_s0.json`, `preflight.log`, `preflight_noise.log`, `env.log`, and a snapshot of `train_noise.log`).

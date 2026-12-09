@@ -12,7 +12,7 @@ import numpy as np, torch
 import lifecycle as lc
 from bubbleformer_io import fluid_params, read_frames
 from flow_matching_head import average_to_128, load_head, output_scale_tensor, sample_residual
-from gain_policy import ANCHOR, DECISIONS, EDGE, FRAMES, GAINS, HALF_WIDTH, GainPolicy, Learner, features, gain_field
+from gain_policy import AMPLITUDES, ANCHOR, DECISIONS, EDGE, FRAMES, GAINS, HALF_WIDTH, GainPolicy, Learner, band_noise, features, gain_field
 import posttrain_common as pc
 
 TRAIN, EVAL, START = (90, 94, 98, 102, 106, 110), (97, 107), 100
@@ -25,6 +25,7 @@ p.add_argument("--split", choices=["train", "eval"], default="train"); p.add_arg
 p.add_argument("--scale", type=float, nargs=4, default=None, help="tuned output_scale (scripts/tuned_factors.py)")
 p.add_argument("--train-starts", type=int, default=8, help="true starts per training Twall"); p.add_argument("--eval-starts", type=int, default=40, help="per evaluation Twall")
 p.add_argument("--forks", type=int, default=4800, help="target bubbles with a pair of paths, per arm and seed"); p.add_argument("--update", type=int, default=8, help="parent states per policy update (about 2 forks each)"); p.add_argument("--batch", type=int, default=8, help="paths on the GPU at the same time")
+p.add_argument("--action", choices=["gain", "noise"], default="gain", help="noise = the pivot of the plan: the action is the size of added band-limited noise in the patch; use another --root for it")
 p.add_argument("--bubbles", type=int, default=2400, help="locked schedule: wall bubbles per arm and seed"); p.add_argument("--probe", type=int, default=240, help="preflight: bubbles for the action check")
 args = p.parse_args()
 device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -53,12 +54,13 @@ class World:
         self.meta = {t: pc.load_metadata(t, args.data) for t in TRAIN + EVAL}; self.columns = pc.heater_columns(self.meta[TRAIN[0]]).to(device)
 
     @torch.no_grad()
-    def step(self, frames, twall, noise, gain=None):
+    def step(self, frames, twall, noise, gain=None, extra=None):
         fluid = torch.cat([fluid_params(self.meta[int(t)]) for t in twall]).to(device); wall = torch.tensor([float(t) for t in twall], device=device)
         prediction = self.backbone(frames, fluid)
         condition = self.norm.build_condition(average_to_128(prediction), average_to_128(frames[:, -1]), wall)
         residual = self.norm.to_physical_residual(sample_residual(self.head, condition, noise=noise)[1])
         if gain is not None: residual = residual * gain
+        if extra is not None: residual = residual + extra
         out = prediction + torch.nn.functional.interpolate(residual.flatten(0, 1), scale_factor=4, mode="bilinear", align_corners=False).view_as(prediction)
         if not torch.isfinite(out).all(): raise FloatingPointError("rollout is not finite")
         return out
@@ -87,14 +89,21 @@ class World:
                     elif kind == "rl" or (kind == "contextual" and k == 0):
                         with torch.no_grad(): a = torch.multinomial(policy(x).exp(), 1, generator=actions_rng)[:, 0]
                     A.append(a)
-                each = gain_field(torch.tensor(GAINS)[a].to(device), column); gain = torch.ones(len(part), 1, 1, 128, 128, device=device)
+                levels = torch.tensor(GAINS if args.action == "gain" else AMPLITUDES)[a].to(device) + (args.action == "noise"); each = gain_field(levels, column); gain = torch.ones(len(part), 1, 1, 128, 128, device=device)
                 for q, b in enumerate(owner.tolist()): gain[b] *= each[q]                     # the patches of one path do not overlap
-                frames = self.step(frames, twall, torch.cat([draws[j[3]] for j in part]), gain)
+                extra = None
+                if args.action == "noise":                                                  # gain - 1 is now the amplitude inside the patches; one noise field per bundle, shared by the pair
+                    white = {s: torch.randn(1, 1, 4, 128, 128, device=device, generator=gens[s]) for s in seeds}; size_of = self.norm.residual_std * self.head.output_scale.view(1, FRAMES, 4, 1, 1)
+                    extra, gain = (gain - 1) * band_noise(torch.cat([white[j[3]] for j in part])) * size_of, None
+                frames = self.step(frames, twall, torch.cat([draws[j[3]] for j in part]), gain, extra)
                 v, q = self.observe(frames, twall); vapor.append(v); flux.append(q)
             vapor, flux, X, A = np.concatenate(vapor, 1), np.concatenate(flux, 1), torch.stack(X, 1), torch.stack(A, 1)
             labels = [lc.Labels(v) for v in vapor]; out += [[] for _ in part]
             for q, b in enumerate(owner.tolist()):
-                target = min(lc.wall_bubbles(labels[b][0]), key=lambda w: abs(w[2] - targets[q][0]))
+                # The target is bound by identity, not by the nearest column: the same blob (column and size) that farm found in this saved state, before any action.
+                found = [w for w in lc.wall_bubbles(labels[b][0]) if abs(w[2] - targets[q][0]) < 1e-3 and w[1] == targets[q][1]]
+                if len(found) != 1: raise RuntimeError(f"target bubble at column {targets[q][0]:.2f} (size {targets[q][1]}) not found exactly once in its parent state: {len(found)}")
+                target = found[0]
                 fate, when, ambiguous = lc.follow(labels[b], 0, target[0]); decisions = torch.arange(DECISIONS)
                 live = (decisions * FRAMES < when).float() * (1.0 if kind == "rl" else (decisions == 0).float())
                 out[i + b].append({"fate": fate, "when": when, "ambiguous": ambiguous, "x": X[q], "a": A[q], "live": live, "flux": flux[b, :lc.H], "vapor": vapor[b, 1:lc.H + 1].mean(axis=(1, 2)),
@@ -155,10 +164,10 @@ elif args.mode == "farm":
         for k in range(1, max(SNAPSHOTS) + 1):
             frames = world.step(frames, twall, torch.randn(len(ids), 20, 128, 128, device=device, generator=gen))
             if k in SNAPSHOTS:
-                vapor = world.observe(frames, twall)[0]
+                vapor = world.observe(frames.half().float(), twall)[0]                   # the state as it is saved, so that paths() finds the same blobs
                 for b, q in enumerate(ids):
                     found = [(c, s) for _, s, c in lc.wall_bubbles(lc.Labels(vapor[b, -1:])[0]) if 22 <= c < 106]; name = f"{q:04d}_{k:02d}.npy"
-                    save(f"{folder}/{name}", lambda f: np.save(f, frames[b].half().cpu().numpy())); index.append({"file": name, "start": q, "twall": int(twall[b]), "bubbles": found})
+                    save(f"{folder}/{name}", lambda f: np.save(f, frames[b].half().cpu().numpy())); index.append({"file": name, "start": q, "twall": int(twall[b]), "bubbles": [[float(c), int(s)] for c, s in found]})
         save(f"{folder}/index.json", lambda f: f.write(json.dumps(index).encode()))
     print(split, "parents:", len(index), "wall bubbles:", sum(len(q["bubbles"]) for q in index))
 
@@ -178,13 +187,17 @@ elif args.mode in ("preflight", "train"):
             if n < args.probe: picks.append((q, choose(q[2], order))); n += len(picks[-1][1])
         t0 = time.time()
         runs = {g: sum(world.paths([job(q, 10 ** 5 + i, c) for i, (q, c) in enumerate(picks)], None, "static", None, forced=g), []) for g in range(len(GAINS))}; batched = len(GAINS) * len(picks) * lc.H / (time.time() - t0)
-        rise = {g: np.array([r["fate"] == "rise" for r in runs[g]], float) for g in runs}; report = {"frames_per_s_serial_pair": serial, f"frames_per_s_batch_{batch}": batched, "bubbles": n, "bubbles_per_path": n / len(picks), "gpu": torch.cuda.get_device_name() if device == "cuda" else "cpu", "gains": {}}
+        rise = {g: np.array([r["fate"] == "rise" for r in runs[g]], float) for g in runs}; report = {"frames_per_s_serial_pair": serial, f"frames_per_s_batch_{batch}": batched, "bubbles": n, "bubbles_per_path": n / len(picks), "action": args.action, "gpu": torch.cuda.get_device_name() if device == "cuda" else "cpu", "gains": {}}
         for g in runs:
             d = rise[g] - rise[ANCHOR]; half = 1.96 * d.std(ddof=1) / len(d) ** 0.5
-            report["gains"][GAINS[g]] = {"F30": rise[g].mean(), "change": d.mean(), "low": d.mean() - half, "high": d.mean() + half, "fate_changed": float(np.mean([a["fate"] != b["fate"] for a, b in zip(runs[g], runs[ANCHOR])])), "uncertain": float(np.mean([r["ambiguous"] == 2 for r in runs[g]]))}
-        others = [v for g, v in report["gains"].items() if g != GAINS[ANCHOR]]
+            report["gains"][(GAINS if args.action == "gain" else AMPLITUDES)[g]] = {"F30": rise[g].mean(), "change": d.mean(), "low": d.mean() - half, "high": d.mean() + half, "fate_changed": float(np.mean([a["fate"] != b["fate"] for a, b in zip(runs[g], runs[ANCHOR])])), "uncertain": float(np.mean([r["ambiguous"] == 2 for r in runs[g]]))}
+        others = [v for g, v in report["gains"].items() if g != (GAINS if args.action == "gain" else AMPLITUDES)[ANCHOR]]
         # 4 gains are compared with gain 1, so the interval is 98.75% (Bonferroni): 2.50 / 1.96 times wider than the 95% half width.
-        report["action_gate"] = any(v["fate_changed"] >= 0.15 and abs(v["change"]) > 2.50 / 1.96 * (v["high"] - v["change"]) for v in others); report["speed_gate"] = serial >= 2.0
+        # Speed gate (code review, Dec 8): the plan's serial rule (2.0 frames/s for one pair) AND the batched speed that training really needs: all training frames of 6 seeds x 3 arms in 33 GPU-hours,
+        # with the plan's 0.7 safety factor. Training frames: forks / (forks per path) x 2 paths x 35 frames.
+        per_path = n / len(picks); needed = 6 * 3 * args.forks / per_path * 2 * BUNDLES * FRAMES / (33 * 3600) / 0.7
+        report.update({"frames_per_s_needed_batched": needed, "training_hours_at_measured_speed": 6 * 3 * args.forks / per_path * 2 * BUNDLES * FRAMES / batched / 3600})
+        report["action_gate"] = any(v["fate_changed"] >= 0.15 and abs(v["change"]) > 2.50 / 1.96 * (v["high"] - v["change"]) for v in others); report["speed_gate"] = serial >= 2.0 and batched >= needed
         save(f"{args.root}/preflight/report_s{args.seed}.json", lambda f: f.write(json.dumps(report, indent=1, default=float).encode())); print(json.dumps(report, indent=1, default=float))
     else:
         assert args.arm != "static"
@@ -202,7 +215,7 @@ elif args.mode in ("preflight", "train"):
             R, entropy = learner.update(strata, [[r["when"] if r["fate"] == "rise" else None for r in q] for q in pairs], *(torch.stack([torch.stack([x[key], y[key]]) for x, y in pairs]) for key in ("x", "a", "live")), pick)
             every = [r for q in pairs for r in q]; forks += len(pairs)
             log.append({"update": u, "forks": forks, "rise": float(np.mean([r["fate"] == "rise" for r in every])), "uncertain": float(np.mean([r["ambiguous"] == 2 for r in every])), "pairs_with_different_credit": float(np.mean(R[:, 0] != R[:, 1])),
-                        "entropy": entropy, "mean_gain": float(torch.tensor(GAINS)[torch.stack([r["a"] for r in every])].mean()), "seconds": time.time() - t0})
+                        "entropy": entropy, "mean_level": float(torch.tensor(GAINS if args.action == "gain" else AMPLITUDES)[torch.stack([r["a"] for r in every])].mean()), "seconds": time.time() - t0})
             save(f"{run}/state.pt", lambda f: torch.save({"config": config, "learner": learner.state(), "log": log, "forks": forks, "gen": gen.get_state()}, f)); print(json.dumps(log[-1]), flush=True)
         save(f"{run}/policy.pt", lambda f: torch.save({"policy": learner.average.state_dict(), "arm": args.arm, "seed": args.seed, "forks": forks, "log": log}, f)); print("done", run)
 

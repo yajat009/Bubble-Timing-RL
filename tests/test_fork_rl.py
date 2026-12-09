@@ -55,7 +55,13 @@ with contextlib.redirect_stdout(_io.StringIO()) as text: ns = run("preflight")
 report = json.load(open(f"{D}/preflight/report_s0.json")); print("preflight:", {k: round(v["F30"], 2) for k, v in report["gains"].items()}, "action gate", report["action_gate"], f"{report['frames_per_s_serial_pair']:.1f} fr/s (fake)")
 world, pool = ns["world"], ns["pool"]; q = pool[0]; target = [tuple(q[2][0])]; job = (ns["parents"][q[0]], q[1], target, 7); ns["args"].batch = 4
 a, b, c = (w[0] for w in world.paths([job, job, (*job[:3], 8)], None, "static", None)); d = world.paths([job], None, "static", None, forced=2)[0][0]
-assert np.array_equal(a["flux"], b["flux"]) and torch.equal(a["x"], b["x"]) and torch.equal(a["x"], d["x"]) and not torch.equal(a["x"], c["x"]); print("same noise -> same path; gain 1 = static; other noise -> other path: ok")
+assert np.array_equal(a["flux"], b["flux"]) and torch.equal(a["x"], b["x"]) and torch.equal(a["x"], d["x"]) and np.array_equal(a["flux"], d["flux"]) and not torch.equal(a["x"], c["x"]); print("same noise -> same path; gain 1 = static; other noise -> other path: ok")
+pol0 = ns["GainPolicy"](); p1, p2 = (world.paths([job], pol0, "rl", torch.Generator().manual_seed(5))[0][0] for _ in range(2))
+assert torch.equal(p1["a"], p2["a"]) and np.array_equal(p1["flux"], p2["flux"]) and p1["fate"] == p2["fate"]; print("fixed seed: same actions -> same trace: ok")
+ctx = world.paths([job] * 4, pol0, "contextual", torch.Generator().manual_seed(6))
+assert all((r[0]["a"][1:] == 2).all() and r[0]["live"][1:].sum() == 0 for r in ctx); print("contextual acts at the first decision only, and only it gets credit: ok")
+try: world.paths([(job[0], job[1], [(job[2][0][0] + 3, job[2][0][1])], 7)], None, "static", None); raise SystemExit("a wrong target was accepted")
+except RuntimeError: print("a target that is not exactly a bubble of its state is refused: ok")
 pol = lambda arm: torch.load(f"{D}/runs/{arm}_s0/policy.pt", weights_only=False)
 with contextlib.redirect_stdout(_io.StringIO()):
     for arm in ("rl", "sham", "contextual"): run("train", "--arm", arm)
@@ -67,4 +73,8 @@ with contextlib.redirect_stdout(_io.StringIO()) as text:
     for arm in ("rl", "sham", "contextual", "static"): run("eval", "--arm", arm)
 E = {arm: torch.load(f"{D}/eval/{arm}_s0.pt", weights_only=False)["rows"] for arm in ("rl", "sham", "contextual", "static")}
 assert len({tuple((r["path"], r["column"]) for r in v) for v in E.values()}) == 1 and all(r["actions"] == [2] * 6 for r in E["static"]) and all(r["actions"][1:] == [2] * 5 for r in E["contextual"]); print(f"locked evaluation: same {len(E['rl'])} bubbles for all arms, static and contextual act as defined: ok")
+with contextlib.redirect_stdout(_io.StringIO()): ns = run("preflight", "--action", "noise")
+report = json.load(open(f"{D}/preflight/report_s0.json")); assert report["action"] == "noise" and report["gains"]["0.0"]["change"] == 0
+ns["args"].batch = 4; world = ns["world"]; a, b = (w[0] for w in world.paths([job, job], None, "static", None)); c = world.paths([job], None, "static", None, forced=4)[0][0]
+assert torch.equal(a["x"], b["x"]) and not torch.equal(a["x"], c["x"]); print("pivot (band-limited noise): shared by the pair, the anchor adds nothing, other levels act: ok")
 shutil.rmtree(D); print("ALL OK")

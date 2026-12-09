@@ -21,6 +21,8 @@ checks = {
     "absorbed by a larger one": (lambda t: disk(60, 3, 4) | disk(75 - min(t, 8) * 0.8, 6, 9), ("absorbed", None, False)),
     "absorbs a smaller one, then rises": (lambda t: disk(60, y_up(t, 15), 6) | (disk(72 - t, 3, 3) if t < 8 else False), ("rise", None, 1)),
     "merges with one of similar size, then rises": (lambda t: disk(60, y_up(t, 15), 6) | (disk(74 - t, 3, 5) if t < 8 else False), ("rise", None, 2)),
+    "a neighbour 10 cells away rises, the target stays": (lambda t: disk(60, 3, 5) | disk(72, y_up(t, 5), 4), ("wall", H, False)),
+    "a floating bubble passes 3 cells above, the target stays": (lambda t: disk(60, 3, 5) | disk(40 + 2 * t, 16, 4), ("wall", H, False)),
     "bounce: up at 8, back on the wall at 12, gone at 20": (lambda t: disk(60, 9 if 8 <= t < 10 else y_up(t, 20) if t >= 20 else 3, 5), ("rise", 23, False)),
 }
 for name, (draw, (kind, when, ambiguous)) in checks.items():

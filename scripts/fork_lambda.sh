@@ -2,7 +2,7 @@
 # The paid part of the fork plan, one stage at a time, on a machine with one GPU. Each stage stops by itself; the next one is started by hand after its gate is read.
 #   sudo tar -xf fork_pack.tar -C / && sudo chown -R $USER /pub && cd /pub/ynagaraj/Bubble-Timing-RL
 #   bash scripts/fork_lambda.sh setup        environment and a check that the model loads
-#   bash scripts/fork_lambda.sh preflight    parents of seed 0, speed of serial forks, does the gain change the fate? (gates: >= 2.0 frames/s, and the action gate)
+#   bash scripts/fork_lambda.sh preflight    parents of seed 0, speed, does the gain change the fate? (gates: 2.0 frames/s for one pair, the batched speed training needs, and the action gate)
 #   bash scripts/fork_lambda.sh train        parents and the 3 arms for the 6 seeds, seed by seed, so every finished seed is complete
 #   bash scripts/fork_lambda.sh eval         locked evaluation: 4 arms x 6 seeds, no score printed
 #   bash scripts/fork_lambda.sh score        once, at the end

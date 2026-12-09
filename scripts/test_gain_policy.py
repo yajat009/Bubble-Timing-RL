@@ -18,3 +18,13 @@ for a, b, c, d in itertools.product(range(5), repeat=4):
     loss, _ = paired_loss(pol, x[None, None].expand(1, 2, 2, 131), torch.tensor([[[a, b], [c, d]]]), torch.ones(1, 2, 2, dtype=torch.double), torch.stack([R[a, b], R[c, d]])[None], entropy_bonus=0)
     for t, q in zip(total, torch.autograd.grad(-loss, params)): t += P[a, b] * P[c, d] * q
 assert all(torch.allclose(t, e, atol=1e-10) for t, e in zip(total, exact)); print("paired gradient is unbiased: ok")
+
+# Learner: the sham uses the same credits, shuffled between the pairs of an update; with the identity shuffle it equals the RL arm.
+class Same:
+    def permutation(self, n): return np.arange(n)
+target = {0: np.linspace(0.05, 0.5, 30)}; feats, acts, live = torch.randn(4, 2, 6, 131), torch.randint(0, 5, (4, 2, 6)), torch.ones(4, 2, 6)
+rises = [[3, None], [None, 12], [5, 20], [None, None]]
+def after(arm, rng):
+    torch.manual_seed(0); L = Learner(arm, target, {0: np.linspace(0.02, 0.2, 30)}); L.update([0] * 4, rises, feats, acts, live, rng); return [p.detach().clone() for p in L.policy.parameters()]
+assert all(torch.equal(a, b) for a, b in zip(after("rl", Same()), after("sham", Same()))); print("sham with no shuffle = rl: ok")
+assert any(not torch.equal(a, b) for a, b in zip(after("rl", Same()), after("sham", np.random.default_rng(3)))); print("sham shuffles the credits between pairs: ok (a shuffle that leaves the order as it is, like default_rng(1) for 4 pairs, changes nothing)")

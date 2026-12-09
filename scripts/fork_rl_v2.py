@@ -100,7 +100,10 @@ class World:
             vapor, flux, X, A = np.concatenate(vapor, 1), np.concatenate(flux, 1), torch.stack(X, 1), torch.stack(A, 1)
             labels = [lc.Labels(v) for v in vapor]; out += [[] for _ in part]
             for q, b in enumerate(owner.tolist()):
-                target = min(lc.wall_bubbles(labels[b][0]), key=lambda w: abs(w[2] - targets[q][0]))
+                # The target is bound by identity, not by the nearest column: the same blob (column and size) that farm found in this saved state, before any action.
+                found = [w for w in lc.wall_bubbles(labels[b][0]) if abs(w[2] - targets[q][0]) < 1e-3 and w[1] == targets[q][1]]
+                if len(found) != 1: raise RuntimeError(f"target bubble at column {targets[q][0]:.2f} (size {targets[q][1]}) not found exactly once in its parent state: {len(found)}")
+                target = found[0]
                 fate, when, ambiguous = lc.follow(labels[b], 0, target[0]); decisions = torch.arange(DECISIONS)
                 live = (decisions * FRAMES < when).float() * (1.0 if kind == "rl" else (decisions == 0).float())
                 out[i + b].append({"fate": fate, "when": when, "ambiguous": ambiguous, "x": X[q], "a": A[q], "live": live, "flux": flux[b, :lc.H], "vapor": vapor[b, 1:lc.H + 1].mean(axis=(1, 2)),
@@ -161,10 +164,10 @@ elif args.mode == "farm":
         for k in range(1, max(SNAPSHOTS) + 1):
             frames = world.step(frames, twall, torch.randn(len(ids), 20, 128, 128, device=device, generator=gen))
             if k in SNAPSHOTS:
-                vapor = world.observe(frames, twall)[0]
+                vapor = world.observe(frames.half().float(), twall)[0]                   # the state as it is saved, so that paths() finds the same blobs
                 for b, q in enumerate(ids):
                     found = [(c, s) for _, s, c in lc.wall_bubbles(lc.Labels(vapor[b, -1:])[0]) if 22 <= c < 106]; name = f"{q:04d}_{k:02d}.npy"
-                    save(f"{folder}/{name}", lambda f: np.save(f, frames[b].half().cpu().numpy())); index.append({"file": name, "start": q, "twall": int(twall[b]), "bubbles": found})
+                    save(f"{folder}/{name}", lambda f: np.save(f, frames[b].half().cpu().numpy())); index.append({"file": name, "start": q, "twall": int(twall[b]), "bubbles": [[float(c), int(s)] for c, s in found]})
         save(f"{folder}/index.json", lambda f: f.write(json.dumps(index).encode()))
     print(split, "parents:", len(index), "wall bubbles:", sum(len(q["bubbles"]) for q in index))
 
@@ -190,7 +193,11 @@ elif args.mode in ("preflight", "train"):
             report["gains"][(GAINS if args.action == "gain" else AMPLITUDES)[g]] = {"F30": rise[g].mean(), "change": d.mean(), "low": d.mean() - half, "high": d.mean() + half, "fate_changed": float(np.mean([a["fate"] != b["fate"] for a, b in zip(runs[g], runs[ANCHOR])])), "uncertain": float(np.mean([r["ambiguous"] == 2 for r in runs[g]]))}
         others = [v for g, v in report["gains"].items() if g != (GAINS if args.action == "gain" else AMPLITUDES)[ANCHOR]]
         # 4 gains are compared with gain 1, so the interval is 98.75% (Bonferroni): 2.50 / 1.96 times wider than the 95% half width.
-        report["action_gate"] = any(v["fate_changed"] >= 0.15 and abs(v["change"]) > 2.50 / 1.96 * (v["high"] - v["change"]) for v in others); report["speed_gate"] = serial >= 2.0
+        # Speed gate (code review, Dec 8): the plan's serial rule (2.0 frames/s for one pair) AND the batched speed that training really needs: all training frames of 6 seeds x 3 arms in 33 GPU-hours,
+        # with the plan's 0.7 safety factor. Training frames: forks / (forks per path) x 2 paths x 35 frames.
+        per_path = n / len(picks); needed = 6 * 3 * args.forks / per_path * 2 * BUNDLES * FRAMES / (33 * 3600) / 0.7
+        report.update({"frames_per_s_needed_batched": needed, "training_hours_at_measured_speed": 6 * 3 * args.forks / per_path * 2 * BUNDLES * FRAMES / batched / 3600})
+        report["action_gate"] = any(v["fate_changed"] >= 0.15 and abs(v["change"]) > 2.50 / 1.96 * (v["high"] - v["change"]) for v in others); report["speed_gate"] = serial >= 2.0 and batched >= needed
         save(f"{args.root}/preflight/report_s{args.seed}.json", lambda f: f.write(json.dumps(report, indent=1, default=float).encode())); print(json.dumps(report, indent=1, default=float))
     else:
         assert args.arm != "static"

@@ -67,4 +67,8 @@ with contextlib.redirect_stdout(_io.StringIO()) as text:
     for arm in ("rl", "sham", "contextual", "static"): run("eval", "--arm", arm)
 E = {arm: torch.load(f"{D}/eval/{arm}_s0.pt", weights_only=False)["rows"] for arm in ("rl", "sham", "contextual", "static")}
 assert len({tuple((r["path"], r["column"]) for r in v) for v in E.values()}) == 1 and all(r["actions"] == [2] * 6 for r in E["static"]) and all(r["actions"][1:] == [2] * 5 for r in E["contextual"]); print(f"locked evaluation: same {len(E['rl'])} bubbles for all arms, static and contextual act as defined: ok")
+with contextlib.redirect_stdout(_io.StringIO()): ns = run("preflight", "--action", "noise")
+report = json.load(open(f"{D}/preflight/report_s0.json")); assert report["action"] == "noise" and report["gains"]["0.0"]["change"] == 0
+ns["args"].batch = 4; world = ns["world"]; a, b = (w[0] for w in world.paths([job, job], None, "static", None)); c = world.paths([job], None, "static", None, forced=4)[0][0]
+assert torch.equal(a["x"], b["x"]) and not torch.equal(a["x"], c["x"]); print("pivot (band-limited noise): shared by the pair, the anchor adds nothing, other levels act: ok")
 shutil.rmtree(D); print("ALL OK")

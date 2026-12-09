@@ -20,6 +20,15 @@ def gain_field(gain, column):
     return (1 + (gain[:, None, None] - 1) * patch)[:, None, None]
 
 
+AMPLITUDES = (0.5, 1.0, 0.0, 1.5, 2.0)                     # pivot: size of added band-limited noise, in units of the tuned residual std; the anchor (index 2) adds nothing
+
+
+def band_noise(white, low=4, high=16):
+    """Pivot, if the gain does not change the fates: Gaussian noise with wavelengths of 4 to 16 cells only (a bubble is 5 to 10 cells wide), std 1. white: (..., 128, 128)."""
+    f = torch.fft.fftfreq(128, device=white.device); k = (f[:, None] ** 2 + f[None] ** 2).sqrt(); keep = (k >= 1 / high) & (k <= 1 / low)
+    return torch.fft.ifft2(torch.fft.fft2(white) * keep).real / keep.float().mean().sqrt()
+
+
 class GainPolicy(nn.Module):
     """Small categorical policy. Starts at 40% anchor and 15% for each other gain, whatever the state."""
 

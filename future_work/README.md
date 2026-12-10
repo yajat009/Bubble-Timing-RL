@@ -4,18 +4,23 @@ The locked Fork RL test (Dec 9, 2026) did not pass. Noise near the wall can only
 backbone itself: even from true simulation states, small and medium bubbles rise at only about a quarter to a half of the
 simulation's rate within 30 frames. This folder collects the research on what to do next.
 
+## Direction (Dec 10)
+
+- **Next experiment:** a fixed correction that helps an attached bubble break away at the neck and keep rising, not another policy that adjusts random noise.
+- **For Friday:** no new GPU runs. The paper leads with the finding that the emulator can look right frame by frame and still produce too few rising bubbles, and reports the tracker's uncertainty alongside that result.
+- **After Friday, in order:**
+  1. Validate the tracker against blind human labels, scoring with `strict=True`.
+  2. Compare short forecasts from simulation states with forecasts from the model's own states. The locked test started from the model's own states, 100–200 frames into a rollout, so it cannot separate a one-step failure from errors that build up.
+  3. Test the fixed neck-wall correction against the unchanged model, with the same starting states and noise. Check rise timing, bubble size and heat flux.
+  4. If the correction works, keep it as the baseline. RL comes back only to test whether choosing when to apply it beats the fixed rule.
+
+The plan stays under $100, at about $55–90 on a Lambda A100.
+
 ## Read in this order
 
-1. [01_methods_to_fix_bubbleformer_rises.md](01_methods_to_fix_bubbleformer_rises.md) is the main next-steps report (Dec 9, 2026). It ranks the candidate fixes by expected payoff against compute and gives the first experiments with pass and kill rules. It was revised for a budget **under $100** on a Lambda A100 40 GB:
-   - Step 0: CPU diagnostics, $0.
-   - Step 1: oracle tests (does the model pinch off and lift a bubble from a true state?), about $6–12.
-   - Step 2: inference-time neck surgery on the SDF, about $5–10.
-   - Step 3: a three-arm fine-tune of S, about $25–40, followed by confirmation seeds, about $25–30.
+1. [01_methods_to_fix_bubbleformer_rises.md](01_methods_to_fix_bubbleformer_rises.md) is the next-steps report. Read the revision box at the top and the revised plan near the end first. The rest ranks the candidate fixes by payoff against compute.
 2. [02_external_audit_and_roadmap.md](02_external_audit_and_roadmap.md) is an outside audit of the RL pipeline with an RL-centred roadmap, kept as received.
-3. [03_audit_claims_checked.md](03_audit_claims_checked.md) checks that audit against this repo:
-   - **confirmed:** the noise reuse in the NFT loss, the beta direction, the 128→512 bilinear residual, the std-normalized advantages, the `TERM_CAP` dead groups (3, 11 and 2 of 48 R3d iterations) and the 8-step Euler shrinkage;
-   - **flagged:** the audit's slips, and the citations that could not be verified;
-   - **compared:** the audit's roadmap against the next-steps report.
+3. [03_audit_claims_checked.md](03_audit_claims_checked.md) checks that audit against the repo and gives the Dec 10 status: the post-training bugs and the tracker's confirmation-window bug are fixed behind flags, and the start-state correction is confirmed.
 
 ## Supporting material
 

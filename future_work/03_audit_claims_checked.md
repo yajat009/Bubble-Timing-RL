@@ -1,6 +1,6 @@
 # Checks of the external audit's claims
 
-Checked on Dec 9, 2026 against this repo at commit `8f126ab`, the Exp 5 training logs, and the locked Fork RL results.
+Checked on Dec 9, 2026 against this repo at commit `8f126ab` (status update for Dec 10 at the end), the Exp 5 training logs, and the locked Fork RL results.
 The audit itself is in [02_external_audit_and_roadmap.md](02_external_audit_and_roadmap.md).
 
 Verdicts:
@@ -74,3 +74,16 @@ Not checked (cited by name with no ID): DRIFT, kCGM, CADA, ORW-CFM-W2, Align-DA,
   - 16–20 Heun steps instead of 8 Euler steps;
   - `dfun`-weighted loss.
   Do them before any further post-training run, so a negative result cannot be blamed on them.
+
+## Status in the repo (Dec 10)
+
+- **Post-training bugs fixed behind flags** (commit `ebe65fc`, merged in `e8ff44a`). `posttrain_v2.py` now defaults to:
+  - fresh NFT noise;
+  - beta 0.1;
+  - no std normalization of advantages;
+  - a smooth reward cap;
+  - 16 Heun steps.
+
+  `--legacy` reproduces the calibration run and Exp 5–8 exactly. That covers items 1, 2, 4, 5 and 6 above. The table of the new defaults is in `scripts/posttrain_args.py`, and the tests are in `tests/test_posttrain_fixes.py`.
+- **Tracker confirmation-window bug: confirmed and fixed behind a flag** (commit `2dc8ac4`). Under the default (`strict=False`), `lifecycle.follow` skipped the vanish and absorb checks during the 3 confirmation frames. So a bubble that rose and then vanished or merged still counted as "rise". The locked Fork RL score used that default and stays as it was. New evaluations should use `strict=True`.
+- **Locked test start states (raised by a later outside review): confirmed.** The fork parents are rollouts of the static tuned model saved 100, 150 and 200 frames after a true start (`fork_rl_v2.py`, `farm` mode). So the locked F(t) deficit was measured from the model's own mid-rollout states, not from simulation states. Report 01 was corrected on Dec 10 and now includes a direct start-state test.

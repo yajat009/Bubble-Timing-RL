@@ -4,8 +4,13 @@
 # Real boiling is partly random. The head adds a random correction (the "residual") to the backbone prediction,
 # so that repeated rollouts from the same start can differ, as real boiling does.
 #
-# Grid: the head works on a 128 x 128 grid. Each coarse cell is the mean of 4 x 4 cells of the 512 x 512 grid.
-# This keeps the head small and fast. The rollout code enlarges the residual back to 512 x 512 before it adds it.
+# Grid (the head's `grid` attribute, saved beside its state_dict):
+#   - "coarse" (all heads before Dec 10): the head works on a 128 x 128 grid. Each coarse cell is the mean of 4 x 4 cells
+#     of the 512 x 512 grid. The rollout code enlarges the residual back to 512 x 512 (bilinear) before it adds it.
+#     The head cannot add a feature narrower than about 4 fine cells, so it cannot sharpen a thin bubble neck.
+#   - "strip": the head works at the native 512-column resolution, but only in the bottom `strip_rows` rows (the
+#     near-wall band where bubbles nucleate and pinch off). Its residual is added there with no interpolation, and the
+#     rest of the domain gets no residual. Needs its own data and pretraining (prepare_head_data_v2.py --grid strip).
 #
 # Flow matching, in short:
 #   - The head is a velocity field v(z, tau, condition), where tau goes from 0 to 1.
@@ -21,10 +26,38 @@ RESIDUAL_CHANNELS = FRAMES_PER_BUNDLE * N_FIELDS                 # 20: one chann
 CONDITION_CHANNELS = FRAMES_PER_BUNDLE * N_FIELDS + N_FIELDS + 1  # 25: backbone prediction, last input frame, wall temperature
 
 
+GRIDS = ("coarse", "strip")
+STRIP_ROWS = 64         # default height of the near-wall strip, in fine (512-grid) rows; a multiple of 8 for the U-Net
+
+
 def average_to_128(fields):
     """Average each 4 x 4 block of cells: (..., 512, 512) -> (..., 128, 128)."""
     *leading, height, width = fields.shape
     return fields.reshape(*leading, height // 4, 4, width // 4, 4).mean(dim=(-3, -1))
+
+
+def to_head_grid(fields_512, grid="coarse", strip_rows=STRIP_ROWS):
+    """(..., 512, 512) fields -> the head's grid: (..., 128, 128) block means, or the bottom (..., strip_rows, 512) rows."""
+    if grid == "coarse":
+        return average_to_128(fields_512)
+    if grid == "strip":
+        return fields_512[..., :strip_rows, :]
+    raise ValueError(f"unknown grid {grid!r}; expected one of {GRIDS}")
+
+
+def add_residual(prediction_512, residual, grid="coarse", strip_rows=STRIP_ROWS):
+    """Add a physical residual (B, 5, 4, h, w) on the head's grid to a prediction (B, 5, 4, 512, 512).
+
+    coarse: bilinear enlargement x4 (the behavior of every run before Dec 10); strip: added to the bottom rows as is.
+    """
+    if grid == "coarse":
+        residual_512 = F.interpolate(residual.flatten(0, 1), scale_factor=4, mode="bilinear", align_corners=False)
+        return prediction_512 + residual_512.view_as(prediction_512)
+    if grid == "strip":
+        out = prediction_512.clone()
+        out[..., :strip_rows, :] += residual
+        return out
+    raise ValueError(f"unknown grid {grid!r}; expected one of {GRIDS}")
 
 
 class ConvBlock(nn.Module):
@@ -44,16 +77,23 @@ class ConvBlock(nn.Module):
 
 
 class ResidualHead(nn.Module):
-    """A small U-Net on the 128 x 128 grid.
+    """A small fully convolutional U-Net on the head's grid (128 x 128, or strip_rows x 512 for grid="strip").
 
     Input: the current noisy residual z, the flow time tau, and the condition. Output: the velocity for z.
-    The U-Net goes down to 16 x 16 in 3 steps and back up, with skip connections at each size.
+    The U-Net halves the size 3 times and goes back up, with skip connections at each size, so both sides of the
+    grid must be multiples of 8.
+    grid, strip_rows: where the head works (see the top of this file). Not in the state_dict: checkpoints keep them
+    beside it ("grid", "strip_rows"), and a checkpoint without them is a coarse head.
     """
 
-    def __init__(self, width=64):
+    def __init__(self, width=64, grid="coarse", strip_rows=STRIP_ROWS):
         super().__init__()
+        if grid not in GRIDS:
+            raise ValueError(f"unknown grid {grid!r}; expected one of {GRIDS}")
+        if grid == "strip" and strip_rows % 8:
+            raise ValueError(f"strip_rows must be a multiple of 8, got {strip_rows}")
         time_dim = 4 * width
-        self.width = width
+        self.width, self.grid, self.strip_rows = width, grid, strip_rows
         self.time_mlp = nn.Sequential(nn.Linear(width, time_dim), nn.SiLU(), nn.Linear(time_dim, time_dim))
         self.input_conv = nn.Conv2d(RESIDUAL_CHANNELS + CONDITION_CHANNELS, width, 3, padding=1)
         self.down_128 = ConvBlock(width, width, time_dim)
@@ -141,6 +181,7 @@ class NoiseHead(nn.Module):
     """
 
     is_noise = True
+    grid, strip_rows = "coarse", STRIP_ROWS
 
     def __init__(self, sigma=1.0):
         super().__init__()
@@ -172,7 +213,11 @@ def load_head(spec, device, scales_path):
         factors = [float(f) for f in factor_text.split(",")]
         assert len(factors) == N_FIELDS, f"rescale needs {N_FIELDS} factors, got {factors}"
     checkpoint = torch.load(spec, map_location="cpu")
-    head = ResidualHead(checkpoint["width"]).to(device).eval()
+    head = ResidualHead(checkpoint["width"], checkpoint.get("grid", "coarse"),
+                        checkpoint.get("strip_rows", STRIP_ROWS)).to(device).eval()
+    # Sampler the head was trained with (posttrain_v2.py from Dec 10 saves it); run_rollout uses it when not told otherwise.
+    sampler = checkpoint.get("sampler") or {}
+    head.flow_steps, head.flow_method = sampler.get("steps", 8), sampler.get("method", "euler")
     head.load_state_dict(dict(checkpoint["head"]))
     stored = checkpoint.get("output_scale")                    # Exp 6 and 7: the factors are beside the state_dict, not in it
     if stored is not None:
@@ -187,22 +232,45 @@ def load_head(spec, device, scales_path):
     return head, Normalizer(checkpoint["scales"]).to(device)
 
 
+FLOW_METHODS = ("euler", "midpoint", "heun")
+
+
+def integrate_flow(velocity, z, condition, steps=8, method="euler"):
+    """Move z from tau = 0 to tau = 1 along velocity(z, tau, condition) in `steps` equal steps.
+
+    euler: first order, 1 velocity call per step. With few steps it shrinks the spread of the samples: for a
+        Gaussian target and the exact velocity, 8 steps give 0.74-0.85 of the true std (future_work/03, item 6).
+    midpoint, heun: second order, 2 velocity calls per step. Heun evaluates the velocity at tau = 1 on its last step.
+    """
+    if method not in FLOW_METHODS:
+        raise ValueError(f"unknown flow method {method!r}; expected one of {FLOW_METHODS}")
+    n, dt = condition.shape[0], 1.0 / steps
+    at = lambda t: torch.full((n,), t, device=condition.device)
+    for k in range(steps):
+        t = k / steps
+        v = velocity(z, at(t), condition)
+        if method == "euler":
+            z = z + v / steps                   # written as before Dec 10, so old runs reproduce bit for bit
+        elif method == "midpoint":
+            z = z + dt * velocity(z + 0.5 * dt * v, at(t + 0.5 * dt), condition)
+        else:
+            z = z + 0.5 * dt * (v + velocity(z + dt * v, at(t + dt), condition))
+    return z
+
+
 @torch.no_grad()
-def sample_residual(head, condition, steps=8, noise=None):
-    """Draw one normalized residual per condition by moving random noise along the head's velocity in Euler steps.
+def sample_residual(head, condition, steps=8, noise=None, method="euler"):
+    """Draw one normalized residual per condition by moving random noise along the head's velocity.
 
     Returns (noise, residual). The rollout code keeps both, because the post-training update needs them.
     For the NoiseHead baseline, the residual is sigma * noise.
+    The defaults (8 Euler steps) are the sampler of every run before Dec 10, including the locked Fork RL test.
     """
     if noise is None:
         noise = torch.randn(condition.shape[0], RESIDUAL_CHANNELS, *condition.shape[-2:], device=condition.device)
     if getattr(head, "is_noise", False):
         return noise, head.sigma * noise
-    z = noise
-    for k in range(steps):
-        tau = torch.full((condition.shape[0],), k / steps, device=condition.device)
-        z = z + head(z, tau, condition) / steps
-    return noise, z * head.output_scale
+    return noise, integrate_flow(head, noise, condition, steps, method) * head.output_scale
 
 
 def flow_matching_loss(head, residual, condition, weight=None):

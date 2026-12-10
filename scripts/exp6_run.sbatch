@@ -27,7 +27,7 @@ r = {int(k): v for k, v in json.load(open('results/diagnostics/heldout_residuals
 ratio = np.mean([np.array(r[t]['head_rms']) / np.array(r[t]['true_rms']) for t in (90, 98, 106)], axis=0)
 print(' '.join(f'{(1 / x) ** $ALPHA:.4f}' for x in ratio))")
 echo "factors $F"
-$PY scripts/posttrain_v2.py --ckpt $CKPT --reward $REWARD --seed $SEED --name $NAME \
+$PY scripts/posttrain_v2.py --legacy --ckpt $CKPT --reward $REWARD --seed $SEED --name $NAME \
     --pretrained $WORK/head_pretrained_s${SEED}.pt --bundles 200 --output-scale $F
 cp $WORK/runs/$NAME/log.jsonl $OUT/train_log_${NAME}.jsonl
 $PY scripts/eval_seeds_v2.py --ckpt $CKPT --twalls 97 107 --seeds 0 1 2 3 --heads tuned+${REWARD}=$WORK/runs/$NAME/head.pt \

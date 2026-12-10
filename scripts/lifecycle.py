@@ -11,6 +11,10 @@
 # ambiguous: 2 if the identity was really uncertain on the way: it merged with blobs of 50-100% of its own area, or split into two pieces of which the smaller has at least
 # half of the larger one's area; 1 if it only took in smaller blobs or lost a smaller piece of at least 30% of its area (it stays the main body); 0 otherwise.
 # (The first version had one flag for 1 and 2. It was split on Dec 8 after the first development run: 44% of the simulation's bubbles take in some smaller blob within 30 frames.)
+#
+# strict (Dec 10, off by default; the locked Fork RL test and its score used strict=False): during the CONFIRM frames after a rise, the default keeps "rise" even if the
+# bubble vanishes or is absorbed into a larger off-wall blob, because those checks are skipped there. With strict=True, a bubble that vanishes, shrinks below 4 cells or is
+# absorbed within the confirmation frames gets "collapsed" or "absorbed" at that frame instead. Use it for new evaluations; it changes F(t), so never for re-scoring the locked test.
 import numpy as np
 from scipy import ndimage
 
@@ -39,8 +43,8 @@ def wall_bubbles(frame):
     return [(b, int(sizes[b]), float(cols[b])) for b in sorted(wall) if sizes[b] >= MIN_CELLS]
 
 
-def follow(labels, t0, b, horizon=H):
-    """Fate of blob b of frame t0. Returns (fate, frames until it, ambiguous 0/1/2). Needs frames up to t0 + horizon + CONFIRM."""
+def follow(labels, t0, b, horizon=H, strict=False):
+    """Fate of blob b of frame t0. Returns (fate, frames until it, ambiguous 0/1/2). Needs frames up to t0 + horizon + CONFIRM. strict: see the top of this file."""
     current, ambiguous, rise_at = b, 0, None
     for k in range(1, horizon + CONFIRM + 1):
         before, sizes_before = labels[t0 + k - 1][:2]
@@ -52,6 +56,15 @@ def follow(labels, t0, b, horizon=H):
         if rise_at is not None and (hit.sum() == 0 or hit.argmax() not in wall):
             if k - rise_at >= CONFIRM:
                 return "rise", rise_at, ambiguous
+            if strict:                                        # the rise must survive the confirmation frames as its own bubble
+                if hit.sum() == 0 or sizes[hit.argmax()] < 4:
+                    return "collapsed", k, ambiguous
+                child = hit.argmax()
+                others = np.bincount(before[now == child], minlength=len(sizes_before)); others[[0, current]] = 0
+                joined = np.flatnonzero(others >= 4)
+                if len(joined) and sizes_before[current] < sizes_before[joined].sum():
+                    return "absorbed", k, ambiguous
+                current = child; continue
             if hit.sum() == 0:                                # it rose, then condensed within the confirmation time: it still rose
                 return "rise", rise_at, ambiguous
             current = hit.argmax(); continue
@@ -82,13 +95,13 @@ def incidence(fates, horizon=H):
     return np.array([(times <= t).mean() for t in range(1, horizon + 1)]) if len(times) else np.full(horizon, np.nan)
 
 
-def table(vapor, stride=10, horizon=H, columns=(22, 106)):
+def table(vapor, stride=10, horizon=H, columns=(22, 106), strict=False):
     """Fates of all wall bubbles over the heater at frames 0, stride, 2 stride, ... Rows: (frame, column, size, fate, when, ambiguous)."""
     labels, out = Labels(vapor), []
     for t in range(0, len(vapor) - horizon - CONFIRM, stride):
         for b, size, col in wall_bubbles(labels[t]):
             if columns[0] <= col < columns[1]:
-                out.append((t, col, size, *follow(labels, t, b, horizon)))
+                out.append((t, col, size, *follow(labels, t, b, horizon, strict)))
         for old in [k for k in labels.cache if k < t]:
             del labels.cache[old]
     return out

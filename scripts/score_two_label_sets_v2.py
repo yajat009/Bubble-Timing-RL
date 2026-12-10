@@ -18,9 +18,9 @@ def read(path):
 
 
 def matches(a, b):
-    pairs = sorted((abs(p[0] - q[0]), i, j) for i, p in enumerate(a) for j, q in enumerate(b) if abs(p[0] - q[0]) <= 3 and abs(p[1] - q[1]) <= 10)
+    pairs = sorted((abs(p[0] - q[0]), abs(p[1] - q[1]), i, j) for i, p in enumerate(a) for j, q in enumerate(b) if abs(p[0] - q[0]) <= 3 and abs(p[1] - q[1]) <= 10)
     I, J = set(), set()
-    for _, i, j in pairs:
+    for _, _, i, j in pairs:
         if i not in I and j not in J: I.add(i); J.add(j)
     return len(I)
 

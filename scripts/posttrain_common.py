@@ -14,7 +14,7 @@ import numpy as np, torch
 from detect_departures import find_departures
 from rising_bubbles import crossing_frames
 from bubbleformer_io import FIELDS, load_model
-from flow_matching_head import FRAMES_PER_BUNDLE, average_to_128, sample_residual
+from flow_matching_head import FRAMES_PER_BUNDLE, average_to_128, sample_residual, to_head_grid, add_residual
 
 DATA = "/pub/ynagaraj/bubbleml2/PoolBoiling-Subcooled-FC72-2D"
 FRAME_DT = 0.1           # time units between frames in BubbleML 2.0
@@ -66,11 +66,13 @@ class Backbone:
 
 @torch.no_grad()
 def run_rollout(backbone, head, normalizer, frames, fluid, wall_temp, metadata, n_bundles,
-                bundles_to_keep=0, save_full_vapor=False, flow_steps=8, flux_wall_temp=None, noise_seeds=None):
+                bundles_to_keep=0, save_full_vapor=False, flow_steps=None, flux_wall_temp=None, noise_seeds=None,
+                flow_method=None):
     """Roll the model forward n_bundles bundles (5 frames each) from the start frames.
 
-    Each step: the backbone predicts the next 5 frames; if a head is given, the head samples a residual on the
-    coarse grid, and the residual (enlarged to 512 x 512) is added to the prediction. The result is the next input.
+    Each step: the backbone predicts the next 5 frames; if a head is given, the head samples a residual on its grid
+    (head.grid: "coarse" = 128 x 128, enlarged to 512 x 512; "strip" = the native bottom rows), and the residual is
+    added to the prediction. The result is the next input.
 
     frames: (B, 5, 4, 512, 512) start frames in physical units, on the GPU; fluid: (B, 9); wall_temp: (B,).
     bundles_to_keep: number of steps (the same steps for every rollout in the group) whose head noise, head sample
@@ -78,6 +80,8 @@ def run_rollout(backbone, head, normalizer, frames, fluid, wall_temp, metadata, 
     flux_wall_temp: optional, (B,) wall temperatures for the heat flux, when the rollouts of one batch have different Twall.
     noise_seeds: optional list of B integers. Rollouts with the same number get exactly the same noise at every step, also in different calls.
     save_full_vapor: also return the 512 x 512 vapor mask and the 128 x 128 fields (for the evaluation files).
+    flow_steps, flow_method: the head's sampler. None = the head's own (load_head reads it from the checkpoint),
+        else 8 Euler steps, the sampler of every run before Dec 10.
     Returns a dict:
         heat_flux (B, frames), vapor_128 (B, frames, 128, 128) bool, kept_steps (list of (noise, sample, condition)),
         and, if asked, vapor_512 (B, frames, 512, 512) bool and fields_128 (B, frames, 4, 128, 128).
@@ -89,21 +93,25 @@ def run_rollout(backbone, head, normalizer, frames, fluid, wall_temp, metadata, 
     heat_flux, vapor_128, vapor_512, fields_128, kept_steps = [], [], [], [], []
     sample_square = torch.zeros(len(frames), device=frames.device)
     flux_wall = metadata["heater"]["wallTemp"] if flux_wall_temp is None else flux_wall_temp.view(-1, 1, 1)
+    grid, strip_rows = getattr(head, "grid", "coarse"), getattr(head, "strip_rows", None)
+    grid_args = (grid,) if strip_rows is None else (grid, strip_rows)
+    if flow_steps is None:
+        flow_steps = getattr(head, "flow_steps", 8)
+    if flow_method is None:
+        flow_method = getattr(head, "flow_method", "euler")
     generators = {s: torch.Generator(device=frames.device).manual_seed(int(s)) for s in sorted(set(noise_seeds or []))}
     for step in range(n_bundles):
         prediction = backbone(frames, fluid)                                       # (B, 5, 4, 512, 512)
         if head is not None:
-            condition = normalizer.build_condition(average_to_128(prediction), average_to_128(frames[:, -1]), wall_temp)
+            condition = normalizer.build_condition(to_head_grid(prediction, *grid_args), to_head_grid(frames[:, -1], *grid_args), wall_temp)
             shared = None
             if generators:
-                draws = {s: torch.randn(1, 4 * FRAMES_PER_BUNDLE, 128, 128, device=frames.device, generator=g) for s, g in generators.items()}
+                draws = {s: torch.randn(1, 4 * FRAMES_PER_BUNDLE, *condition.shape[-2:], device=frames.device, generator=g) for s, g in generators.items()}
                 shared = torch.cat([draws[s] for s in noise_seeds])
-            noise, sample = sample_residual(head, condition, flow_steps, noise=shared)
+            noise, sample = sample_residual(head, condition, flow_steps, noise=shared, method=flow_method)
             sample_square += sample.square().mean(dim=(1, 2, 3)) / n_bundles
-            residual = normalizer.to_physical_residual(sample)                      # (B, 5, 4, 128, 128)
-            residual_512 = torch.nn.functional.interpolate(
-                residual.flatten(0, 1), scale_factor=4, mode="bilinear", align_corners=False)
-            prediction = prediction + residual_512.view_as(prediction)
+            residual = normalizer.to_physical_residual(sample)                      # (B, 5, 4, h, w) on the head's grid
+            prediction = add_residual(prediction, residual, *grid_args)
             if step in keep_steps:
                 # The update trains the head itself, so it needs the head's own sample, before any fixed rescaling (Exp 6).
                 if hasattr(head, "output_scale"):
@@ -191,11 +199,69 @@ REWARD_TERMS = {
 # or waiting times gets a distance of the whole rollout length (500 frames / a noise scale of 1-8 frames = 60-500),
 # which dominated the group advantage in the calibration run (groups with mean reward -68 and -77).
 TERM_CAP = 10.0
+REWARD_SHAPINGS = ("hard", "log")
 
 
-def compute_reward(reward_name, distances, noise_scales, cap=TERM_CAP):
-    """Reward = minus the sum of the reward's distances, each divided by its noise scale and capped."""
-    return -sum(min(distances[term] / noise_scales[term], cap) for term in REWARD_TERMS[reward_name])
+def shape_term(x, cap=TERM_CAP, shaping="hard"):
+    """One normalized distance x >= 0 (in noise scales) -> its cost.
+
+    hard: min(x, cap), the shaping of every run before Dec 10. Above the cap all rollouts tie, so a group whose rollouts
+        are all past it has zero reward spread and no update (R3d, Exp 5: 3, 11 and 2 of 48 iterations per seed).
+    log: cap * log(1 + x / cap). Smooth and concave: about x for x << cap, still increasing (more slowly) past it, so
+        rollouts never tie and one very bad term grows only logarithmically (x = 500 gives 39, not 500).
+    """
+    if shaping == "hard":
+        return min(x, cap)
+    if shaping == "log":
+        return cap * float(np.log1p(x / cap))
+    raise ValueError(f"unknown reward shaping {shaping!r}; expected one of {REWARD_SHAPINGS}")
+
+
+def compute_reward(reward_name, distances, noise_scales, cap=TERM_CAP, shaping="hard"):
+    """Reward = minus the sum of the reward's distances, each divided by its noise scale and shaped (shape_term)."""
+    return -sum(shape_term(distances[term] / noise_scales[term], cap, shaping) for term in REWARD_TERMS[reward_name])
+
+
+ADVANTAGE_NORMS = ("none", "std")
+
+
+def group_advantage(rewards, norm="none", scale=1.0, eps=1e-8):
+    """Advantage of each rollout in its group: reward minus the group mean, then
+
+    std: divided by the group std (standard GRPO, every run before Dec 10). On a group whose spread is mostly reward
+        noise, this blows the noise up to unit size, and a low-spread group gets as large an update as a clear one.
+    none: divided by a fixed scale instead (the rewards are in noise-scale units, so scale 1 means one noise scale
+        of difference moves the NFT weight by 0.25). A group with a small spread then gets a small update.
+    """
+    rewards = np.asarray(rewards, dtype=float)
+    centered = rewards - rewards.mean()
+    if norm == "std":
+        return centered / (rewards.std() + eps)
+    if norm == "none":
+        return centered / scale
+    raise ValueError(f"unknown advantage normalization {norm!r}; expected one of {ADVANTAGE_NORMS}")
+
+
+NFT_NOISES = ("fresh", "coupled")
+
+
+def nft_interpolant(stored_noise, samples, tau, mode="fresh"):
+    """Point z_tau and regression target of the DiffusionNFT loss for the head's own samples.
+
+    fresh (DiffusionNFT as published): a new standard normal x0, independent of the sample,
+        z_tau = (1 - tau) x0 + tau sample, target = sample - x0.
+    coupled (every run before Dec 10): x0 = the noise the rollout's ODE started from. The pair is then a deterministic
+        function of x0 ("reflow"), so the target has far less spread than under fresh noise (tests/test_posttrain_fixes.py).
+    tau: (B,). Returns (z_tau, target).
+    """
+    if mode == "fresh":
+        x0 = torch.randn_like(samples)
+    elif mode == "coupled":
+        x0 = stored_noise
+    else:
+        raise ValueError(f"unknown NFT noise {mode!r}; expected one of {NFT_NOISES}")
+    t = tau.view(-1, *([1] * (samples.dim() - 1)))
+    return (1 - t) * x0 + t * samples, samples - x0
 
 
 REFERENCE_CACHE = "/pub/ynagaraj/bubble_posttrain/reference_cache_v1"    # new name if the statistics or the detector change

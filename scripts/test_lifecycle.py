@@ -30,3 +30,21 @@ for name, (draw, (kind, when, ambiguous)) in checks.items():
     print(f"{'ok  ' if ok else 'FAIL'} {name}: {got}"); assert ok, name
 F = incidence([("rise", 3, 0), ("rise", 10, 0), ("absorbed", 2, 0), ("wall", H, 0)])
 assert F[1] == 0 and F[2] == 0.25 and F[9] == 0.5 and F[-1] == 0.5; print("ok   cumulative incidence with a competing event")
+
+# strict=True (Dec 10, off by default and in the locked test): the rise must survive the CONFIRM frames.
+def fate_strict(draw, strict, x=60):
+    labels = Labels(np.array([draw(t) for t in range(N)]))
+    b = min(wall_bubbles(labels[0]), key=lambda w: abs(w[2] - x))[0]
+    return follow(labels, 0, b, strict=strict)
+
+
+vanish = lambda t: disk(60, y_up(t, 10), 5) if t < 14 else np.zeros((128, 128), bool)
+swallow = lambda t: disk(60, y_up(t, 10), 5) | disk(60, 40 if t < 14 else 22, 10)
+for name, draw, default, strict in (("rises at 13, vanishes at 14", vanish, ("rise", 13), ("collapsed", 14)),
+                                    ("rises at 13, absorbed by a larger floating blob at 14", swallow, ("rise", 13), ("absorbed", 14))):
+    got_default, got_strict = fate_strict(draw, False)[:2], fate_strict(draw, True)[:2]
+    ok = got_default == default and got_strict == strict
+    print(f"{'ok  ' if ok else 'FAIL'} {name}: default {got_default}, strict {got_strict}"); assert ok, name
+for name, (draw, (kind, when, ambiguous)) in checks.items():     # every check above gives the same answer with strict=True
+    got = fate_strict(draw, True); assert got[0] == kind and (when is None or got[1] == when) and got[2] == ambiguous, f"strict: {name}"
+print("ok   strict=True keeps every fate above")

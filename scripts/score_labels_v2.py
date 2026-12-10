@@ -1,7 +1,7 @@
 # Experiment 1, step 2: score the departure detector against the hand labels (CPU, seconds).
 # Usage (from the repo root): python scripts/score_labels_v2.py [results/exp1_labels]
 # Matches each labeled departure to at most one detector event in the same clip, within 3 frames and 10 pixels
-# (closest first). Pass (fixed before labeling): precision >= 0.85 and recall >= 0.85, separately for the
+# (closest in time first; ties by the closer x since Dec 10, before that by list order). Pass (fixed before labeling): precision >= 0.85 and recall >= 0.85, separately for the
 # simulation clips and the rollout clips.
 # Output: <folder>/score.md
 import csv, json, sys
@@ -22,10 +22,10 @@ totals = {"simulation": np.zeros(3, int), "rollout": np.zeros(3, int)}   # true 
 timing = {"simulation": [], "rollout": []}
 for clip, info in key.items():
     detected, labeled = list(info["detector_events"]), list(labels[clip])
-    pairs = sorted((abs(d[0] - l[0]), i, j) for i, d in enumerate(detected) for j, l in enumerate(labeled)
+    pairs = sorted((abs(d[0] - l[0]), abs(d[1] - l[1]), i, j) for i, d in enumerate(detected) for j, l in enumerate(labeled)
                    if abs(d[0] - l[0]) <= MAX_FRAMES and abs(d[1] - l[1]) <= MAX_PX)
     used_d, used_l = set(), set()
-    for dt, i, j in pairs:
+    for dt, dx, i, j in pairs:
         if i not in used_d and j not in used_l:
             used_d.add(i); used_l.add(j); timing[info["kind"]].append(detected[i][0] - labeled[j][0])
     totals[info["kind"]] += [len(used_d), len(detected) - len(used_d), len(labeled) - len(used_l)]

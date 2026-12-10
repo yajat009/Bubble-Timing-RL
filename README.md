@@ -11,7 +11,7 @@ We want to post-train a boiling emulator with a reward, so that its long rollout
 - **Departure**: the frame where a vapor bubble leaves the heater wall.
 - **Main claim to test**: a timing-based reward lowers timing errors at a held-out wall temperature, with no loss in short-term accuracy.
 
-This repository currently holds the **feasibility checks** that come before any RL.
+This repository holds the feasibility checks, the post-training experiments (Exp 5-7), and the locked Fork RL test (no pass; `results/fork_rl/`).
 
 ## Layout
 
@@ -87,8 +87,9 @@ The node's V100 GPU needs the CUDA 12.6 build of PyTorch:
 pip install -r requirements.txt --index-url https://download.pytorch.org/whl/cu126 --extra-index-url https://pypi.org/simple
 ```
 
-## Current work (Dec 8, 2026)
+## Current work (Dec 10, 2026)
 
 Results of the post-training experiments: `results/posttrain/RESULTS_EXP5_EXP6.md`. Audit of Bubbleformer-S and L: `results/posttrain/audit/audit_table.md`.
-Current RL plan (local gain policy with paired forks, not run yet): `analysis/FORK_RL.md`. Tests: `python tests/test_fork_rl.py`, `python tests/test_fork_score.py`, `python tests/test_posttrain_fixes.py`, and `scripts/test_*.py`.
+Fork RL (local policy with paired forks): plan in `analysis/FORK_RL.md`; it ran on an A100 and the locked test did not pass (`results/fork_rl/RESULTS.md`, `results/fork_rl/score.md`).
+Next steps and the checked external audit: `future_work/`. Tests: `python tests/test_fork_rl.py`, `python tests/test_fork_score.py`, `python tests/test_posttrain_fixes.py`, and `scripts/test_*.py`.
 Post-training (`scripts/posttrain_v2.py`): since Dec 10 its defaults fix five bugs from the external audit (`future_work/03_audit_claims_checked.md`); `--legacy` reproduces the calibration run and Exp 5-8. The table is in `scripts/posttrain_args.py`.

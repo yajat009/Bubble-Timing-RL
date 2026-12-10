@@ -26,6 +26,8 @@ p.add_argument("--scale", type=float, nargs=4, default=None, help="tuned output_
 p.add_argument("--train-starts", type=int, default=8, help="true starts per training Twall"); p.add_argument("--eval-starts", type=int, default=40, help="per evaluation Twall")
 p.add_argument("--forks", type=int, default=4800, help="target bubbles with a pair of paths, per arm and seed"); p.add_argument("--update", type=int, default=8, help="parent states per policy update (about 2 forks each)"); p.add_argument("--batch", type=int, default=8, help="paths on the GPU at the same time")
 p.add_argument("--action", choices=["gain", "noise"], default="gain", help="noise = the pivot of the plan: the action is the size of added band-limited noise in the patch; use another --root for it")
+p.add_argument("--credit-scale-updates", type=int, default=10, help="updates whose credit spread sets the scale (Learner); 0 = average over all updates. Locked run: 10")
+p.add_argument("--credit-scale-floor", type=float, default=0.0, help="lower bound on the credit scale (Learner). Locked run: 0")
 p.add_argument("--bubbles", type=int, default=2400, help="locked schedule: wall bubbles per arm and seed"); p.add_argument("--probe", type=int, default=240, help="preflight: bubbles for the action check")
 args = p.parse_args()
 device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -202,7 +204,8 @@ elif args.mode in ("preflight", "train"):
     else:
         assert args.arm != "static"
         run = f"{args.root}/runs/{args.arm}_s{args.seed}"; torch.manual_seed(args.seed); tuned = np.array(frozen["F_tuned"]).reshape(3, 3, -1).mean(axis=0)
-        target = {(t, k): ref[f"F_{t}_{k}"] for t in TRAIN for k in range(3)}; learner = Learner(args.arm, target, {s: tuned[s[1]] for s in target})
+        target = {(t, k): ref[f"F_{t}_{k}"] for t in TRAIN for k in range(3)}; learner = Learner(args.arm, target, {s: tuned[s[1]] for s in target},
+                                                                                             scale_updates=args.credit_scale_updates or None, scale_floor=args.credit_scale_floor)
         config, log, forks, gen = {k: v for k, v in vars(args).items() if k not in ("batch", "root", "data", "heads", "ckpt")}, [], 0, torch.Generator().manual_seed(1000 + args.seed)
         if os.path.exists(f"{run}/state.pt"):
             old = torch.load(f"{run}/state.pt", weights_only=False); assert old["config"] == config, "the saved run has other settings"

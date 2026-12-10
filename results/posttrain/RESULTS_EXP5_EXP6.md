@@ -55,7 +55,7 @@ Twall 97 and 107; mean and 95% bootstrap interval over 6 seeds (`exp7/verdict.md
 2. **Measured: on seeds 0-2, shuffled rewards raised the height-1 count by +0.080, about as much as R3d did in Exp 6 (+0.088).** The first Exp 6 gain is therefore no
    evidence for the reward. The positive mean of the shuffled arm is not evidence that random rewards help: it comes mostly from 2 of 6 seeds.
 3. **Measured: the update did not raise its own reward.** On the training files, the rising ratio of the `rise` arm changed by -0.04 +- 0.08 from the first to the last
-   cycle over the same starts. **Interpretation:** Exp 5-7 test this update at this budget, not timing rewards in general. Exp 8 tests the two explanations separately.
+   cycle over the same starts. **Interpretation:** Exp 5-7 test this update at this budget, not timing rewards in general. Exp 8 was planned to test the two explanations separately; it was not run and was replaced by the Fork RL test (`analysis/NEXT_RUNS.md`, `results/fork_rl/`). The update itself also had bugs found on Dec 10 (`future_work/03_audit_claims_checked.md`; fixed in `scripts/posttrain_v2.py`, with `--legacy` for these runs).
 4. **Measured: in Exp 5, the cap on each reward term removed the signal in part of the R3d training** (all 8 rollouts at the cap in 3, 11 and 2 of 48 groups). Exp 7's `rise` arms had no cap.
 
 **Stricter test (Dec 8).** A bootstrap over 6 seeds gives intervals that are too narrow, so the arms were tested again with paired t-tests over seeds. Strict count, change against the tuned noise size:

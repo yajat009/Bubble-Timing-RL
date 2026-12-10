@@ -20,7 +20,7 @@ CKPT=/pub/ynagaraj/bubbleformer_ckpt/Bubbleformer-S-PB-Subcooled.ckpt
 WORK=/pub/ynagaraj/bubble_posttrain
 export PYTHONPATH=/pub/ynagaraj/Bubbleformer:scripts
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
-$PY scripts/posttrain_v2.py --ckpt $CKPT --reward $REWARD --seed $SEED --name $NAME || exit 1
+$PY scripts/posttrain_v2.py --legacy --ckpt $CKPT --reward $REWARD --seed $SEED --name $NAME || exit 1
 cp $WORK/runs/$NAME/log.jsonl results/posttrain/train_log_${REWARD}v2s${SEED}.jsonl
 mkdir -p results/posttrain/eval_${REWARD}s${SEED}
 $PY scripts/eval_seeds_v2.py --ckpt $CKPT --twalls 97 107 --seeds 0 1 2 3 --heads ${REWARD}=$WORK/runs/$NAME/head.pt \

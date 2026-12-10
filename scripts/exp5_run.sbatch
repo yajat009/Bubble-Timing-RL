@@ -28,7 +28,7 @@ export PYTHONPATH=/pub/ynagaraj/Bubbleformer:scripts
 mkdir -p $OUT
 if [ -f $WORK/runs/$NAME/DONE ]; then echo "$NAME is already finished"; exit 0; fi
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
-$PY scripts/posttrain_v2.py --ckpt $CKPT --reward $REWARD --seed $SEED --name $NAME \
+$PY scripts/posttrain_v2.py --legacy --ckpt $CKPT --reward $REWARD --seed $SEED --name $NAME \
     --pretrained $WORK/head_pretrained_s${SEED}.pt --bundles $BUNDLES
 cp $WORK/runs/$NAME/log.jsonl $OUT/train_log_${NAME}.jsonl
 $PY scripts/eval_seeds_v2.py --ckpt $CKPT --twalls 97 107 --seeds 0 1 2 3 --heads ${REWARD}=$WORK/runs/$NAME/head.pt \

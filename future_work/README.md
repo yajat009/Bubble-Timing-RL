@@ -1,8 +1,8 @@
 # Future work: fixing missing bubble rises in Bubbleformer
 
 The locked Fork RL test (Dec 9, 2026) did not pass. Noise near the wall can only lower the rise rate, and the deficit sits in the
-backbone itself: even from true simulation states, small and medium bubbles rise at only about a quarter to a half of the
-simulation's rate within 30 frames. This folder collects the research on what to do next.
+backbone itself: from the model's own states, 100–200 frames into a rollout, small and medium bubbles rise at only about a quarter
+to a half of the simulation's rate within 30 frames. This folder collects the research on what to do next.
 
 ## Direction (Dec 10)
 

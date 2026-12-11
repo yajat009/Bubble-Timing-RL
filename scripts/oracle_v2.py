@@ -61,6 +61,7 @@ def pick(frame, column, on_wall):
     """The blob of one Labels frame nearest to `column` that is (on_wall=True) a wall bubble, or (False) off the wall: its label, or None."""
     labels, sizes, rows, cols, wall = frame
     cand = [b for b in range(1, len(sizes)) if sizes[b] >= 4 and ((b in wall) == on_wall) and abs(cols[b] - column) <= 6]
+    if not on_wall: return min(cand, key=lambda b: rows[b]) if cand else None                     # T-B: the just-detached bubble is the lowest off-wall one, not an older bubble higher in the plume
     return min(cand, key=lambda b: abs(cols[b] - column)) if cand else None
 
 
@@ -89,13 +90,14 @@ if args.mode == "catalog":
                 if not 22 <= col < 106: continue
                 fate = lc.follow(labels, t0, b, strict=True)
                 if fate[0] != "rise": continue
-                path = track(labels, t0, b, fate[1]); off = [k + 1 for k, (w, _, _) in enumerate(path) if not w]
-                if off: cat.append({"twall": t, "detach": t0 + off[0], "column": col, "size": size})
+                path = track(labels, t0, b, min(fate[1] + lc.H, n - 1 - t0)); off = [k + 1 for k, (w, _, _) in enumerate(path) if not w]   # tall bubbles can reach row 8 before they detach
+                if off: cat.append({"twall": t, "detach": t0 + off[0], "column": col, "size": size, "t0": t0})
             for old in [k for k in labels.cache if k < t0]: del labels.cache[old]
         print(t, "departures seen:", sum(c["twall"] == t for c in cat), flush=True)
-    uniq = {}
-    for c in cat: uniq.setdefault((c["twall"], c["detach"], round(c["column"])), c)                # the same departure is seen from several t0
-    cat = sorted(uniq.values(), key=lambda c: (c["twall"], c["detach"]))
+    kept = []                                                                                       # the same departure is seen from several t0, and its column drifts: keep the sighting nearest detachment
+    for c in sorted(cat, key=lambda c: (c["twall"], c["detach"], -c["t0"])):
+        if not any(k["twall"] == c["twall"] and k["detach"] == c["detach"] and abs(k["column"] - c["column"]) <= 6 for k in kept): kept.append(c)
+    cat = sorted(kept, key=lambda c: (c["twall"], c["detach"]))
     json.dump(cat, open(f"{OUT}/catalog.json", "w"), indent=0); print("catalog:", len(cat), "departures")
 
 elif args.mode == "run":

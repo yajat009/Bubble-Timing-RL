@@ -14,6 +14,6 @@ ARIS_COMMIT=ae2e4ae49d12ed8cce01f4927c43c7ade97271df   # tested Dec 11, 2026
 git -C "$ARIS_DIR" fetch -q origin && git -C "$ARIS_DIR" checkout -q "$ARIS_COMMIT"
 cd "$(dirname "$0")/.."
 # Experiment and review skills only: no paper writing, the v4 report is final.
-yes y | bash "$ARIS_DIR/tools/install_aris.sh" --no-doc \
+{ yes y || true; } | bash "$ARIS_DIR/tools/install_aris.sh" --no-doc \
   --groups experiments,review-loop --skills research-wiki,experiment-audit,result-to-claim
 echo "ARIS skills linked under .claude/skills. Read CLAUDE.md before starting a loop."

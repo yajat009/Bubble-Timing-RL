@@ -6,3 +6,5 @@ results/fork_rl/lambda/x/
 .claude/skills/
 .aris/
 .github/agents/aris-reviewer-*.agent.md
+results/start_state/start_state/raw_s*.pt
+results/start_state/start_state_results.tar

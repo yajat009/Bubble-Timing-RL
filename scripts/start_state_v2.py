@@ -91,34 +91,39 @@ if args.mode == "run":
     world, z = World(), np.load(f"{args.root}/starts_eval.npz"); os.makedirs(OUT, exist_ok=True)
     frames_all, twall_all, first_all = z["frames"], z["twall"], z["first"]; n = args.limit or len(twall_all)
     path = f"{OUT}/raw_s{args.seed}.pt"; old = torch.load(path, weights_only=False) if os.path.exists(path) else {"done": [], "rows": []}
-    rows, done = old["rows"], set(old["done"])
+    rows, done, failed = old["rows"], set(old["done"]), old.get("failed", [])
     for i in range(0, n, args.batch):
         ids = list(range(i, min(i + args.batch, n)))
         if set(ids) <= done: continue
-        rows = [r for r in rows if r["start"] not in ids]; twall = twall_all[ids].tolist()
-        frames = torch.from_numpy(frames_all[ids].astype(np.float32)).to(device)
-        gen = torch.Generator(device=device).manual_seed(10 ** 7 * 2 + 1000 * args.seed + i)              # = fork_rl_v2.py farm, split eval
-        for k in range(1, max(SNAPSHOTS) + 1):
-            frames = world.step(frames, twall, torch.randn(len(ids), 20, 128, 128, device=device, generator=gen))
-            if k not in SNAPSHOTS: continue
-            need = FRAMES + FORK_BUNDLES * FRAMES
-            sim = [true_window(int(twall_all[q]), int(first_all[q]) + FRAMES * k, need) for q in ids]
-            keep = [b for b in range(len(ids)) if len(sim[b]) == need]                                     # the simulation file must reach 35 frames past the state; else skip this pair entirely
-            if len(keep) < len(ids): print(f"snapshot {k}: {len(ids) - len(keep)} start(s) skipped, simulation ends too early", flush=True)
-            if not keep: continue
-            seeds = [10 ** 9 + 10 ** 6 * args.seed + 100 * ids[b] + k for b in keep]                       # the same fork noise for the model and the true state
-            model_state = frames[keep].half().float()                                                      # the parent as farm saves it
-            true_state = torch.stack([sim[b][:FRAMES] for b in keep]).to(device); twk = [twall[b] for b in keep]
-            masks = {"model": fork(world, model_state, twk, seeds), "true": fork(world, true_state, twk, seeds),
-                     "sim": vapor128(torch.stack([sim[b][FRAMES - 1:] for b in keep]).to(device))}
-            for j, b in enumerate(keep):
-                q = ids[b]
-                for source, m in masks.items():
-                    rows.append({"start": q, "twall": int(twall_all[q]), "snapshot": k, "source": source, "bubbles": fates(m[j]), "vapor": np.packbits(m[j])})
+        rows = [r for r in rows if r["start"] not in ids]; batch_rows = []
+        try:
+            twall = twall_all[ids].tolist()
+            frames = torch.from_numpy(frames_all[ids].astype(np.float32)).to(device)
+            gen = torch.Generator(device=device).manual_seed(10 ** 7 * 2 + 1000 * args.seed + i)              # = fork_rl_v2.py farm, split eval
+            for k in range(1, max(SNAPSHOTS) + 1):
+                frames = world.step(frames, twall, torch.randn(len(ids), 20, 128, 128, device=device, generator=gen))
+                if k not in SNAPSHOTS: continue
+                need = FRAMES + FORK_BUNDLES * FRAMES
+                sim = [true_window(int(twall_all[q]), int(first_all[q]) + FRAMES * k, need) for q in ids]
+                keep = [b for b in range(len(ids)) if len(sim[b]) == need]                                     # the simulation file must reach 35 frames past the state; else skip this pair entirely
+                if len(keep) < len(ids): print(f"snapshot {k}: {len(ids) - len(keep)} start(s) skipped, simulation ends too early", flush=True)
+                if not keep: continue
+                seeds = [10 ** 9 + 10 ** 6 * args.seed + 100 * ids[b] + k for b in keep]                       # the same fork noise for the model and the true state
+                model_state = frames[keep].half().float()                                                      # the parent as farm saves it
+                true_state = torch.stack([sim[b][:FRAMES] for b in keep]).to(device); twk = [twall[b] for b in keep]
+                masks = {"model": fork(world, model_state, twk, seeds), "true": fork(world, true_state, twk, seeds),
+                         "sim": vapor128(torch.stack([sim[b][FRAMES - 1:] for b in keep]).to(device))}
+                for j, b in enumerate(keep):
+                    q = ids[b]
+                    for source, m in masks.items():
+                        batch_rows.append({"start": q, "twall": int(twall_all[q]), "snapshot": k, "source": source, "bubbles": fates(m[j]), "vapor": np.packbits(m[j])})
+        except FloatingPointError as e:                                                                   # one non-finite rollout must not stop the paid run; the batch is recorded as failed
+            print(f"starts {ids[0]}-{ids[-1]} FAILED ({e}); skipped", flush=True); batch_rows = []; failed.extend(ids)
+        rows += batch_rows
         done |= set(ids)
-        tmp = path + ".tmp"; torch.save({"done": sorted(done), "rows": rows, "seed": args.seed, "scale": args.scale}, tmp); os.replace(tmp, path)
+        tmp = path + ".tmp"; torch.save({"done": sorted(done), "failed": failed, "rows": rows, "seed": args.seed, "scale": args.scale}, tmp); os.replace(tmp, path)
         print(f"starts {ids[0]}-{ids[-1]} done", flush=True)
-    print("forks:", len(rows), "wall bubbles:", sum(len(r["bubbles"]) for r in rows))
+    print("failed starts:", failed); print("forks:", len(rows), "wall bubbles:", sum(len(r["bubbles"]) for r in rows))
 
 else:
     runs = [torch.load(f, weights_only=False) for f in sorted(glob.glob(f"{OUT}/raw_s*.pt"))]; rng = np.random.default_rng(0); summary = {}
@@ -127,7 +132,7 @@ else:
             for c in range(3):
                 for source in ("sim", "true", "model"):
                     per_start = {}                                                                          # start -> list of rose-within-30 flags (pooled over seeds and snapshots)
-                    for run in runs:
+                    for run in (runs[:1] if source == "sim" else runs):                              # the sim rows are identical in every seed file
                         for r in run["rows"]:
                             if r["twall"] == t and r["source"] == source:
                                 per_start.setdefault(r["start"], []).extend(f[rule][0] == "rise" for f in r["bubbles"] if size_class(f["size"]) == c)

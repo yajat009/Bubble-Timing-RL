@@ -15,7 +15,7 @@ This repo measures when Bubbleformer-S lets wall bubbles depart and rise in pool
 ## ARIS settings
 
 - executor: Claude Code
-- reviewer: codex (default; needs `codex login` and the `codex` MCP from `tools/setup_aris.sh`). Fallbacks, in order: `— reviewer: agy` (Gemini), `— reviewer: manual`.
+- reviewer: agy (Gemini via Antigravity; MCP `gemini-review` with `GEMINI_REVIEW_BACKEND=agy`, registered on Yajat's Mac Dec 11). Pass `— reviewer: agy` to every loop: without the MCP, ARIS falls back to Codex, which is not set up. Alternatives: `— reviewer: codex` once codex-cli ≥ 0.153 is on PATH, or `— reviewer: manual`.
 - difficulty: hard
 - MAX_ROUNDS: 4
 - human checkpoint: true for any step that spends GPU money
@@ -25,10 +25,11 @@ This repo measures when Bubbleformer-S lets wall bubbles depart and rise in pool
 ## Remote Server
 
 - gpu: remote
-- Provider: Lambda Cloud, 1x A100 40 GB PCIe. Fill in when an instance is up, then delete again after termination:
+- Provider: Lambda Cloud, 1x A100 40 GB PCIe. Launch from the Mac with the API key in `~/.lambda_api_key` (never print or commit it) and SSH key `yajat-mac` (`~/.ssh/id_ed25519`). The Mac has no GPU; it only launches and syncs. Terminate the instance when each job ends. Fill in when an instance is up, then delete again after termination:
   - SSH: `ssh ubuntu@<instance-ip>` (key-based)
   - Code directory: `~/Bubble-Timing-RL` (git clone of this repo, branch of the run)
   - Environment: `uv venv --python 3.11 ~/envs/bubble && uv pip install --python ~/envs/bubble/bin/python -r requirements.txt --index-url https://download.pytorch.org/whl/cu126 --extra-index-url https://pypi.org/simple`
+  - Locked-test inputs: upload `~/Desktop/fork_rl_lambda/fork_pack.tar` (1.7 GB, has a sha256 file: checkpoint, starts_*.npz, reference_*.npz, head_pretrained_s0–s5) and verify the checksum on the instance
   - Data: `python scripts/download_fullres_v2.py` (BubbleML 2.0 from Hugging Face, 512 x 512 fields); checkpoint `Bubbleformer-S-PB-Subcooled.ckpt` from the HPCForge Hugging Face model zoo (record the revision: the zoo serves live checkpoints)
   - Use `tmux new -d -s <run> '...'` for jobs; copy results back with `rsync` before terminating.
 - Earlier runs used UCI HPC3 paths under `/pub/ynagaraj/`; those paths do not exist on Lambda.

@@ -17,6 +17,6 @@ PY=/pub/ynagaraj/envs/bubble/bin/python
 CKPT=/pub/ynagaraj/bubbleformer_ckpt/Bubbleformer-S-PB-Subcooled.ckpt
 WORK=/pub/ynagaraj/bubble_posttrain
 export PYTHONPATH=/pub/ynagaraj/Bubbleformer:scripts
-$PY scripts/posttrain_v2.py --ckpt $CKPT --reward $REWARD --seed 0 --name ${REWARD}_calibrate \
+$PY scripts/posttrain_v2.py --legacy --ckpt $CKPT --reward $REWARD --seed 0 --name ${REWARD}_calibrate \
     --lr 3e-4 --beta 0.5 --epochs 4 --keep 32 --ema 0.5 --lambda-sup 0.02 --fixed-starts 12 --iters 48 --bundles 100
 cp $WORK/runs/${REWARD}_calibrate/log.jsonl results/posttrain/train_log_${REWARD}_calibrate.jsonl

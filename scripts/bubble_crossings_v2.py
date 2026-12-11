@@ -12,6 +12,9 @@ from rising_bubbles import crossing_frames
 p = argparse.ArgumentParser()
 p.add_argument("--rollouts", default="/pub/ynagaraj/bubble_posttrain/eval_rollouts")
 p.add_argument("--workers", type=int, default=8)
+p.add_argument("--seeds", type=int, nargs="+", default=None,
+               help="training seeds to include, for example 3 4 5 for the Exp 6 confirmation alone. Default: all seeds pooled, as in the committed tables "
+                    "(seeds 0-2 are exploratory and 3-5 the pre-registered confirmation; a pooled row mixes them)")
 args = p.parse_args()
 DATA, HEIGHTS = "/pub/ynagaraj/bubbleml2/PoolBoiling-Subcooled-FC72-2D", (8, 12, 16)      # coarse rows: 1, 1.5 and 2 length units
 
@@ -31,6 +34,12 @@ def run(path):
 
 if __name__ == "__main__":
     paths = [f for f in glob.glob(f"{args.rollouts}/*/Twall_*.npz") if "/alpha_" not in f]
+    if args.seeds is not None:                 # the same seed rule as the table below; a rollout with no _s<d> is seed 0
+        def seed_of(f):
+            name = re.match(r"Twall_\d+_(.+)_eval\d+\.npz", os.path.basename(f))[1]
+            found = re.search(r"_s(\d)$", name) or re.search(r"_s(\d)$", os.path.basename(os.path.dirname(f)))
+            return int(found[1]) if found else 0
+        paths = [f for f in paths if seed_of(f) in args.seeds]
     walls = sorted({int(re.search(r"Twall_(\d+)_", os.path.basename(f))[1]) for f in paths})
     with Pool(args.workers) as pool:
         found = dict(pool.imap_unordered(run, [f"sim{t}" for t in walls] + paths))

@@ -4,7 +4,7 @@
 # Writes departure_frames_<name>.npy (one frame number per departure frame), departure_events_<name>.npy
 # (frame and x pixel of each departure), and departure_plot_<name>.png
 # to results/v2 for BubbleML 2.0 files (they have a .json) or results/v1 otherwise.
-import os, sys, json, h5py, numpy as np
+import os, sys, json, numpy as np   # h5py: imported below, only when an .hdf5 file is read
 from scipy import ndimage
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -79,6 +79,7 @@ if __name__ == "__main__":
     if os.path.exists(VAPOR_CACHE):
         vapor = np.load(VAPOR_CACHE)
     else:
+        import h5py
         with h5py.File(PATH) as f:
             vapor = f["dfun"][()] > 0
         np.save(VAPOR_CACHE, vapor)

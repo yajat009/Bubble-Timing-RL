@@ -15,7 +15,7 @@ case $ARM in amplitude|vapor) OPT="--easy $ARM";; noisy) OPT="--easy amplitude -
 export PYTHONPATH=/pub/ynagaraj/Bubbleformer:scripts
 [ -f $W/runs/$NAME/DONE ] && exit 0
 mkdir -p results/posttrain/exp8
-$PY scripts/posttrain_v2.py --ckpt /pub/ynagaraj/bubbleformer_ckpt/Bubbleformer-S-PB-Subcooled.ckpt --reward Rise $OPT --seed $SEED --name $NAME \
+$PY scripts/posttrain_v2.py --legacy --ckpt /pub/ynagaraj/bubbleformer_ckpt/Bubbleformer-S-PB-Subcooled.ckpt --reward Rise $OPT --seed $SEED --name $NAME \
     --pretrained $W/head_pretrained_s$SEED.pt --bundles 100 --output-scale $($PY scripts/tuned_factors.py)
 cp $W/runs/$NAME/log.jsonl results/posttrain/exp8/train_log_$NAME.jsonl
 date > $W/runs/$NAME/DONE

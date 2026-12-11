@@ -1,7 +1,7 @@
 # Shared helpers for running the published Bubbleformer model on BubbleML 2.0 files.
 # Used by scripts/rollout_timing_v2.py and scripts/accuracy_check_v2.py.
 import os
-import numpy as np, torch, h5py, fsspec
+import numpy as np, torch   # h5py and fsspec are imported where a file is read, so CPU tests do not need them
 
 HF = "https://huggingface.co/datasets/hpcforge/BubbleML_2/resolve/main/PoolBoiling-Subcooled-FC72-2D"
 FIELDS = ["dfun", "temperature", "velx", "vely"]   # Bubbleformer's fields, in its order
@@ -67,6 +67,7 @@ def read_frames(data, name, start, stop):
 
     Reads DATA/<name>.hdf5 if it exists, else reads only these frames from Hugging Face.
     """
+    import h5py, fsspec
     local = f"{data}/{name}.hdf5"
     fo = None if os.path.exists(local) else fsspec.open(f"{HF}/{name}.hdf5", "rb", block_size=2**24).open()
     with h5py.File(local if fo is None else fo) as f:

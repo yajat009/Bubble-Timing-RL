@@ -93,3 +93,12 @@ Results of the post-training experiments: `results/posttrain/RESULTS_EXP5_EXP6.m
 Fork RL (local policy with paired forks): plan in `analysis/FORK_RL.md`; it ran on an A100 and the locked test did not pass (`results/fork_rl/RESULTS.md`, `results/fork_rl/score.md`).
 Next steps and the checked external audit: `future_work/`. Tests: `python tests/test_fork_rl.py`, `python tests/test_fork_score.py`, `python tests/test_posttrain_fixes.py`, and `scripts/test_*.py`.
 Post-training (`scripts/posttrain_v2.py`): since Dec 10 its defaults fix five bugs from the external audit (`future_work/03_audit_claims_checked.md`); `--legacy` reproduces the calibration run and Exp 5-8. The table is in `scripts/posttrain_args.py`.
+
+## Auto research with ARIS (Dec 11, 2026)
+
+The next-steps plan in `future_work/` is set up to run with [ARIS](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep) skills in Claude Code, with a second model family as reviewer.
+
+1. `bash tools/setup_aris.sh` links the experiment and review skills into `.claude/skills/` (not committed).
+2. Register a reviewer once per machine: `codex login`, then `claude mcp add codex -s user -- python3 "$HOME/aris_repo/mcp-servers/codex-exec/server.py"`. Without Codex, use `manual-review` (see the script header).
+3. Read `CLAUDE.md` (hard rules: locked result untouched, no report rewriting, GPU runs approved one by one), then `refine-logs/EXPERIMENT_PLAN.md`.
+4. In Claude Code: `/experiment-bridge "refine-logs/EXPERIMENT_PLAN.md — human checkpoint: true"` for one milestone at a time, and `/auto-review-loop "<milestone> results — difficulty: hard"` after it.

@@ -2,3 +2,7 @@ __pycache__/
 *.log
 results/fork_rl/lambda/fork_results.tar
 results/fork_rl/lambda/x/
+# ARIS install (symlinks into a local ARIS clone; recreate with tools/setup_aris.sh)
+.claude/skills/
+.aris/
+.github/agents/aris-reviewer-*.agent.md

@@ -13,59 +13,33 @@
 #   3. Score each rollout against the simulation at the same wall temperature. Each distance is divided by its
 #      noise scale (posttrain_common.reference_statistics), and the reward is minus their sum.
 #   4. Turn the rewards into weights between 0 and 1: a rollout above the group mean gets a weight above 0.5,
-#      a rollout below the mean gets a weight below 0.5.
-#   5. Update the head with the DiffusionNFT loss on the kept steps of each rollout (noise, sample, condition):
+#      a rollout below the mean gets a weight below 0.5 (weight = 0.5 + 0.25 * advantage, clipped; the advantage is
+#      divided by --adv-scale, or by the group std with --adv-norm std).
+#   5. Update the head with the DiffusionNFT loss on the kept steps of each rollout (sample, condition):
+#        z_tau = (1 - tau) * x0 + tau * sample, target = sample - x0, with x0 fresh standard normal noise
 #        positive velocity = (1 - beta) * sampling head + beta * head
 #        negative velocity = (1 + beta) * sampling head - beta * head
 #        loss = (1 / beta) * mean[weight * |positive - target|^2 + (1 - weight) * |negative - target|^2]
-#      where target = sample - noise. This pulls the head toward samples of high-reward rollouts and pushes it
-#      away from samples of low-reward rollouts. Two more terms keep it close to the data and to its start:
+#      This pulls the head toward samples of high-reward rollouts and pushes it away from samples of low-reward
+#      rollouts. Smaller beta lets the head move further. Two more terms keep it close to the data and to its start:
 #        + lambda_sup * flow-matching loss on true training pairs
 #        + lambda_ref * |head - pretrained head|^2
 #   6. Move the sampling copy a small step toward the trained head (exponential moving average).
-# The update follows ReAl and DiffusionNFT. The defaults below come from the calibration run (results/posttrain/RESULTS.md):
-# the proposal's first settings (beta 0.1, lambda_sup 0.1, learning rate 5e-5) did not raise the reward in 60 iterations.
-import argparse, copy, json, os, time
+# The update follows ReAl and DiffusionNFT. The learning rate, passes and lambdas come from the calibration run
+# (results/posttrain/RESULTS.md). Since Dec 10 the defaults also fix five bugs found by the external audit (fresh NFT
+# noise, beta 0.1, no std normalization, smooth reward cap, 16 Heun steps); the table is in posttrain_args.py.
+# Add --legacy to reproduce the calibration run and Exp 5-8 exactly.
+import copy, json, os, time
 import numpy as np, torch
-from flow_matching_head import ResidualHead, Normalizer, flow_matching_loss, output_scale_tensor
-from posttrain_common import (DATA, Backbone, load_metadata, run_rollout, rollout_statistics,
-                              distances_to_reference, compute_reward, reference_statistics, REWARD_TERMS)
+from flow_matching_head import ResidualHead, Normalizer, flow_matching_loss, output_scale_tensor, STRIP_ROWS
+from posttrain_common import (Backbone, load_metadata, run_rollout, rollout_statistics, distances_to_reference,
+                              compute_reward, reference_statistics, REWARD_TERMS, group_advantage, nft_interpolant)
+from posttrain_args import parse_args
 from bubbleformer_io import fluid_params
 
-parser = argparse.ArgumentParser()
-parser.add_argument("--ckpt", required=True, help="Bubbleformer-S checkpoint")
-parser.add_argument("--reward", choices=list(REWARD_TERMS), required=True)
-parser.add_argument("--seed", type=int, default=0)
-parser.add_argument("--twalls", type=int, nargs="+", default=None, help="training files; default: those of the pretrained head")
-parser.add_argument("--iters", type=int, default=48)
-parser.add_argument("--group", type=int, default=8, help="rollouts per group")
-parser.add_argument("--bundles", type=int, default=100, help="steps of 5 frames per rollout (100 steps = 500 frames)")
-parser.add_argument("--keep", type=int, default=32, help="steps per rollout kept for the update")
-parser.add_argument("--epochs", type=int, default=4, help="passes over the kept steps per iteration")
-parser.add_argument("--batch", type=int, default=16)
-parser.add_argument("--lr", type=float, default=3e-4)
-parser.add_argument("--beta", type=float, default=0.5)
-parser.add_argument("--lambda-sup", type=float, default=0.02)
-parser.add_argument("--lambda-ref", type=float, default=0.01)
-parser.add_argument("--ema", type=float, default=0.5, help="sampling head <- ema * sampling head + (1 - ema) * head")
-parser.add_argument("--data", default=DATA)
-parser.add_argument("--work", default="/pub/ynagaraj/bubble_posttrain")
-parser.add_argument("--fixed-starts", type=int, default=12,
-                    help="if > 0: draw this many (file, start frame) pairs once and cycle through them, so that the "
-                         "reward of the same start can be compared across cycles; 0 = a new random start every iteration")
-parser.add_argument("--pretrained", default=None, help="pretrained head checkpoint; default <work>/head_pretrained.pt")
-parser.add_argument("--name", default=None, help="name of the run folder; default: <reward>_seed<seed>")
-parser.add_argument("--term-cap", type=float, default=10.0, help="cap of each reward term, in noise scales")
-parser.add_argument("--shuffle-rewards", action="store_true", help="Exp 7 control: give each rollout the reward of a random one in its group")
-parser.add_argument("--local-credit", type=int, default=0, help="Exp 7, reward Rise only: weight each kept step by the rising bubbles in "
-                    "the next N frames, compared over all kept steps of the group; 0 = one weight per rollout")
-parser.add_argument("--easy", choices=["amplitude", "vapor"], default=None, help="Exp 8 positive control: replace the reward by the mean "
-                    "square of the head's samples, or by the vapor fraction. More is better. Can the update raise something easy?")
-parser.add_argument("--easy-reliability", type=float, default=0.0, help="Exp 8A: add noise to the easy reward until only this share of its variance is real")
-parser.add_argument("--output-scale", type=float, nargs=4, default=None,
-                    help="Exp 6: fixed factors (dfun, temperature, velx, vely) on every sample of the head, in training and evaluation")
-args = parser.parse_args()
-assert not args.local_credit or args.reward == "Rise", "--local-credit is defined for the Rise reward only"
+args = parse_args()
+print("settings:", json.dumps({k: getattr(args, k) for k in
+                               ("legacy", "nft_noise", "beta", "adv_norm", "adv_scale", "reward_shaping", "flow_steps", "flow_method")}), flush=True)
 
 FRAMES, START_FRAME = 5, 100
 device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -76,7 +50,8 @@ torch.manual_seed(args.seed); np.random.seed(args.seed)
 pretrained = torch.load(args.pretrained or f"{args.work}/head_pretrained.pt", map_location="cpu")
 normalizer = Normalizer(pretrained["scales"]).to(device)
 train_walls = args.twalls or pretrained["twalls"]
-head = ResidualHead(pretrained["width"]).to(device)
+grid, strip_rows = pretrained.get("grid", "coarse"), pretrained.get("strip_rows", STRIP_ROWS)
+head = ResidualHead(pretrained["width"], grid, strip_rows).to(device)
 head.load_state_dict(pretrained["head"])
 head_pretrained = copy.deepcopy(head).eval().requires_grad_(False)
 head_sampling = copy.deepcopy(head).eval().requires_grad_(False)
@@ -95,8 +70,13 @@ for t, ref in references.items():
 
 # True training pairs for the lambda_sup term (the same data as the pretraining).
 # Read into memory (3 GB): random reads from /pub made every iteration 2-4 times slower when the storage was slow.
-supervised_files = [(t, np.load(f"{args.work}/head_data/Twall_{t}_pred128.npy"),
-                     np.load(f"{args.data}/Twall_{t}_fields128.npy")) for t in train_walls]
+if grid == "coarse":
+    supervised_files = [(t, np.load(f"{args.work}/head_data/Twall_{t}_pred128.npy"),
+                         np.load(f"{args.data}/Twall_{t}_fields128.npy")) for t in train_walls]
+else:                                  # native near-wall strip: prepare_head_data_v2.py --grid strip
+    supervised_files = [(t, np.load(f"{args.work}/head_data/Twall_{t}_pred_strip{strip_rows}.npy"),
+                         np.ascontiguousarray(np.load(f"{args.data}/Twall_{t}_fields512.npy", mmap_mode="r")[..., :strip_rows, :]))
+                        for t in train_walls]
 
 
 def supervised_batch(size):
@@ -167,7 +147,7 @@ for iteration in range(first_iteration, args.iters):
     walls = torch.full((args.group,), float(wall_temp), device=device)
     try:
         rollouts = run_rollout(backbone, head_sampling, normalizer, frames, fluid, walls, metadata, args.bundles,
-                               bundles_to_keep=args.keep)
+                               bundles_to_keep=args.keep, flow_steps=args.flow_steps, flow_method=args.flow_method)
     except FloatingPointError as error:
         print(f"iteration {iteration}: {error}; skipped", flush=True)
         continue
@@ -177,7 +157,7 @@ for iteration in range(first_iteration, args.iters):
     statistics = [rollout_statistics(rollouts["heat_flux"][g], rollouts["vapor_128"][g], reference["quiet_threshold"])
                   for g in range(args.group)]
     distances = [distances_to_reference(s, reference["statistics"]) for s in statistics]
-    rewards = np.array([compute_reward(args.reward, d, reference["noise_scales"], args.term_cap) for d in distances])
+    rewards = np.array([compute_reward(args.reward, d, reference["noise_scales"], args.term_cap, args.reward_shaping) for d in distances])
 
     if args.easy:
         rewards = rollouts["sample_square"].astype(float) if args.easy == "amplitude" else np.array([s["vapor_fraction"] for s in statistics])
@@ -187,11 +167,11 @@ for iteration in range(first_iteration, args.iters):
     if args.easy_reliability:          # noise sd so that (variance between rollouts) / (variance with noise) = the given reliability
         rewards = rewards + np.random.normal(0, rewards.std(ddof=1) * np.sqrt((1 - args.easy_reliability) / args.easy_reliability), len(rewards))
     used = np.random.permutation(rewards) if args.shuffle_rewards else rewards
-    advantage = (used - used.mean()) / (used.std() + (1e-12 if args.easy else 1e-8))
+    advantage = group_advantage(used, args.adv_norm, args.adv_scale, eps=1e-12 if args.easy else 1e-8)
     weights = np.clip(0.5 + 0.25 * advantage, 0.0, 1.0)
 
     # 5. DiffusionNFT update. kept_steps holds one (noise, sample, condition) triple per kept step, each for the whole
-    # group, so the weights repeat once per kept step.
+    # group, so the weights repeat once per kept step. The rollout's noise is used only with --nft-noise coupled.
     noise = torch.cat([step[0] for step in rollouts["kept_steps"]])
     samples = torch.cat([step[1] for step in rollouts["kept_steps"]])
     conditions = torch.cat([step[2] for step in rollouts["kept_steps"]])
@@ -202,7 +182,8 @@ for iteration in range(first_iteration, args.iters):
         first = FRAMES * np.array(rollouts["kept_at"])
         score = np.array([[-abs(((s["rising_frames"] >= f) & (s["rising_frames"] < f + window)).sum() - target) for s in statistics] for f in first])
         whole = first + window <= rollout_frames                     # steps near the end have no full window: neutral weight
-        advantage = np.where(whole[:, None], (score - score[whole].mean()) / (score[whole].std() + 1e-8), 0.0)
+        spread = score[whole].std() + 1e-8 if args.adv_norm == "std" else args.adv_scale
+        advantage = np.where(whole[:, None], (score - score[whole].mean()) / spread, 0.0)
         sample_weights = np.clip(0.5 + 0.25 * advantage, 0.0, 1.0).reshape(-1)     # (kept steps, group), the order of torch.cat
     sample_weights = torch.from_numpy(sample_weights).float()
     head.train()
@@ -212,8 +193,7 @@ for iteration in range(first_iteration, args.iters):
             z0, z1 = noise[batch].to(device).float(), samples[batch].to(device).float()
             condition, weight = conditions[batch].to(device).float(), sample_weights[batch].to(device)
             tau = torch.rand(len(batch), device=device)
-            z_tau = (1 - tau.view(-1, 1, 1, 1)) * z0 + tau.view(-1, 1, 1, 1) * z1
-            target = z1 - z0
+            z_tau, target = nft_interpolant(z0, z1, tau, args.nft_noise)
             velocity = head(z_tau, tau, condition)
             with torch.no_grad():
                 velocity_sampling = head_sampling(z_tau, tau, condition)
@@ -249,7 +229,8 @@ for iteration in range(first_iteration, args.iters):
     if (iteration + 1) % 10 == 0 or iteration + 1 == args.iters:
         save_atomic({"head": head.state_dict(), "width": pretrained["width"], "scales": pretrained["scales"],
                      "twalls": train_walls, "iteration": iteration + 1, "args": vars(args),
-                     "output_scale": args.output_scale}, f"{run_dir}/head.pt")
+                     "output_scale": args.output_scale, "grid": grid, "strip_rows": strip_rows,
+                     "sampler": {"steps": args.flow_steps, "method": args.flow_method}}, f"{run_dir}/head.pt")
     save_atomic({"head": head.state_dict(), "head_sampling": head_sampling.state_dict(), "optimizer": optimizer.state_dict(),
                  "iteration": iteration + 1, "args": vars(args), "rng_numpy": np.random.get_state(),
                  "rng_torch": torch.get_rng_state(),

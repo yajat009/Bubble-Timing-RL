@@ -32,6 +32,8 @@ p.add_argument("--rollouts", nargs="+", required=True, help="<Twall>:<tag> pairs
 p.add_argument("--data", default="/pub/ynagaraj/bubbleml2/PoolBoiling-Subcooled-FC72-2D")
 p.add_argument("--out", default="results/exp1_labels")
 p.add_argument("--clip-frames", type=int, default=30)
+p.add_argument("--keep-hidden-events", action="store_true", help="put detector events at frame 0 or outside the heater crop into detector_events, "
+               "as the clip sets made before Dec 10 did; by default they go to hidden_events, because a labeler cannot see them")
 p.add_argument("--rows", type=int, default=48, help="pixel rows shown above the wall (48 = 1.5 length units)")
 p.add_argument("--seed", type=int, default=0)
 args = p.parse_args()
@@ -85,8 +87,10 @@ for clip_id, i in enumerate(order):
     fig.suptitle(f"clip {clip_id:02d}: bottom {args.rows} rows over the heater (x = pixel column)", fontsize=10)
     plt.tight_layout(); plt.savefig(f"{args.out}/clip_{clip_id:02d}.png", dpi=130); plt.close(fig)
     detected = [(t - start, x) for t, x in events_cache[source_name] if start <= t < stop]
+    visible = lambda e: e[0] >= 1 and x0 <= e[1] < x1      # frame 0 has no frame before it, and the PNG shows only columns x0 ... x1 - 1
+    hidden = [] if args.keep_hidden_events else [e for e in detected if not visible(e)]
     key[f"{clip_id:02d}"] = {"source": source_name, "kind": kind, "twall": twall, "first_frame": start,
-                             "detector_events": detected}
+                             "detector_events": [e for e in detected if e not in hidden], "hidden_events": hidden}
 json.dump(key, open(f"{args.out}/answer_key.json", "w"), indent=1)
 if not os.path.exists(f"{args.out}/labels.csv"):
     open(f"{args.out}/labels.csv", "w").write("clip,frame,x,category\n")

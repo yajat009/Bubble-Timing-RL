@@ -83,10 +83,15 @@ class Learner:
 
     Found with the toy on Dec 8, before any GPU run: the policy's own curve must forget old policies (window of about 60 paths per stratum), or the credit overshoots; the scale of the credit is fixed after
     10 updates, or the steps do not shrink as the error does; the policy that is used at the end is a running average (0.95).
+
+    Options added Dec 10 (the defaults are the locked Fork RL run): scale_updates, the number of updates whose credit spread sets the scale (None = keep averaging over
+    all updates); scale_floor, a lower bound on the scale. On the A100 the frozen scale was small (a reported 0.004-0.013, not re-checked here: the .pt files are off-repo),
+    so credit differences that were mostly noise became O(1) advantages. A floor of the size of a meaningful credit difference keeps noise from driving the policy.
     """
 
-    def __init__(self, arm, target, prior, lr=1.5e-3, window=60, ema=0.95):
+    def __init__(self, arm, target, prior, lr=1.5e-3, window=60, ema=0.95, scale_updates=10, scale_floor=0.0):
         self.arm, self.target, self.window, self.ema = arm, target, window, ema
+        self.scale_updates, self.scale_floor = scale_updates, scale_floor
         self.policy, self.average = GainPolicy(), GainPolicy(); self.average.load_state_dict(self.policy.state_dict())
         self.opt = torch.optim.Adam(self.policy.parameters(), lr)
         self.count = {s: 20.0 for s in target}; self.risen = {s: 20.0 * np.asarray(prior[s], float) for s in target}; self.var, self.updates = 0.0, 0
@@ -100,9 +105,9 @@ class Learner:
                 keep = 1 - 1 / self.window; self.count[s] = keep * self.count[s] + 1
                 self.risen[s] = keep * self.risen[s] + ((np.arange(1, len(self.risen[s]) + 1) >= r) if r is not None else 0.0)
         used = R[rng.permutation(len(R))] if self.arm == "sham" else R
-        if self.updates < 10:
+        if self.scale_updates is None or self.updates < self.scale_updates:
             self.var = (self.var * self.updates + float(np.mean((R[:, 0] - R[:, 1]) ** 2) / 4)) / (self.updates + 1)
-        loss, entropy = paired_loss(self.policy, feats, actions, live, torch.tensor(used, dtype=torch.float32), scale=max(self.var, 1e-10) ** 0.5)
+        loss, entropy = paired_loss(self.policy, feats, actions, live, torch.tensor(used, dtype=torch.float32), scale=max(max(self.var, 1e-10) ** 0.5, self.scale_floor))
         self.opt.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(self.policy.parameters(), 1.0); self.opt.step(); self.updates += 1
         for a, b in zip(self.average.parameters(), self.policy.parameters()):
             a.data.mul_(self.ema).add_((1 - self.ema) * b.data)

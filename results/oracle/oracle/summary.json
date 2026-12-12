@@ -1,0 +1,170 @@
+{
+ "T-A/97/sim/pinch10": {
+  "value": 0.8493150684931506,
+  "low": 0.7945205479452054,
+  "high": 0.9041095890410958,
+  "events": 146,
+  "target_not_found": 4
+ },
+ "T-A/97/sim/rise30": {
+  "value": 0.8356164383561644,
+  "low": 0.7671232876712328,
+  "high": 0.8904109589041096,
+  "events": 146,
+  "target_not_found": 4
+ },
+ "T-A/97/model/pinch10": {
+  "value": 0.817351598173516,
+  "low": 0.7671232876712328,
+  "high": 0.863013698630137,
+  "events": 146,
+  "target_not_found": 4
+ },
+ "T-A/97/model/rise30": {
+  "value": 0.6073059360730594,
+  "low": 0.5273401826484019,
+  "high": 0.6757990867579908,
+  "events": 146,
+  "target_not_found": 4
+ },
+ "T-B/97/sim/rise30": {
+  "value": 0.9642857142857143,
+  "low": 0.9285714285714286,
+  "high": 0.9928571428571429,
+  "events": 140,
+  "target_not_found": 10
+ },
+ "T-B/97/sim/climb30": {
+  "value": 0.85,
+  "low": 0.7857142857142857,
+  "high": 0.9001785714285713,
+  "events": 140,
+  "target_not_found": 10
+ },
+ "T-B/97/sim/fallback10": {
+  "value": 0.18571428571428572,
+  "low": 0.12857142857142856,
+  "high": 0.25,
+  "events": 140,
+  "target_not_found": 10
+ },
+ "T-B/97/sim/speed": {
+  "value": 0.5263944652002122,
+  "low": 0.47081360376625775,
+  "high": 0.5796192039658797,
+  "events": 140,
+  "target_not_found": 10
+ },
+ "T-B/97/model/rise30": {
+  "value": 0.8071428571428572,
+  "low": 0.7452380952380953,
+  "high": 0.861904761904762,
+  "events": 140,
+  "target_not_found": 10
+ },
+ "T-B/97/model/climb30": {
+  "value": 0.7095238095238096,
+  "low": 0.6404761904761904,
+  "high": 0.780952380952381,
+  "events": 140,
+  "target_not_found": 10
+ },
+ "T-B/97/model/fallback10": {
+  "value": 0.530952380952381,
+  "low": 0.4595238095238095,
+  "high": 0.6,
+  "events": 140,
+  "target_not_found": 10
+ },
+ "T-B/97/model/speed": {
+  "value": 0.4463773736442319,
+  "low": 0.39128392272446216,
+  "high": 0.5018309181166302,
+  "events": 140,
+  "target_not_found": 10
+ },
+ "T-A/107/sim/pinch10": {
+  "value": 0.7338129496402878,
+  "low": 0.6618705035971223,
+  "high": 0.8057553956834532,
+  "events": 139,
+  "target_not_found": 8
+ },
+ "T-A/107/sim/rise30": {
+  "value": 0.7266187050359713,
+  "low": 0.6474820143884892,
+  "high": 0.7985611510791367,
+  "events": 139,
+  "target_not_found": 8
+ },
+ "T-A/107/model/pinch10": {
+  "value": 0.7074340527577938,
+  "low": 0.645083932853717,
+  "high": 0.7698441247002398,
+  "events": 139,
+  "target_not_found": 8
+ },
+ "T-A/107/model/rise30": {
+  "value": 0.5083932853717026,
+  "low": 0.434052757793765,
+  "high": 0.5731414868105515,
+  "events": 139,
+  "target_not_found": 8
+ },
+ "T-B/107/sim/rise30": {
+  "value": 0.9915254237288136,
+  "low": 0.9745762711864406,
+  "high": 1.0,
+  "events": 118,
+  "target_not_found": 29
+ },
+ "T-B/107/sim/climb30": {
+  "value": 0.8559322033898306,
+  "low": 0.788135593220339,
+  "high": 0.9152542372881356,
+  "events": 118,
+  "target_not_found": 29
+ },
+ "T-B/107/sim/fallback10": {
+  "value": 0.2627118644067797,
+  "low": 0.1864406779661017,
+  "high": 0.3389830508474576,
+  "events": 118,
+  "target_not_found": 29
+ },
+ "T-B/107/sim/speed": {
+  "value": 0.5870597514671603,
+  "low": 0.49018521905263795,
+  "high": 0.6850077822609469,
+  "events": 118,
+  "target_not_found": 29
+ },
+ "T-B/107/model/rise30": {
+  "value": 0.7824858757062146,
+  "low": 0.7259887005649718,
+  "high": 0.8389830508474576,
+  "events": 118,
+  "target_not_found": 29
+ },
+ "T-B/107/model/climb30": {
+  "value": 0.731638418079096,
+  "low": 0.6638418079096046,
+  "high": 0.7966101694915254,
+  "events": 118,
+  "target_not_found": 29
+ },
+ "T-B/107/model/fallback10": {
+  "value": 0.5338983050847458,
+  "low": 0.4576271186440678,
+  "high": 0.6101694915254238,
+  "events": 118,
+  "target_not_found": 29
+ },
+ "T-B/107/model/speed": {
+  "value": 0.5182623104245664,
+  "low": 0.4210230006861573,
+  "high": 0.6254023714940815,
+  "events": 118,
+  "target_not_found": 29
+ }
+}

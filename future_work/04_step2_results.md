@@ -60,9 +60,26 @@ Same oracle starts, head seed 0, HPC3 free GPU (no cost), results in `results/or
 
 Zeroing the noise is not enough: at 107 the head's own correction still adds first-frame merges. The backbone alone pinches slightly less often than the simulation at 107 (0.67 vs 0.73).
 
+## 5. Split-head test: the damage comes from the head's shape (dfun) correction
+
+Pre-registered as Block 2c in `refine-logs/EXPERIMENT_PLAN.md` (rules committed before the run: 1460507; scorer before the results were read: 444eeb8, 1fdedb5). Same starts, head seed 0, noise on, HPC3 free GPU (no cost). **dfun** = the head's residual on the signed distance only; **tv** = on temperature and velocity only. `scripts/split_head_score.py`, results in `results/split_head/` **[Measured]**:
+
+| Twall 97 / 107 | Simulation | Head (all fields) | dfun only | tv only | Backbone only |
+|---|---|---|---|---|---|
+| T-B: merge within 10 frames | 0.17 / 0.22 | 0.41 / 0.49 | 0.40 / 0.49 | 0.25 / 0.31 | 0.26 / 0.31 |
+| T-B: climb 1 l_c | 0.85 / 0.86 | 0.71 / 0.70 | 0.71 / 0.72 | 0.79 / 0.80 | 0.79 / 0.81 |
+| F(30), all, from true states | 0.29 / 0.34 | 0.20 / 0.22 | 0.18 / 0.23 | 0.26 / 0.32 | 0.25 / 0.30 |
+| F(30), all, from own rollouts | 0.29 / 0.34 | 0.20 / 0.23 | 0.16 / 0.22 | 0.19 / 0.26 | 0.14 / 0.27 |
+
+- **Rule 1 holds: the dfun residual causes the head's damage.** tv closes 95–123% of the gap between the full head and the backbone, dfun -32% to 11%. For merges this is partly true by construction: the mask is dfun > 0, so tv equals the backbone and dfun equals the full head in forecast frames 1–5 (checked: no cell differs), and most merges happen there. The F(30) result from true states is not by construction.
+- From true states, tv is 0.03 (97) and 0.02 (107) below the simulation; both 95% intervals include 0.
+- **Rule 2 (tv as a fix without training): not shown.** From own rollouts, tv minus full head is -0.01 [-0.06, +0.04] at 97 and +0.04 [-0.01, +0.09] at 107; the rule needed a lower end above -0.05 at both. No overshoot; median blob size, vapor share and heat flux (at most 8% high) pass.
+- From own rollouts, tv stays 0.10 (97) and 0.08 (107) below the simulation, with intervals that exclude 0: turning off the shape correction does not cure the long-rollout deficit **[Inference]**.
+- One head seed. Twall 97 and 107 were also used to find this variant, so a claim needs fresh seeds and other temperatures.
+
 ## What this changes in the plan
 
 - **Step 3 (neck-cut correction) is deprioritized:** pinch-off is not the bottleneck **[Inference]**.
 - **Pushforward fine-tuning is not first either:** the largest gap appears in the first predicted frame **[Inference]**.
-- **Next (running, Dec 12):** a split-head test, with the head's residual applied to the shape field (dfun) only vs temperature and velocity only, pre-registered as Block 2c in `refine-logs/EXPERIMENT_PLAN.md`. If the shape correction alone causes the merges, turning it off near the wall is a training-free fix to test against the locked metric.
+- **Split-head test done (section 5):** the shape correction causes the head's damage; whether dropping it is safe in rollouts is not shown with one seed. Next: the same rule on fresh head seeds 1–5 (Block 2d).
 - Step 1 (tracker against blind human labels) is still open and still needed before any of these numbers go into a paper.

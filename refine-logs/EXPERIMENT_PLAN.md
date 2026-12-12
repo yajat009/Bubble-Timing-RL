@@ -55,6 +55,8 @@ All pass and kill thresholds below are proposals fixed before the runs. They are
 - Reading rule 2, "tv is a candidate fix without training": rule 1 holds, and from own rollouts at BOTH Twall (a) the tv minus noise interval for F(30) of all wall bubbles has its lower end above -0.05, (b) F(30) is not above the simulation by more than 0.05 in total, (c) median blob size, vapor share and heat flux are each within 10% of the simulation or at least as close to it as noise. If (a) fails because the interval is wide, the answer is "not shown", not "no".
 - Limits: one head seed, many comparisons, rules chosen after seeing the noise / backbone results. A pass would need the other seeds and a long rollout before any claim.
 
+- **Result (Dec 12, job 60539014): rule 1 holds (the dfun residual causes the damage); rule 2 not shown** (97: tv minus noise -0.009 [-0.059, +0.039] from own rollouts; every other condition passes). Table: results/split_head/table.txt, future_work/04_step2_results.md section 5.
+
 ### Block 3: Fixed neck-wall correction vs the unchanged model (step 3)
 - Claim tested: C3.
 - Compared systems: no correction; redistance-only control; neck rule at h_c ∈ {1, 1.5, 2} coarse cells; size gate at the 75th/90th/95th percentile of simulation departure sizes. Neck and size thresholds calibrated on training Twall only.

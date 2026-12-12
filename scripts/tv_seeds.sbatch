@@ -15,7 +15,8 @@
 set -euo pipefail
 E=/pub/ynagaraj/envs/bubble/bin/python; ROOT=/pub/ynagaraj/tv_seeds; D=${TMPDIR:-/tmp}/fields_$SLURM_JOB_ID; SRC=/pub/ynagaraj/bubbleml2/PoolBoiling-Subcooled-FC72-2D
 export PYTHONPATH=/pub/ynagaraj/Bubbleformer:scripts OMP_NUM_THREADS=4
-date; hostname; nvidia-smi -L; mkdir -p $D $ROOT; trap 'rm -rf "$D"' EXIT; df -h $D | tail -1
+for d in ${TMPDIR:-/tmp}/fields_*; do [ -O "$d" ] && [ -z "$(squeue -h -j ${d##*_} -o %T 2>/dev/null)" ] && echo "removing leftover $d" && rm -rf "$d"; done || true      # own fields of a preempted job
+date; hostname; nvidia-smi -L; mkdir -p $D $ROOT; trap 'rm -rf "$D"' EXIT; trap 'exit 143' TERM; df -h $D | tail -1
 [ -e $ROOT/starts_eval.npz ]      # link to fork_rl/starts_eval.npz, made before submitting (array jobs would race)
 $E - $SRC $D <<'PY'
 import sys, shutil, h5py, numpy as np

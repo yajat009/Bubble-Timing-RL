@@ -47,4 +47,13 @@ for t in (97, 107):
     assert s[f"T-A/{t}/sim/pinch10"]["value"] == 1 and s[f"T-B/{t}/sim/rise30"]["value"] == 1 and s[f"T-B/{t}/sim/fallback10"]["value"] == 0
     assert s[f"T-A/{t}/model/pinch10"]["value"] == 0 and s[f"T-B/{t}/model/climb30"]["value"] == 0 and s[f"T-B/{t}/sim/climb30"]["value"] == 1
 print("simulation pinches and lifts; a frozen model does neither: ok")
+calls = []                                              # --arm: what the head is given, and separate output files
+fm.sample_residual = lambda head, condition, steps=8, noise=None: (calls.append(bool((noise != 0).any())), (noise, torch.zeros_like(noise)))[1]
+run("run", "--arm", "backbone"); assert calls == []
+run("run", "--arm", "zero"); assert calls and not any(calls)
+calls.clear(); os.remove(f"{D}/oracle/raw_s0.pt"); run("run"); assert calls and all(calls)
+assert all(os.path.exists(f"{D}/oracle/raw_{a}s0.pt") for a in ("", "zero_", "backbone_"))
+rows = [torch.load(f"{D}/oracle/raw_{a}s0.pt", weights_only=False)["rows"] for a in ("", "zero_", "backbone_")]
+assert all([(r["event"], r["test"], r["j"]) for r in q] == [(r["event"], r["test"], r["j"]) for r in rows[0]] for q in rows)
+print("arms: backbone never calls the head, zero gives it no noise, same events in every arm: ok")
 shutil.rmtree(D); print("ALL OK")

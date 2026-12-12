@@ -49,6 +49,12 @@ for t in (97, 107):
         size = lambda a, s, ks: float(np.median(np.concatenate([D[a, s, k][p]["sizes"] for k in ks for p in pairs if wall[p[0]] == t])))
         S[f"{source}/{t}/median_size"] = q = {"sim": size("sim", "sim", [0]), **{a: size(a, source, SEEDS) for a in FILES}}; print(f"{source}/{t}/median_size", q)
 
+if len(SEEDS) == 5:                                      # sensitivity only, not part of the rules (Gemini review): a 5-seed bootstrap runs narrow, so also the t interval over the five per-seed differences (4 degrees of freedom)
+    for source in ("true", "model"):
+        for t in (97, 107):
+            d = np.array(S[f"{source}/{t}/F30_all"]["tv-noise per seed"]); h = 2.776 * d.std(ddof=1) / 5 ** .5; S[f"{source}/{t}/F30_all"]["tv-noise seed t interval"] = [float(d.mean()), float(d.mean() - h), float(d.mean() + h)]
+            print(f"sensitivity {source}/{t}/F30_all  mean of 5 seed differences {d.mean():+.3f}, t interval [{d.mean() - h:+.3f}, {d.mean() + h:+.3f}]")
+    assert len(pairs) == 229, len(pairs)
 safe, gain, helps = [], [], []
 for t in (97, 107):
     q = S[f"model/{t}/F30_all"]; lo, hi = q["tv-noise"][1:]; state = {m: bool(abs(v["tv"] / v["sim"] - 1) <= .1 or abs(v["tv"] - v["sim"]) <= abs(v["noise"] - v["sim"])) for m in ("median_size", "vapor", "flux") for v in [S[f"model/{t}/{m}"]]}

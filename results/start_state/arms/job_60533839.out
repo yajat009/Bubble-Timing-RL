@@ -1,0 +1,65 @@
+Sat Dec 12 11:54:54 AM PST 2026
+hpc3-gpu-24-06
+GPU 0: NVIDIA A30 (UUID: GPU-0911d78f-fabb-2bbe-e881-f7965e875042)
+/dev/nvme0n1p2  1.8T  105G  1.7T   6% /tmp
+97 (2001, 4, 512, 512)
+107 (2001, 4, 512, 512)
+Sat Dec 12 11:55:37 AM PST 2026
+starts 0-7 done
+starts 8-15 done
+starts 16-23 done
+starts 24-31 done
+snapshot 20: 1 start(s) skipped, simulation ends too early
+snapshot 30: 2 start(s) skipped, simulation ends too early
+snapshot 40: 2 start(s) skipped, simulation ends too early
+starts 32-39 done
+starts 40-47 done
+starts 48-55 done
+starts 56-63 done
+starts 64-71 done
+snapshot 20: 1 start(s) skipped, simulation ends too early
+snapshot 30: 2 start(s) skipped, simulation ends too early
+snapshot 40: 3 start(s) skipped, simulation ends too early
+starts 72-79 done
+failed starts: []
+forks: 687 wall bubbles: 3081
+Sat Dec 12 12:05:42 PM PST 2026
+starts 0-7 done
+starts 8-15 done
+starts 16-23 done
+starts 24-31 done
+snapshot 20: 1 start(s) skipped, simulation ends too early
+snapshot 30: 2 start(s) skipped, simulation ends too early
+snapshot 40: 2 start(s) skipped, simulation ends too early
+starts 32-39 done
+starts 40-47 done
+starts 48-55 done
+starts 56-63 done
+starts 64-71 done
+snapshot 20: 1 start(s) skipped, simulation ends too early
+snapshot 30: 2 start(s) skipped, simulation ends too early
+snapshot 40: 3 start(s) skipped, simulation ends too early
+starts 72-79 done
+failed starts: []
+forks: 687 wall bubbles: 3131
+Sat Dec 12 12:16:52 PM PST 2026
+starts 0-7 done
+starts 8-15 done
+starts 16-23 done
+starts 24-31 done
+snapshot 20: 1 start(s) skipped, simulation ends too early
+snapshot 30: 2 start(s) skipped, simulation ends too early
+snapshot 40: 2 start(s) skipped, simulation ends too early
+starts 32-39 done
+starts 40-47 done
+starts 48-55 done
+starts 56-63 done
+starts 64-71 done
+snapshot 20: 1 start(s) skipped, simulation ends too early
+snapshot 30: 2 start(s) skipped, simulation ends too early
+snapshot 40: 3 start(s) skipped, simulation ends too early
+starts 72-79 done
+failed starts: []
+forks: 687 wall bubbles: 2948
+Sat Dec 12 12:38:03 PM PST 2026
+ALL_ARMS_DONE

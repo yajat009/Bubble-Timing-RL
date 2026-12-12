@@ -16,6 +16,7 @@ from flow_matching_head import average_to_128, load_head, output_scale_tensor, s
 import posttrain_common as pc
 
 EVAL, SNAPSHOTS, FORK_BUNDLES, FRAMES = (97, 107), (20, 30, 40), 7, 5      # same constants as fork_rl_v2.py
+KEEP = {"dfun": (1., 0., 0., 0.), "tv": (0., 1., 1., 1.)}               # --arm: fields (dfun, temperature, velx, vely) that get the head's residual
 p = argparse.ArgumentParser()
 p.add_argument("mode", choices=["run", "summary"])
 p.add_argument("--root", default="/pub/ynagaraj/fork_rl"); p.add_argument("--data", default=pc.DATA); p.add_argument("--heads", default="/pub/ynagaraj/bubble_posttrain")
@@ -23,7 +24,7 @@ p.add_argument("--ckpt", default="/pub/ynagaraj/bubbleformer_ckpt/Bubbleformer-S
 p.add_argument("--seed", type=int, default=0); p.add_argument("--batch", type=int, default=8, help="8 = the batch of the locked farm, so the model parents use the same noise")
 p.add_argument("--scale", type=float, nargs=4, default=None, help="tuned output_scale (scripts/tuned_factors.py)")
 p.add_argument("--limit", type=int, default=0, help="only the first N starts (smoke test)")
-p.add_argument("--arm", choices=["noise", "zero", "backbone"], default="noise", help="noise = head with random noise (the locked static arm); zero = head integrated from z = 0 (not its mean); backbone = no head. Parents and forks both use it")
+p.add_argument("--arm", choices=["noise", "zero", "backbone", "dfun", "tv"], default="noise", help="noise = head with random noise (the locked static arm); zero = head integrated from z = 0 (not its mean); backbone = no head; dfun / tv = the noisy head's residual on the signed distance only / on temperature and velocity only. Parents and forks both use it")
 args = p.parse_args()
 device = "cuda" if torch.cuda.is_available() else "cpu"
 OUT = f"{args.root}/start_state"
@@ -57,6 +58,7 @@ class World:
         if args.arm == "zero": noise = torch.zeros_like(noise)
         condition = self.norm.build_condition(average_to_128(prediction), average_to_128(frames[:, -1]), wall)
         residual = self.norm.to_physical_residual(sample_residual(self.head, condition, noise=noise)[1])
+        if args.arm in KEEP: residual = residual * torch.tensor(KEEP[args.arm], device=residual.device).view(1, 1, 4, 1, 1)
         out = prediction + torch.nn.functional.interpolate(residual.flatten(0, 1), scale_factor=4, mode="bilinear", align_corners=False).view_as(prediction)
         if not torch.isfinite(out).all(): raise FloatingPointError("rollout is not finite")
         return out

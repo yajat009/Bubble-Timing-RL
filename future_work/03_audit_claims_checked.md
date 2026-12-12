@@ -87,3 +87,13 @@ Not checked (cited by name with no ID): DRIFT, kCGM, CADA, ORW-CFM-W2, Align-DA,
   `--legacy` reproduces the calibration run and Exp 5–8 exactly. That covers items 1, 2, 4, 5 and 6 above. The table of the new defaults is in `scripts/posttrain_args.py`, and the tests are in `tests/test_posttrain_fixes.py`.
 - **Tracker confirmation-window bug: confirmed and fixed behind a flag** (commit `2dc8ac4`). Under the default (`strict=False`), `lifecycle.follow` skipped the vanish and absorb checks during the 3 confirmation frames. So a bubble that rose and then vanished or merged still counted as "rise". The locked Fork RL score used that default and stays as it was. New evaluations should use `strict=True`.
 - **Locked test start states (raised by a later outside review): confirmed.** The fork parents are rollouts of the static tuned model saved 100, 150 and 200 frames after a true start (`fork_rl_v2.py`, `farm` mode). So the locked F(t) deficit was measured from the model's own mid-rollout states, not from simulation states. Report 01 was corrected on Dec 10 and now includes a direct start-state test.
+
+## Errata found later (Dec 12)
+
+A second line-by-line check of 01–03 against the repo and the cited papers found three errors. None changes a conclusion.
+
+1. **FK steering (02).** 02 says Feynman-Kac steering "lifted a 0.3% event rate to 69.7%". The paper ([arXiv 2501.06848](https://arxiv.org/abs/2501.06848)) reports 0.3% → **64.7%** with k = 8 particles. 02 is kept as received; use 64.7%.
+2. **"Live checkpoints" caveat (02, citation 17).** The current Hugging Face model card (`hpcforge/Bubbleformer`) does not carry this wording; it is a checkpoint list. It was either removed or misattributed. Do not quote it; record the checkpoint revision instead.
+3. **Cannon et al. (01).** 2.2 λ is the tallest *spreading* 3D bubble (2.213 λ); the tallest *pinned* one is 2.642 λ. Fixed in 01. The 3.42 λ 2D comparison and the argument stand.
+
+The same check settled items 11–13 above as true: `detect_departures.py` has `MIN_AREA = 200` and `DEBOUNCE_TIME = 1.0` (10 frames); the RVV gap is measured in `results/diagnostics/rvv_start_sweep.md`; the reproducibility gaps are listed in `results/fork_rl/RESULTS.md` §10. It also confirmed that HPCForge's `eikonal_loss` exists but training uses `LpLoss` only.

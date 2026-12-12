@@ -94,7 +94,7 @@ Interface-capturing CFD already uses "detect thin structure, then force topology
 4. Rebuild the SDF with a distance transform.
 5. Rate-limit to one cut per bubble.
 
-Leave velocity alone. With phase change, ∇·u ≠ 0 at the interface ([BubbleML](https://arxiv.org/abs/2307.14623)), so a divergence-free projection would be wrong **[Inference]**. Calibrate the gate from the simulation's own departures, not from Fritz or Han–Griffith. BubbleML is 2D planar, and those correlations are 3D. Cannon et al. give 2.2 λ as the tallest attached 3D bubble against 3.42 λ for 2D columnar shapes ([arXiv 2609.24342](https://arxiv.org/abs/2609.24342)) **[Literature]**. The main risk is what happens after the cut. Four of the five history frames still show the bubble attached, so the model may re-merge it with the wall. T-B and a re-attachment metric guard against this.
+Leave velocity alone. With phase change, ∇·u ≠ 0 at the interface ([BubbleML](https://arxiv.org/abs/2307.14623)), so a divergence-free projection would be wrong **[Inference]**. Calibrate the gate from the simulation's own departures, not from Fritz or Han–Griffith. BubbleML is 2D planar, and those correlations are 3D. Cannon et al. give 2.2 λ as the tallest spreading 3D bubble (2.64 λ for a pinned one) against 3.42 λ for 2D columnar shapes ([arXiv 2609.24342](https://arxiv.org/abs/2609.24342)) **[Literature]**. The main risk is what happens after the cut. Four of the five history frames still show the bubble attached, so the model may re-merge it with the wall. T-B and a re-attachment metric guard against this.
 
 **First experiment (Branch A).** Arms:
 - baseline,

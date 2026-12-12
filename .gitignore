@@ -11,3 +11,4 @@ results/start_state/start_state_results.tar
 results/oracle/oracle/raw_s*.pt
 results/oracle/oracle_results.tar
 results/oracle/noise_off/raw_*.pt
+results/start_state/arms/raw_*.pt

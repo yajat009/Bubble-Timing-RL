@@ -77,9 +77,26 @@ Pre-registered as Block 2c in `future_work/plans/EXPERIMENT_PLAN.md` (rules comm
 - From own rollouts, tv stays 0.10 (97) and 0.08 (107) below the simulation, with intervals that exclude 0: turning off the shape correction does not cure the long-rollout deficit **[Inference]**.
 - One head seed. Twall 97 and 107 were also used to find this variant, so a claim needs fresh seeds and other temperatures.
 
+## 6. Fresh seeds 1–5: dropping the shape correction is not safe as a plain switch
+
+Pre-registered as Block 2d (879d7ac, before the run). Arms full head and tv (temperature and velocity only), head seeds 1–5, the same 229 pairs, HPC3 free GPU (no cost). `scripts/tv_seeds_score.py`, results in `results/tv_seeds/` **[Measured]**:
+
+| F(30), all wall bubbles | Simulation | Full head | tv only | tv minus full head [95%] |
+|---|---|---|---|---|
+| True states, 97 | 0.29 | 0.21 | 0.27 | +0.06 [0.04, 0.08] |
+| True states, 107 | 0.34 | 0.23 | 0.30 | +0.07 [0.04, 0.09] |
+| Own rollouts, 97 | 0.29 | 0.20 | 0.19 | -0.01 [-0.04, +0.03] |
+| Own rollouts, 107 | 0.34 | 0.26 | 0.28 | +0.01 [-0.02, +0.05] |
+
+- **Rule G (the one-step gain repeats): yes**, in all 5 seeds at both Twall.
+- **Rule S (safe in rollouts): no.** The rise rate is not worse (lower ends -0.04 and -0.02, limit -0.05), but at 107 the state drifts: vapor share 0.042 against 0.034 in the simulation and 0.031 with the full head; median blob 42 cells against 34 and 37. Both miss the 10% limit. 97 passes. The prediction (S holds) was wrong.
+- **Rule R (helps rollouts): no.**
+- The shape correction is therefore needed somewhere in long rollouts and harmful at departure: fix it, do not drop it **[Inference]**.
+- A t interval over the five per-seed differences gives the same reading for F(30).
+
 ## What this changes in the plan
 
 - **Step 3 (neck-cut correction) is deprioritized:** pinch-off is not the bottleneck **[Inference]**.
 - **Pushforward fine-tuning is not first either:** the largest gap appears in the first predicted frame **[Inference]**.
-- **Split-head test done (section 5):** the shape correction causes the head's damage; whether dropping it is safe in rollouts is not shown with one seed. Next: the same rule on fresh head seeds 1–5 (Block 2d).
+- **Split-head test done (section 5):** the shape correction causes the head's damage; dropping it everywhere is not safe in rollouts at Twall 107 (section 6, fresh seeds 1–5).
 - Step 1 (tracker against blind human labels) is still open and still needed before any of these numbers go into a paper.

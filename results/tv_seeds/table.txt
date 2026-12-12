@@ -1,0 +1,40 @@
+seeds [1, 2, 3, 4, 5] start-state pairs 229
+true/97/F30_small       sim 0.143 noise 0.064 tv 0.137  noise-sim -0.079 [-0.124, -0.039]  tv-sim -0.006 [-0.051, +0.037]  tv-noise +0.073 [+0.039, +0.110]  per seed +0.093 +0.086 +0.064 +0.071 +0.050
+true/97/F30_medium      sim 0.199 noise 0.100 tv 0.168  noise-sim -0.099 [-0.161, -0.036]  tv-sim -0.031 [-0.086, +0.025]  tv-noise +0.068 [+0.029, +0.108]  per seed +0.045 +0.068 +0.091 +0.085 +0.051
+true/97/F30_large       sim 0.487 noise 0.417 tv 0.453  noise-sim -0.070 [-0.116, -0.026]  tv-sim -0.033 [-0.071, +0.002]  tv-noise +0.036 [+0.000, +0.077]  per seed +0.075 +0.059 +0.005 +0.027 +0.016
+true/97/F30_all         sim 0.290 noise 0.208 tv 0.266  noise-sim -0.082 [-0.114, -0.050]  tv-sim -0.025 [-0.052, +0.005]  tv-noise +0.058 [+0.036, +0.080]  per seed +0.070 +0.070 +0.052 +0.060 +0.038
+true/97/rises_per_fork  sim 1.270 noise 0.910 tv 1.162  noise-sim -0.360 [-0.497, -0.220]  tv-sim -0.108 [-0.227, +0.020]  tv-noise +0.252 [+0.160, +0.352]  per seed +0.304 +0.304 +0.226 +0.261 +0.165
+true/97/vapor           sim 0.026 noise 0.022 tv 0.025  noise-sim -0.004 [-0.004, -0.003]  tv-sim -0.001 [-0.001, -0.001]  tv-noise +0.003 [+0.002, +0.003]  per seed +0.003 +0.003 +0.002 +0.003 +0.003
+true/97/flux            sim 47618.325 noise 49147.825 tv 50666.062  noise-sim +1529.500 [+711.186, +2321.464]  tv-sim +3047.737 [+2429.646, +3717.712]  tv-noise +1518.237 [+715.577, +2303.826]  per seed +2292.091 +2527.502 +1572.436 +199.874 +999.283
+true/97/median_size {'sim': 32.0, 'noise': 30.0, 'tv': 32.0}
+model/97/F30_small       sim 0.143 noise 0.048 tv 0.040  noise-sim -0.095 [-0.151, -0.036]  tv-sim -0.103 [-0.156, -0.048]  tv-noise -0.008 [-0.044, +0.028]  per seed -0.004 +0.012 -0.036 +0.010 -0.015
+model/97/F30_medium      sim 0.199 noise 0.077 tv 0.114  noise-sim -0.122 [-0.186, -0.058]  tv-sim -0.085 [-0.148, -0.021]  tv-noise +0.037 [-0.014, +0.089]  per seed +0.088 +0.026 -0.017 +0.035 +0.061
+model/97/F30_large       sim 0.487 noise 0.367 tv 0.321  noise-sim -0.119 [-0.182, -0.056]  tv-sim -0.165 [-0.226, -0.101]  tv-noise -0.046 [-0.105, +0.015]  per seed +0.006 -0.054 -0.047 -0.031 -0.103
+model/97/F30_all         sim 0.290 noise 0.198 tv 0.191  noise-sim -0.092 [-0.130, -0.052]  tv-sim -0.099 [-0.136, -0.060]  tv-noise -0.007 [-0.040, +0.025]  per seed +0.019 -0.018 +0.004 -0.007 -0.036
+model/97/rises_per_fork  sim 1.270 noise 0.748 tv 0.757  noise-sim -0.522 [-0.687, -0.343]  tv-sim -0.513 [-0.670, -0.341]  tv-noise +0.009 [-0.119, +0.143]  per seed +0.113 -0.035 +0.043 -0.017 -0.061
+model/97/vapor           sim 0.026 noise 0.022 tv 0.023  noise-sim -0.004 [-0.005, -0.003]  tv-sim -0.002 [-0.004, -0.001]  tv-noise +0.002 [+0.001, +0.003]  per seed +0.002 +0.003 +0.001 +0.002 +0.002
+model/97/flux            sim 47618.325 noise 50420.059 tv 51469.167  noise-sim +2801.734 [+1836.361, +3781.486]  tv-sim +3850.843 [+2818.615, +4930.107]  tv-noise +1049.109 [+31.723, +2033.317]  per seed +1440.292 +1739.763 +1666.024 +66.322 +333.143
+model/97/median_size {'sim': 32.0, 'noise': 34.0, 'tv': 34.0}
+true/107/F30_small       sim 0.130 noise 0.033 tv 0.077  noise-sim -0.096 [-0.154, -0.042]  tv-sim -0.053 [-0.117, +0.005]  tv-noise +0.043 [+0.009, +0.081]  per seed +0.006 +0.068 +0.025 +0.074 +0.043
+true/107/F30_medium      sim 0.207 noise 0.111 tv 0.154  noise-sim -0.095 [-0.147, -0.045]  tv-sim -0.053 [-0.099, -0.004]  tv-noise +0.043 [-0.005, +0.091]  per seed +0.098 +0.040 +0.040 -0.006 +0.040
+true/107/F30_large       sim 0.644 noise 0.505 tv 0.614  noise-sim -0.139 [-0.209, -0.070]  tv-sim -0.030 [-0.086, +0.027]  tv-noise +0.109 [+0.055, +0.165]  per seed +0.108 +0.160 +0.062 +0.129 +0.088
+true/107/F30_all         sim 0.343 noise 0.232 tv 0.299  noise-sim -0.112 [-0.144, -0.078]  tv-sim -0.045 [-0.074, -0.016]  tv-noise +0.067 [+0.040, +0.094]  per seed +0.074 +0.092 +0.043 +0.068 +0.058
+true/107/rises_per_fork  sim 1.596 noise 1.077 tv 1.389  noise-sim -0.519 [-0.671, -0.365]  tv-sim -0.207 [-0.343, -0.075]  tv-noise +0.312 [+0.188, +0.440]  per seed +0.342 +0.430 +0.202 +0.316 +0.272
+true/107/vapor           sim 0.034 noise 0.030 tv 0.035  noise-sim -0.004 [-0.004, -0.003]  tv-sim +0.001 [+0.001, +0.002]  tv-noise +0.005 [+0.004, +0.005]  per seed +0.005 +0.005 +0.004 +0.006 +0.004
+true/107/flux            sim 60608.060 noise 61396.761 tv 62030.966  noise-sim +788.701 [-292.969, +1897.715]  tv-sim +1422.906 [+529.265, +2276.457]  tv-noise +634.205 [-483.343, +1796.861]  per seed +1358.793 +2446.550 +473.377 -104.654 -1003.042
+true/107/median_size {'sim': 34.0, 'noise': 34.0, 'tv': 35.0}
+model/107/F30_small       sim 0.130 noise 0.056 tv 0.072  noise-sim -0.074 [-0.134, -0.018]  tv-sim -0.057 [-0.121, +0.006]  tv-noise +0.017 [-0.026, +0.063]  per seed +0.027 +0.054 +0.026 -0.008 -0.019
+model/107/F30_medium      sim 0.207 noise 0.115 tv 0.126  noise-sim -0.092 [-0.162, -0.018]  tv-sim -0.081 [-0.145, -0.015]  tv-noise +0.011 [-0.050, +0.075]  per seed -0.012 +0.086 -0.033 -0.045 +0.060
+model/107/F30_large       sim 0.644 noise 0.473 tv 0.514  noise-sim -0.172 [-0.240, -0.099]  tv-sim -0.130 [-0.199, -0.063]  tv-noise +0.041 [-0.017, +0.096]  per seed +0.011 +0.070 +0.011 +0.084 +0.027
+model/107/F30_all         sim 0.343 noise 0.263 tv 0.276  noise-sim -0.081 [-0.120, -0.040]  tv-sim -0.068 [-0.102, -0.033]  tv-noise +0.013 [-0.022, +0.047]  per seed +0.001 +0.047 +0.016 -0.021 +0.024
+model/107/rises_per_fork  sim 1.596 noise 1.121 tv 1.246  noise-sim -0.475 [-0.659, -0.282]  tv-sim -0.351 [-0.504, -0.209]  tv-noise +0.125 [-0.037, +0.281]  per seed +0.114 +0.281 +0.158 -0.070 +0.140
+model/107/vapor           sim 0.034 noise 0.031 tv 0.042  noise-sim -0.003 [-0.005, -0.000]  tv-sim +0.008 [+0.006, +0.011]  tv-noise +0.011 [+0.008, +0.014]  per seed +0.012 +0.014 +0.007 +0.014 +0.009
+model/107/flux            sim 60608.060 noise 61989.784 tv 62904.953  noise-sim +1381.724 [+584.470, +2238.316]  tv-sim +2296.893 [+1264.995, +3339.200]  tv-noise +915.169 [-7.408, +1838.443]  per seed +554.232 +1563.311 +982.099 -3.341 +1479.544
+model/107/median_size {'sim': 34.0, 'noise': 37.0, 'tv': 42.0}
+sensitivity true/97/F30_all  mean of 5 seed differences +0.058, t interval [+0.041, +0.074]
+sensitivity true/107/F30_all  mean of 5 seed differences +0.067, t interval [+0.045, +0.090]
+sensitivity model/97/F30_all  mean of 5 seed differences -0.008, t interval [-0.033, +0.018]
+sensitivity model/107/F30_all  mean of 5 seed differences +0.013, t interval [-0.019, +0.045]
+97: own rollouts tv-noise [-0.040, +0.025], overshoot False, state checks {'median_size': True, 'vapor': True, 'flux': True}
+107: own rollouts tv-noise [-0.022, +0.047], overshoot False, state checks {'median_size': False, 'vapor': False, 'flux': True}
+Rules: {'S': 'no', 'G': True, 'R': False, 'per_wall': {'S': ['yes', 'no'], 'G': [True, True], 'R': [False, False]}}

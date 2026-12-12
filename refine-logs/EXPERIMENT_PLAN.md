@@ -44,6 +44,17 @@ All pass and kill thresholds below are proposals fixed before the runs. They are
 - Success criterion (reading, not pass/fail): deficit from simulation starts → one-step map at fault; deficit only from model parents → errors build up (add pushforward arm A1). T-B < 70% of simulation or rise velocity < 0.7× → post-detachment dynamics wrong, skip surgery (Branch B fine-tune).
 - Priority: MUST-RUN. 2–5 A100-h, $5–10.
 
+### Block 2c, exploratory: split-head test (written Dec 12, before the run)
+
+- Question: the head's residual lowers the rise rate from true states but seems to steady long rollouts (results/oracle/noise_off, results/start_state/arms). Which of its fields does which?
+- Arms (frozen head seed 0, random noise on, tuned output_scale): **dfun** = the residual is added to the signed distance only; **tv** = added to temperature and the two velocities only. Next to the existing arms: noise (all four fields), backbone (none), simulation. Same 300 oracle events (T-A, T-B) and the same 229 start-state pairs. No training, free HPC3 GPU.
+- Known without running: the vapor mask is dfun > 0, and the fields act on each other only through the next backbone call. So in forecast frames 1–5 of a fork from a true state, the tv mask must equal the backbone mask and the dfun mask must equal the noise mask. This is a check of the code, not evidence. It also means that the head's share of the **first-frame** merges (noise minus backbone) already comes from dfun. The run is informative only for frames 6 and later, for climb and F(30), and for the arms' own rollouts.
+- Prediction: dfun behaves like noise (many merges, low F(30) from true states); tv behaves like backbone from true states. Open, with a weak guess of yes: whether tv also keeps the own-rollout states as good as noise does.
+- Comparisons use the HPC3 seed 0 noise arm (same noise, same GPU type), 95% paired bootstrap (events, or starts).
+- Reading rule 1, "the dfun residual causes the head's damage": at BOTH Twall, for T-B merges within 10 frames and for F(30) of all wall bubbles from true states, tv closes at least half of the noise-to-backbone gap with a tv minus noise interval that excludes 0, and dfun closes less than half of it. If dfun closes at least half and tv does not, the damage comes from temperature and velocity. Anything else: mixed, no single field to switch off.
+- Reading rule 2, "tv is a candidate fix without training": rule 1 holds, and from own rollouts at BOTH Twall (a) the tv minus noise interval for F(30) of all wall bubbles has its lower end above -0.05, (b) F(30) is not above the simulation by more than 0.05 in total, (c) median blob size, vapor share and heat flux are each within 10% of the simulation or at least as close to it as noise. If (a) fails because the interval is wide, the answer is "not shown", not "no".
+- Limits: one head seed, many comparisons, rules chosen after seeing the noise / backbone results. A pass would need the other seeds and a long rollout before any claim.
+
 ### Block 3: Fixed neck-wall correction vs the unchanged model (step 3)
 - Claim tested: C3.
 - Compared systems: no correction; redistance-only control; neck rule at h_c ∈ {1, 1.5, 2} coarse cells; size gate at the 75th/90th/95th percentile of simulation departure sizes. Neck and size thresholds calibrated on training Twall only.

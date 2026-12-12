@@ -69,6 +69,8 @@ All pass and kill thresholds below are proposals fixed before the runs. They are
 - What follows: S and G hold -> tv becomes the static baseline candidate, and the next free test is a long rollout (departure counts and heat flux against the simulation) plus Twall values not used here. S fails -> keep the full head in rollouts; the shape correction must be fixed, not dropped. In every case the own-rollout deficit that remains is the backbone's and needs training (not free, so ask first).
 - Limits: the same starts and the same two Twall as the tests that suggested tv; not a held-out test of temperature.
 
+- **Result (Dec 12, jobs 60544479 and one resubmission): G yes, S no, R no.** S fails at Twall 107 on the state checks (vapor share 0.042 vs 0.034, median blob 42 vs 34 cells), not on F(30). The prediction that S holds was wrong. Table: results/tv_seeds/table.txt.
+
 ### Block 3: Fixed neck-wall correction vs the unchanged model (step 3)
 - Claim tested: C3.
 - Compared systems: no correction; redistance-only control; neck rule at h_c ∈ {1, 1.5, 2} coarse cells; size gate at the 75th/90th/95th percentile of simulation departure sizes. Neck and size thresholds calibrated on training Twall only.

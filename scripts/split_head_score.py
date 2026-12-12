@@ -36,7 +36,7 @@ for arm, f in ARMS.items():
         O.setdefault(key, {}).update(row)
 O = {k: v for k, v in O.items() if len(v) == len(ARMS) + 1}
 for a, b in (("dfun", "noise"), ("tv", "backbone"), ("dfun", "backbone")):
-    d = [(mask(bits[k][a])[:6] != mask(bits[k][b])[:6]).mean() for k in O]; print(f"code check, forecast frames 1-5, cells that differ {a} vs {b}: mean {np.mean(d):.6f}, worst fork {np.max(d):.6f}")
+    d = [(mask(bits[k][a])[1:6] != mask(bits[k][b])[1:6]).mean() for k in O]; print(f"code check, forecast frames 1-5, cells that differ {a} vs {b}: mean {np.mean(d):.6f}, worst fork {np.max(d):.6f}")
 for t in (97, 107):
     for test, keys in (("A", ("pinch10", "rise30")), ("B", ("contact", "merge", "merge_first_frame", "merge_6_to_10", "fall_back", "climb30", "rise30", "speed"))):
         ev = sorted(k for k in O if k[:2] == (t, test)); ix = rng.integers(len(ev), size=(4000, len(ev)))
@@ -53,14 +53,15 @@ def describe(r):
     return out
 
 
-F, wall = {}, {}
+F, wall, early = {}, {}, {}
 for arm, f in ARMS.items():
     for r in torch.load(f"results/start_state/arms/{f}", weights_only=False)["rows"]:
         wall[r["start"]] = r["twall"]
+        if r["source"] == "true" and arm in ("noise", "dfun", "tv", "backbone"): early.setdefault((r["start"], r["snapshot"]), {})[arm] = mask(r["vapor"])[1:6]
         if r["source"] != "sim": F.setdefault((arm, r["source"]), {})[r["start"], r["snapshot"]] = describe(r)
         elif arm == "noise":
             for source in ("true", "model"): F.setdefault(("sim", source), {})[r["start"], r["snapshot"]] = describe(r)
-pairs = set.intersection(*[set(d) for d in F.values()]); print("start-state pairs:", len(pairs))
+pairs = set.intersection(*[set(d) for d in F.values()]); print("start-state pairs:", len(pairs), " code check, true-state forks, frames 1-5, worst share of cells that differ:", {f"{a} vs {b}": float(max((v[a] != v[b]).mean() for v in early.values())) for a, b in (("dfun", "noise"), ("tv", "backbone"))})
 for t in (97, 107):
     starts = sorted(s for s in wall if wall[s] == t and any(q[0] == s for q in pairs)); ix = rng.integers(len(starts), size=(4000, len(starts)))
     for source in ("true", "model"):
@@ -77,12 +78,12 @@ for t in (97, 107):
     for m in (f"T-B/{t}/merge", f"true/{t}/F30_all"):
         q = S[m]; gap = q["backbone"] - q["noise"]; share = {a: (q[a] - q["noise"]) / gap for a in ("tv", "dfun")}; clear = {a: q[f"{a}-noise"][1] > 0 or q[f"{a}-noise"][2] < 0 for a in share}
         print(f"  {m:20s} share of the noise-to-backbone gap closed: tv {share['tv']:.2f} (differs from noise: {clear['tv']}), dfun {share['dfun']:.2f} (differs from noise: {clear['dfun']})")
-        one["tv"].append(share["tv"] >= .5 and clear["tv"] and share["dfun"] < .5); one["dfun"].append(share["dfun"] >= .5 and share["tv"] < .5)
+        one["tv"].append(share["tv"] >= .5 and clear["tv"] and share["dfun"] < .5); one["dfun"].append(share["dfun"] >= .5 and clear["dfun"] and share["tv"] < .5)
 rule1 = "dfun residual causes the damage" if all(one["tv"]) else "temperature / velocity residual causes it" if all(one["dfun"]) else "mixed"; print("  ->", rule1)
 print("Rule 2"); two = []
 for t in (97, 107):
     q = S[f"model/{t}/F30_all"]; a, b = q["tv-noise"][1] > -.05, q["tv"] - q["sim"] <= .05; c = {}
     for m in ("median_size", "vapor", "flux"): v = S[f"model/{t}/{m}"]; c[m] = abs(v["tv"] / v["sim"] - 1) <= .1 or abs(v["tv"] - v["sim"]) <= abs(v["noise"] - v["sim"])
-    print(f"  {t}: (a) F30 not clearly worse than noise {a} {q['tv-noise']}, (b) no overshoot {b}, (c) {c}"); two.append(a and b and all(c.values()))
-rule2 = rule1.startswith("dfun") and all(two); print("  -> tv is a candidate fix:", rule2); S["rules"] = {"rule1": rule1, "rule2": bool(rule2)}
+    print(f"  {t}: (a) F30 not clearly worse than noise {a} {q['tv-noise']}, (b) no overshoot {b}, (c) {c}"); two.append("yes" if a and b and all(c.values()) else "not shown" if b and all(c.values()) and q["tv-noise"][2] > -.05 else "no")       # only (a) fails, and the interval still reaches above -0.05: too wide to tell
+rule2 = "no" if not rule1.startswith("dfun") or "no" in two else "not shown" if "not shown" in two else "yes"; print("  -> tv is a candidate fix:", rule2); S["rules"] = {"rule1": rule1, "rule2": rule2, "rule2_per_wall": two}
 os.makedirs("results/split_head", exist_ok=True); json.dump(S, open("results/split_head/summary.json", "w"), indent=1, default=float)

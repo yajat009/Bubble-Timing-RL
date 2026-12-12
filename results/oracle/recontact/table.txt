@@ -1,0 +1,27 @@
+stored re-contact flags checked: 1548, not reproduced: 0
+97 any        sim 0.186  model 0.531  diff +0.345 [+0.274, +0.417]  events 140
+97 fall_back  sim 0.007  model 0.088  diff +0.081 [+0.050, +0.117]  events 140
+97 merge      sim 0.171  model 0.400  diff +0.229 [+0.160, +0.295]  events 140
+97 unclear    sim 0.007  model 0.043  diff +0.036 [+0.012, +0.062]  events 140
+97 merge_at_1 sim 0.036  model 0.224  diff +0.188 [+0.140, +0.238]  events 140
+    sim   None       n 114  rises within 30: 0.97
+    sim   fall_back  n   1  rises within 30: 1.00  median frame 1, lowest row before contact 1, center shift -0.08 rows, joining wall blob 0 cells
+    sim   merge      n  24  rises within 30: 0.92  median frame 2, lowest row before contact 2, center shift -0.69 rows, joining wall blob 12 cells
+    sim   unclear    n   1  rises within 30: 1.00  median frame 1, lowest row before contact 1, center shift +0.02 rows, joining wall blob 0 cells
+    model None       n 197  rises within 30: 0.91
+    model fall_back  n  37  rises within 30: 0.65  median frame 1, lowest row before contact 2, center shift -0.37 rows, joining wall blob 0 cells
+    model merge      n 168  rises within 30: 0.71  median frame 1, lowest row before contact 2, center shift -1.12 rows, joining wall blob 11 cells
+    model unclear    n  18  rises within 30: 0.89  median frame 1, lowest row before contact 1, center shift +0.37 rows, joining wall blob 0 cells
+107 any        sim 0.263  model 0.534  diff +0.271 [+0.203, +0.342]  events 118
+107 fall_back  sim 0.017  model 0.051  diff +0.034 [+0.006, +0.062]  events 118
+107 merge      sim 0.220  model 0.455  diff +0.234 [+0.169, +0.299]  events 118
+107 unclear    sim 0.025  model 0.028  diff +0.003 [-0.025, +0.028]  events 118
+107 merge_at_1 sim 0.093  model 0.302  diff +0.209 [+0.147, +0.271]  events 118
+    sim   None       n  87  rises within 30: 0.99
+    sim   fall_back  n   2  rises within 30: 1.00  median frame 1, lowest row before contact 1, center shift -0.18 rows, joining wall blob 0 cells
+    sim   merge      n  26  rises within 30: 1.00  median frame 2, lowest row before contact 4, center shift -0.97 rows, joining wall blob 24 cells
+    sim   unclear    n   3  rises within 30: 1.00  median frame 2, lowest row before contact 1, center shift +0.02 rows, joining wall blob 0 cells
+    model None       n 165  rises within 30: 0.87
+    model fall_back  n  18  rises within 30: 0.56  median frame 1, lowest row before contact 2, center shift -0.26 rows, joining wall blob 0 cells
+    model merge      n 161  rises within 30: 0.71  median frame 1, lowest row before contact 2, center shift -1.05 rows, joining wall blob 17 cells
+    model unclear    n  10  rises within 30: 0.80  median frame 1, lowest row before contact 1, center shift +0.50 rows, joining wall blob 0 cells

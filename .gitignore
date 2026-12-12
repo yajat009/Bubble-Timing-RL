@@ -2,3 +2,7 @@ __pycache__/
 *.log
 results/fork_rl/lambda/fork_results.tar
 results/fork_rl/lambda/x/
+results/start_state/start_state/raw_s*.pt
+results/start_state/start_state_results.tar
+results/oracle/oracle/raw_s*.pt
+results/oracle/oracle_results.tar

@@ -23,6 +23,7 @@ p.add_argument("--root", default="/pub/ynagaraj/fork_rl"); p.add_argument("--dat
 p.add_argument("--ckpt", default="/pub/ynagaraj/bubbleformer_ckpt/Bubbleformer-S-PB-Subcooled.ckpt")
 p.add_argument("--seed", type=int, default=0); p.add_argument("--batch", type=int, default=8); p.add_argument("--per-wall", type=int, default=150)
 p.add_argument("--scale", type=float, nargs=4, default=None, help="tuned output_scale (scripts/tuned_factors.py)")
+p.add_argument("--arm", choices=["noise", "zero", "backbone"], default="noise", help="run: noise = head with random noise (the locked static arm); zero = head integrated from z = 0, no randomness (not its mean); backbone = no head at all")
 args = p.parse_args()
 device = "cuda" if torch.cuda.is_available() else "cpu"
 OUT = f"{args.root}/oracle"; NEED = FRAMES + FORK_BUNDLES * FRAMES
@@ -110,7 +111,7 @@ elif args.mode == "run":
     backbone = pc.Backbone(args.ckpt, device); head, norm = load_head(f"{args.heads}/head_pretrained_s{args.seed}.pt", device, None)
     assert args.scale, "--scale is required"; head.output_scale.copy_(output_scale_tensor(args.scale, device))
     meta = {t: pc.load_metadata(t, args.data) for t in EVAL}; data = {t: fields(t) for t in EVAL}
-    path = f"{OUT}/raw_s{args.seed}.pt"; old = torch.load(path, weights_only=False) if os.path.exists(path) else {"done": 0, "rows": []}; rows = old["rows"]
+    path = f"{OUT}/raw_{'' if args.arm == 'noise' else args.arm + '_'}s{args.seed}.pt"; old = torch.load(path, weights_only=False) if os.path.exists(path) else {"done": 0, "rows": []}; rows = old["rows"]
     for i in range(old["done"], len(jobs), args.batch):
         part = [q for q in jobs[i:i + args.batch] if q[3] - FRAMES + 1 >= 0 and q[3] + NEED - FRAMES < len(data[events[q[0]]["twall"]])]
         if part:
@@ -121,8 +122,14 @@ elif args.mode == "run":
             model = [vapor128(frames.half().float()[:, -1:])]
             with torch.no_grad():
                 for _ in range(FORK_BUNDLES):
-                    pred = backbone(frames, fluid); cond = norm.build_condition(average_to_128(pred), average_to_128(frames[:, -1]), wall)
-                    res = norm.to_physical_residual(sample_residual(head, cond, noise=torch.cat([torch.randn(1, 20, 128, 128, device=device, generator=g) for g in gens]))[1])
+                    pred = backbone(frames, fluid)
+                    if args.arm == "backbone":
+                        frames = pred
+                        if not torch.isfinite(frames).all(): print("non-finite batch skipped at job", i, flush=True); model = None; break
+                        model.append(vapor128(frames)); continue
+                    cond = norm.build_condition(average_to_128(pred), average_to_128(frames[:, -1]), wall)
+                    noise = torch.cat([torch.randn(1, 20, 128, 128, device=device, generator=g) for g in gens])
+                    res = norm.to_physical_residual(sample_residual(head, cond, noise=torch.zeros_like(noise) if args.arm == "zero" else noise)[1])
                     frames = pred + torch.nn.functional.interpolate(res.flatten(0, 1), scale_factor=4, mode="bilinear", align_corners=False).view_as(pred)
                     if not torch.isfinite(frames).all(): print("non-finite batch skipped at job", i, flush=True); model = None; break
                     model.append(vapor128(frames))

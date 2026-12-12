@@ -23,6 +23,7 @@ p.add_argument("--ckpt", default="/pub/ynagaraj/bubbleformer_ckpt/Bubbleformer-S
 p.add_argument("--seed", type=int, default=0); p.add_argument("--batch", type=int, default=8, help="8 = the batch of the locked farm, so the model parents use the same noise")
 p.add_argument("--scale", type=float, nargs=4, default=None, help="tuned output_scale (scripts/tuned_factors.py)")
 p.add_argument("--limit", type=int, default=0, help="only the first N starts (smoke test)")
+p.add_argument("--arm", choices=["noise", "zero", "backbone"], default="noise", help="noise = head with random noise (the locked static arm); zero = head integrated from z = 0 (not its mean); backbone = no head. Parents and forks both use it")
 args = p.parse_args()
 device = "cuda" if torch.cuda.is_available() else "cpu"
 OUT = f"{args.root}/start_state"
@@ -50,6 +51,10 @@ class World:
     def step(self, frames, twall, noise):
         fluid = torch.cat([fluid_params(self.meta[int(t)]) for t in twall]).to(device); wall = torch.tensor([float(t) for t in twall], device=device)
         prediction = self.backbone(frames, fluid)
+        if args.arm == "backbone":
+            if not torch.isfinite(prediction).all(): raise FloatingPointError("rollout is not finite")
+            return prediction
+        if args.arm == "zero": noise = torch.zeros_like(noise)
         condition = self.norm.build_condition(average_to_128(prediction), average_to_128(frames[:, -1]), wall)
         residual = self.norm.to_physical_residual(sample_residual(self.head, condition, noise=noise)[1])
         out = prediction + torch.nn.functional.interpolate(residual.flatten(0, 1), scale_factor=4, mode="bilinear", align_corners=False).view_as(prediction)
@@ -60,6 +65,12 @@ class World:
 def vapor128(frames):
     """(B, T, 4, 512, 512) -> bool (B, T, 128, 128), as fork_rl_v2.World.observe."""
     return (average_to_128((frames[:, :, 0] > 0).float()) > 0.5).cpu().numpy()
+
+
+def heat_flux(frames, twall, world):
+    """Wall heat-flux proxy of the post-training scores (posttrain_common.wall_heat_flux), per frame: (B, T)."""
+    coarse = average_to_128(frames); wall = torch.tensor([world.meta[int(t)]["heater"]["wallTemp"] for t in twall], device=frames.device).view(-1, 1, 1)
+    return pc.wall_heat_flux(coarse[:, :, 0, 0, world.columns], coarse[:, :, 1, 0, world.columns], wall).cpu().numpy()
 
 
 def fates(vapor):
@@ -79,18 +90,18 @@ def true_window(t, first, n):
 
 
 def fork(world, states, twall, seeds):
-    """35-frame static forks from (B, 5, 4, 512, 512) states; fork i uses noise seed seeds[i]. Returns bool (B, 36, 128, 128): the state's last frame, then 35 frames."""
-    gens = [torch.Generator(device=device).manual_seed(int(s)) for s in seeds]; frames = states; out = [vapor128(frames.half().float()[:, -1:])]
+    """35-frame static forks from (B, 5, 4, 512, 512) states; fork i uses noise seed seeds[i]. Returns bool (B, 36, 128, 128) and the heat flux (B, 36): the state's last frame, then 35 frames."""
+    gens = [torch.Generator(device=device).manual_seed(int(s)) for s in seeds]; frames = states; first = frames.half().float()[:, -1:]; out, flux = [vapor128(first)], [heat_flux(first, twall, world)]
     for _ in range(FORK_BUNDLES):
         noise = torch.cat([torch.randn(1, 20, 128, 128, device=device, generator=g) for g in gens])
-        frames = world.step(frames, twall, noise); out.append(vapor128(frames))
-    return np.concatenate(out, 1)
+        frames = world.step(frames, twall, noise); out.append(vapor128(frames)); flux.append(heat_flux(frames, twall, world))
+    return np.concatenate(out, 1), np.concatenate(flux, 1)
 
 
 if args.mode == "run":
     world, z = World(), np.load(f"{args.root}/starts_eval.npz"); os.makedirs(OUT, exist_ok=True)
     frames_all, twall_all, first_all = z["frames"], z["twall"], z["first"]; n = args.limit or len(twall_all)
-    path = f"{OUT}/raw_s{args.seed}.pt"; old = torch.load(path, weights_only=False) if os.path.exists(path) else {"done": [], "rows": []}
+    path = f"{OUT}/raw_{'' if args.arm == 'noise' else args.arm + '_'}s{args.seed}.pt"; old = torch.load(path, weights_only=False) if os.path.exists(path) else {"done": [], "rows": []}
     rows, done, failed = old["rows"], set(old["done"]), old.get("failed", [])
     for i in range(0, n, args.batch):
         ids = list(range(i, min(i + args.batch, n)))
@@ -111,12 +122,13 @@ if args.mode == "run":
                 seeds = [10 ** 9 + 10 ** 6 * args.seed + 100 * ids[b] + k for b in keep]                       # the same fork noise for the model and the true state
                 model_state = frames[keep].half().float()                                                      # the parent as farm saves it
                 true_state = torch.stack([sim[b][:FRAMES] for b in keep]).to(device); twk = [twall[b] for b in keep]
+                sim_frames = torch.stack([sim[b][FRAMES - 1:] for b in keep]).to(device)
                 masks = {"model": fork(world, model_state, twk, seeds), "true": fork(world, true_state, twk, seeds),
-                         "sim": vapor128(torch.stack([sim[b][FRAMES - 1:] for b in keep]).to(device))}
+                         "sim": (vapor128(sim_frames), heat_flux(sim_frames, twk, world))}
                 for j, b in enumerate(keep):
                     q = ids[b]
-                    for source, m in masks.items():
-                        batch_rows.append({"start": q, "twall": int(twall_all[q]), "snapshot": k, "source": source, "bubbles": fates(m[j]), "vapor": np.packbits(m[j])})
+                    for source, (m, flux) in masks.items():
+                        batch_rows.append({"start": q, "twall": int(twall_all[q]), "snapshot": k, "source": source, "bubbles": fates(m[j]), "vapor": np.packbits(m[j]), "flux": flux[j].astype(np.float32)})
         except FloatingPointError as e:                                                                   # one non-finite rollout must not stop the paid run; the batch is recorded as failed
             print(f"starts {ids[0]}-{ids[-1]} FAILED ({e}); skipped", flush=True); batch_rows = []; failed.extend(ids)
         rows += batch_rows

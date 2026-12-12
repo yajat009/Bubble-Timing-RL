@@ -57,6 +57,18 @@ All pass and kill thresholds below are proposals fixed before the runs. They are
 
 - **Result (Dec 12, job 60539014): rule 1 holds (the dfun residual causes the damage); rule 2 not shown** (97: tv minus noise -0.009 [-0.059, +0.039] from own rollouts; every other condition passes). Table: results/split_head/table.txt, future_work/04_step2_results.md section 5.
 
+### Block 2d, confirmation on fresh seeds: temperature / velocity-only head (written Dec 12, before the run)
+
+- Question: Block 2c left open whether dropping the dfun residual (arm **tv**) is safe in the model's own rollouts. One seed gave tv minus noise -0.009 [-0.059, +0.039] at Twall 97.
+- Data: head seeds 1–5 only (seed 0 chose the variant and is not pooled in), arms noise and tv, the same 229 start-state pairs. Noise was already run at seeds 1 and 2 on Lambda; it is rerun here so that both arms share noise and GPU type. Free HPC3 GPU.
+- Measure: F(30) of all wall bubbles, strict rule, tv minus noise. 95% bootstrap that resamples starts and seeds (crossed). With 5 seeds the seed part of the interval is rough, so the five per-seed differences are always shown.
+- Rule S (safe): from own rollouts at BOTH Twall, the lower end of tv minus noise is above -0.05, F(30) is not above the simulation by more than 0.05, and median blob size, vapor share and heat flux are each within 10% of the simulation or at least as close to it as noise. Not safe: at either Twall the upper end is below -0.05, or another condition fails. Otherwise: not shown.
+- Rule G (one-step gain repeats): from true states at BOTH Twall, the lower end of tv minus noise is above 0.
+- Rule R (helps rollouts): from own rollouts at BOTH Twall, the lower end of tv minus noise is above 0. Expected to fail at 97.
+- Prediction: G holds, S holds, R fails.
+- What follows: S and G hold -> tv becomes the static baseline candidate, and the next free test is a long rollout (departure counts and heat flux against the simulation) plus Twall values not used here. S fails -> keep the full head in rollouts; the shape correction must be fixed, not dropped. In every case the own-rollout deficit that remains is the backbone's and needs training (not free, so ask first).
+- Limits: the same starts and the same two Twall as the tests that suggested tv; not a held-out test of temperature.
+
 ### Block 3: Fixed neck-wall correction vs the unchanged model (step 3)
 - Claim tested: C3.
 - Compared systems: no correction; redistance-only control; neck rule at h_c ∈ {1, 1.5, 2} coarse cells; size gate at the 75th/90th/95th percentile of simulation departure sizes. Neck and size thresholds calibrated on training Twall only.

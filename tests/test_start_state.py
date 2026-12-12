@@ -67,4 +67,16 @@ for arm in ("zero", "backbone"):
     other = {(r["start"], r["snapshot"], r["source"]): r for r in torch.load(f"{D}/start_state/raw_{arm}_s0.pt", weights_only=False)["rows"]}; assert other
     for key, r in other.items(): assert np.array_equal(r["vapor"], by[key]["vapor"]) and r["flux"].shape == (36,) and np.allclose(r["flux"], by[key]["flux"]), (arm, key)      # this toy head adds nothing, so every arm must agree
 print("arms: backbone never calls the head, zero gives it no noise, same starts and flux: ok")
+class Seen(pc.Backbone):                                 # split arms: with a head that returns 1 everywhere, only the kept fields may change
+    def __call__(self, frames, fluid): seen.append(frames.clone()); return super().__call__(frames, fluid)
+
+
+pc.Backbone = Seen; fm.sample_residual = lambda head, condition, steps=8, noise=None: (noise, torch.ones_like(noise)); inputs = {}
+for arm in ("backbone", "dfun", "tv"):
+    seen = []; raw_file = f"{D}/start_state/raw_{arm}_s0.pt"
+    if os.path.exists(raw_file): os.remove(raw_file)
+    run("run", "--arm", arm, "--limit", "4"); inputs[arm] = seen[1]          # the input of the second backbone call = the output of the first step
+for arm, want in (("dfun", (1, 0, 0, 0)), ("tv", (0, 1, 1, 1))):
+    change = (inputs[arm] - inputs["backbone"]).transpose(1, 2).flatten(2); assert all(torch.allclose(change[:, c], torch.tensor(float(w)), atol=1e-5) for c, w in enumerate(want)), arm
+print("split arms: the residual reaches only the kept fields: ok")
 shutil.rmtree(D); print("ALL OK")

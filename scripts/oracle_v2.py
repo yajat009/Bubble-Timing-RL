@@ -17,13 +17,14 @@ from flow_matching_head import average_to_128, load_head, output_scale_tensor, s
 import posttrain_common as pc
 
 EVAL, FORK_BUNDLES, FRAMES, PINCH, LIFT = (97, 107), 7, 5, 10, 10
+KEEP = {"dfun": (1., 0., 0., 0.), "tv": (0., 1., 1., 1.)}               # --arm: fields (dfun, temperature, velx, vely) that get the head's residual
 p = argparse.ArgumentParser()
 p.add_argument("mode", choices=["catalog", "run", "summary"])
 p.add_argument("--root", default="/pub/ynagaraj/fork_rl"); p.add_argument("--data", default=pc.DATA); p.add_argument("--heads", default="/pub/ynagaraj/bubble_posttrain")
 p.add_argument("--ckpt", default="/pub/ynagaraj/bubbleformer_ckpt/Bubbleformer-S-PB-Subcooled.ckpt")
 p.add_argument("--seed", type=int, default=0); p.add_argument("--batch", type=int, default=8); p.add_argument("--per-wall", type=int, default=150)
 p.add_argument("--scale", type=float, nargs=4, default=None, help="tuned output_scale (scripts/tuned_factors.py)")
-p.add_argument("--arm", choices=["noise", "zero", "backbone"], default="noise", help="run: noise = head with random noise (the locked static arm); zero = head integrated from z = 0, no randomness (not its mean); backbone = no head at all")
+p.add_argument("--arm", choices=["noise", "zero", "backbone", "dfun", "tv"], default="noise", help="run: noise = head with random noise (the locked static arm); zero = head integrated from z = 0, no randomness (not its mean); backbone = no head at all; dfun / tv = the noisy head's residual on the signed distance only / on temperature and velocity only")
 args = p.parse_args()
 device = "cuda" if torch.cuda.is_available() else "cpu"
 OUT = f"{args.root}/oracle"; NEED = FRAMES + FORK_BUNDLES * FRAMES
@@ -130,6 +131,7 @@ elif args.mode == "run":
                     cond = norm.build_condition(average_to_128(pred), average_to_128(frames[:, -1]), wall)
                     noise = torch.cat([torch.randn(1, 20, 128, 128, device=device, generator=g) for g in gens])
                     res = norm.to_physical_residual(sample_residual(head, cond, noise=torch.zeros_like(noise) if args.arm == "zero" else noise)[1])
+                    if args.arm in KEEP: res = res * torch.tensor(KEEP[args.arm], device=device).view(1, 1, 4, 1, 1)
                     frames = pred + torch.nn.functional.interpolate(res.flatten(0, 1), scale_factor=4, mode="bilinear", align_corners=False).view_as(pred)
                     if not torch.isfinite(frames).all(): print("non-finite batch skipped at job", i, flush=True); model = None; break
                     model.append(vapor128(frames))

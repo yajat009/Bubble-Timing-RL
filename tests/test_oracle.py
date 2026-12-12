@@ -56,4 +56,16 @@ assert all(os.path.exists(f"{D}/oracle/raw_{a}s0.pt") for a in ("", "zero_", "ba
 rows = [torch.load(f"{D}/oracle/raw_{a}s0.pt", weights_only=False)["rows"] for a in ("", "zero_", "backbone_")]
 assert all([(r["event"], r["test"], r["j"]) for r in q] == [(r["event"], r["test"], r["j"]) for r in rows[0]] for q in rows)
 print("arms: backbone never calls the head, zero gives it no noise, same events in every arm: ok")
+class Seen(pc.Backbone):                                 # split arms: with a head that returns 1 everywhere, only the kept fields may change
+    def __call__(self, frames, fluid): seen.append(frames.clone()); return super().__call__(frames, fluid)
+
+
+pc.Backbone = Seen; fm.sample_residual = lambda head, condition, steps=8, noise=None: (noise, torch.ones_like(noise)); inputs = {}
+for arm in ("backbone", "dfun", "tv"):
+    seen = []; raw_file = f"{D}/oracle/raw_{arm}_s0.pt"
+    if os.path.exists(raw_file): os.remove(raw_file)
+    run("run", "--arm", arm); inputs[arm] = seen[1]          # the input of the second backbone call = the output of the first step
+for arm, want in (("dfun", (1, 0, 0, 0)), ("tv", (0, 1, 1, 1))):
+    change = (inputs[arm] - inputs["backbone"]).transpose(1, 2).flatten(2); assert all(torch.allclose(change[:, c], torch.tensor(float(w)), atol=1e-5) for c, w in enumerate(want)), arm
+print("split arms: the residual reaches only the kept fields: ok")
 shutil.rmtree(D); print("ALL OK")

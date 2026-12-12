@@ -16,11 +16,16 @@ to a half of the simulation's rate within 30 frames. This folder collects the re
 
 The plan stays under $100, at about $55–90 on a Lambda A100.
 
+## Status (Dec 12)
+
+Step 2 and the oracle tests have run: see [04_step2_results.md](04_step2_results.md). The deficit is already there one forecast from a true simulation state; pinch-off is near normal; the extra loss is mostly just-detached bubbles merging back into wall bubbles in the first predicted frame, about two-thirds of it caused by the noise head. The neck-cut correction (step 3) is deprioritized; a split-head test is running. Step 1 (tracker labels) is still open. Errata in 01–03 are listed at the end of [03_audit_claims_checked.md](03_audit_claims_checked.md).
+
 ## Read in this order
 
 1. [01_methods_to_fix_bubbleformer_rises.md](01_methods_to_fix_bubbleformer_rises.md) is the next-steps report. Read the revision box at the top and the revised plan near the end first. The rest ranks the candidate fixes by payoff against compute.
 2. [02_external_audit_and_roadmap.md](02_external_audit_and_roadmap.md) is an outside audit of the RL pipeline with an RL-centred roadmap, kept as received.
 3. [03_audit_claims_checked.md](03_audit_claims_checked.md) checks that audit against the repo and gives the Dec 10 status: the post-training bugs and the tracker's confirmation-window bug are fixed behind flags, and the start-state correction is confirmed.
+4. [04_step2_results.md](04_step2_results.md) has the step 2 results (start-state test, oracle tests, re-contact split, head ablation) and what they change in the plan.
 
 ## Supporting material
 

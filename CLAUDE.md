@@ -30,7 +30,7 @@ This repo measures when Bubbleformer-S lets wall bubbles depart and rise in pool
   - Code directory: `~/Bubble-Timing-RL` (git clone of this repo, branch of the run)
   - Environment: `uv venv --python 3.11 ~/envs/bubble && uv pip install --python ~/envs/bubble/bin/python -r requirements.txt --index-url https://download.pytorch.org/whl/cu126 --extra-index-url https://pypi.org/simple`
   - Locked-test inputs: upload `~/Desktop/fork_rl_lambda/fork_pack.tar` (1.7 GB, has a sha256 file: checkpoint, starts_*.npz, reference_*.npz, head_pretrained_s0–s5) and verify the checksum on the instance
-  - Data: `python scripts/download_fullres_v2.py` (BubbleML 2.0 from Hugging Face, 512 x 512 fields); checkpoint `Bubbleformer-S-PB-Subcooled.ckpt` from the HPCForge Hugging Face model zoo (record the revision: the zoo serves live checkpoints)
+  - Data: `python scripts/download_fullres_v2.py` (BubbleML 2.0 from Hugging Face, 512 x 512 fields); checkpoint `Bubbleformer-S-PB-Subcooled.ckpt` from the HPCForge Hugging Face model zoo (record the revision; the "live checkpoints" caveat cited in `future_work/02` is not on the current model card, so don't quote it)
   - Use `tmux new -d -s <run> '...'` for jobs; copy results back with `rsync` before terminating.
 - Earlier runs used UCI HPC3 paths under `/pub/ynagaraj/`; those paths do not exist on Lambda.
 

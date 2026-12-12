@@ -1,0 +1,68 @@
+# Step 2 results: where the rises are lost (Dec 11–12, 2026)
+
+Step 2 of the plan (start-state test) and the oracle tests T-A/T-B have run. Then two follow-ups: a re-contact split and a head ablation. Code is on branch `aris-setup`. Raw masks are kept off git for rescoring after the tracker check (step 1, still open). All numbers use the strict tracker unless noted; the locked rule differs by at most 0.01. Twall 97 and 107 were used for scoring only, never for calibration. Statement types as in 01: **[Measured]** or **[Inference]**.
+
+## 1. Start-state test: the deficit is there one forecast from a true state
+
+`scripts/start_state_v2.py`, results in `results/start_state/`. 229 start/time pairs (80 locked evaluation starts × 100/150/200 frames; pairs past the end of the simulation skipped for every source), 35-frame static forks, same fork noise for true and model states, head seeds 0–2. Cost about $2 (Lambda A100, 1 h).
+
+F(30), all wall bubbles **[Measured]**:
+
+| Start | Twall | Simulation | Head + noise (locked static arm) | Head, zero noise | Backbone only |
+|---|---|---|---|---|---|
+| True simulation state | 97 | 0.29 | 0.20 | 0.23 | 0.25 |
+| True simulation state | 107 | 0.34 | 0.23 | 0.31 | 0.30 |
+| Model's own state | 97 | 0.29 | 0.18 | 0.14 | 0.14 |
+| Model's own state | 107 | 0.34 | 0.23 | 0.24 | 0.27 |
+
+- From true states, small and medium bubbles rise at about a quarter to a half of the simulation's rate with the locked static arm, large ones at about 80%. So the one-step map is at fault, not only error build-up **[Inference]**.
+- Removing the head closes 57% (97) and 65% (107) of the gap from true states, with no size class above the simulation. In the model's own rollouts, the backbone alone drifts (97, large: 0.24 vs 0.33 with the head and 0.49 in the simulation). Two problems: the head's one-step damage and the backbone's long-rollout drift **[Inference]**.
+- Median bubble size (simulation 32–34 cells) and heat flux (within about 6%) stay close for every version **[Measured]**. Size-class comparisons are not corrected for multiplicity.
+
+## 2. Oracle tests: pinch-off is normal; lift and re-contact are not
+
+`scripts/oracle_v2.py`, `scripts/oracle_paired.py`, results in `results/oracle/`. Departures catalogued from the simulation (118–146 per cell), head seeds 0–2, paired 95% intervals. Cost about $6.80 (about $5.80 of it idle while the launching Mac slept).
+
+| Test | Twall 97 (sim / model) | Twall 107 (sim / model) |
+|---|---|---|
+| T-A: pinch within 10 frames, start 1–5 frames before | 0.85 / 0.82 (n.s.) | 0.73 / 0.71 (n.s.) |
+| T-A: rise within 30 frames | 0.84 / 0.61 | 0.73 / 0.51 |
+| T-B: climb 1 l_c, start 1–3 frames after detachment | 0.85 / 0.71 | 0.86 / 0.73 |
+| T-B: rise speed, model ÷ sim | 0.85 | 0.88 |
+| T-B: touches the wall again within 10 frames | 0.19 / 0.53 | 0.26 / 0.53 |
+
+- By the reading table in 01, T-B passes (climb ≥ 70% of simulation, speed ≥ 0.7×) and T-A pinch is near normal, which would point to drift and pushforward. That table does not look at wall re-contact, the largest gap **[Inference]**.
+- `climb30` was added because the locked rise rule can count a just-detached bubble whose center already sits at row 8 as risen at once (`tests/test_oracle.py` shows this with a frozen model).
+- The T-B target was not found in 20% of starts at 107 and 7% at 97; those are left out.
+
+## 3. Re-contact split: the extra contact is mostly merging, in the first predicted frame
+
+`scripts/oracle_recontact.py`, results in `results/oracle/recontact/` (CPU, no cost) **[Measured]**:
+
+| Within 10 frames of detaching | 97 sim / model | 107 sim / model |
+|---|---|---|
+| Merges with a wall bubble | 0.17 / 0.40 | 0.22 / 0.46 |
+| Merges in the first predicted frame (exploratory, added after seeing results) | 0.04 / 0.22 | 0.09 / 0.30 |
+| Real fall-back | 0.01 / 0.09 | 0.02 / 0.05 |
+
+Model bubbles that merge rise within 30 frames about 71% of the time, against 87–91% for those that never touch the wall again (association only). At 128 × 128 a very thin gap can look joined, and the split cannot tell a leftover piece of the same bubble from a new one.
+
+## 4. Head ablation: the head causes about two-thirds of the extra merging
+
+Same oracle starts, head seed 0, HPC3 free GPU (no cost), results in `results/oracle/noise_off/` **[Measured]**:
+
+| | 97: sim / head + noise / zero noise / backbone | 107: same |
+|---|---|---|
+| Merge within 10 frames | 0.17 / 0.41 / 0.28 / 0.26 | 0.22 / 0.49 / 0.34 / 0.31 |
+| Merge in first frame | 0.04 / 0.24 / 0.13 / 0.11 | 0.09 / 0.35 / 0.26 / 0.16 |
+| T-B climb 1 l_c | 0.85 / 0.71 / 0.76 / 0.79 | 0.86 / 0.70 / 0.76 / 0.81 |
+| T-A rise within 30 | 0.84 / 0.61 / 0.73 / 0.73 | 0.73 / 0.53 / 0.61 / 0.64 |
+
+Zeroing the noise is not enough: at 107 the head's own correction still adds first-frame merges. The backbone alone pinches slightly less often than the simulation at 107 (0.67 vs 0.73).
+
+## What this changes in the plan
+
+- **Step 3 (neck-cut correction) is deprioritized:** pinch-off is not the bottleneck **[Inference]**.
+- **Pushforward fine-tuning is not first either:** the largest gap appears in the first predicted frame **[Inference]**.
+- **Next (running, Dec 12):** a split-head test, with the head's residual applied to the shape field (dfun) only vs temperature and velocity only, pre-registered as Block 2c in `refine-logs/EXPERIMENT_PLAN.md`. If the shape correction alone causes the merges, turning it off near the wall is a training-free fix to test against the locked metric.
+- Step 1 (tracker against blind human labels) is still open and still needed before any of these numbers go into a paper.

@@ -1,0 +1,14 @@
+Sat Dec 12 11:07:35 AM PST 2026
+hpc3-gpu-24-06
+GPU 0: NVIDIA A30 (UUID: GPU-0911d78f-fabb-2bbe-e881-f7965e875042)
+/dev/nvme0n1p2  1.8T  159G  1.6T   9% /tmp
+97 (2001, 4, 512, 512)
+107 (2001, 4, 512, 512)
+Sat Dec 12 11:08:32 AM PST 2026
+jobs: 600 scored rows: 594
+Sat Dec 12 11:31:17 AM PST 2026
+jobs: 600 scored rows: 594
+Sat Dec 12 11:42:38 AM PST 2026
+jobs: 600 scored rows: 594
+Sat Dec 12 11:50:22 AM PST 2026
+ALL_ARMS_DONE

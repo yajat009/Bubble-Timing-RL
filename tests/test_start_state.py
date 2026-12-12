@@ -59,4 +59,12 @@ for (q, k) in keys["sim"]:
 print("true-state fork starts from the simulation and follows it exactly: ok")
 assert any(len(r["bubbles"]) for r in rows) and all(set(f) == {"column", "size", "loose", "strict"} for r in rows for f in r["bubbles"]); print("fates written for", sum(len(r["bubbles"]) for r in rows), "bubbles: ok")
 run("summary"); s = json.load(open(f"{D}/start_state/summary.json")); assert s and all(0 <= v["F30"] <= 1 for v in s.values()); print("summary: ok")
+calls = []                                              # --arm: what the head is given, separate files, heat flux saved
+fm.sample_residual = lambda head, condition, steps=8, noise=None: (calls.append(bool((noise != 0).any())), residual(head, condition, noise=noise))[1]
+run("run", "--arm", "backbone", "--limit", "4"); assert calls == []
+run("run", "--arm", "zero", "--limit", "4"); assert calls and not any(calls)
+for arm in ("zero", "backbone"):
+    other = {(r["start"], r["snapshot"], r["source"]): r for r in torch.load(f"{D}/start_state/raw_{arm}_s0.pt", weights_only=False)["rows"]}; assert other
+    for key, r in other.items(): assert np.array_equal(r["vapor"], by[key]["vapor"]) and r["flux"].shape == (36,) and np.allclose(r["flux"], by[key]["flux"]), (arm, key)      # this toy head adds nothing, so every arm must agree
+print("arms: backbone never calls the head, zero gives it no noise, same starts and flux: ok")
 shutil.rmtree(D); print("ALL OK")

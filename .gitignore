@@ -8,3 +8,5 @@ results/fork_rl/lambda/x/
 .github/agents/aris-reviewer-*.agent.md
 results/start_state/start_state/raw_s*.pt
 results/start_state/start_state_results.tar
+results/oracle/oracle/raw_s*.pt
+results/oracle/oracle_results.tar

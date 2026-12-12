@@ -1,6 +1,6 @@
 # Step 2 results: where the rises are lost (Dec 11–12, 2026)
 
-Step 2 of the plan (start-state test) and the oracle tests T-A/T-B have run. Then two follow-ups: a re-contact split and a head ablation. Code is on branch `aris-setup`. Raw masks are kept off git for rescoring after the tracker check (step 1, still open). All numbers use the strict tracker unless noted; the locked rule differs by at most 0.01. Twall 97 and 107 were used for scoring only, never for calibration. Statement types as in 01: **[Measured]** or **[Inference]**.
+Step 2 of the plan (start-state test) and the oracle tests T-A/T-B have run. Then two follow-ups: a re-contact split and a head ablation. Code is on branch `aris-setup`. Raw masks are kept off git for rescoring after the tracker check (step 1, still open). All numbers use the strict tracker unless noted; the locked rule differs by at most 0.01. No threshold was calibrated on Twall 97 or 107, but sections 3–6 explored variants on them and chose each next step from what they showed. For this line of work (head fields, near-wall gate) 97 and 107 are no longer fully untouched test data: a later pass there is supportive, and a clean claim needs an unseen Twall. Statement types as in 01: **[Measured]** or **[Inference]**.
 
 ## 1. Start-state test: the deficit is there one forecast from a true state
 
@@ -99,4 +99,5 @@ Pre-registered as Block 2d (879d7ac, before the run). Arms full head and tv (tem
 - **Step 3 (neck-cut correction) is deprioritized:** pinch-off is not the bottleneck **[Inference]**.
 - **Pushforward fine-tuning is not first either:** the largest gap appears in the first predicted frame **[Inference]**.
 - **Split-head test done (section 5):** the shape correction causes the head's damage; dropping it everywhere is not safe in rollouts at Twall 107 (section 6, fresh seeds 1–5).
+- **Next (Blocks 2e and 2f):** keep the shape correction high above the wall and switch it off near it. The height is picked on the six training Twall only, then confirmed once at 97 and 107 with the frozen value.
 - Step 1 (tracker against blind human labels) is still open and still needed before any of these numbers go into a paper.

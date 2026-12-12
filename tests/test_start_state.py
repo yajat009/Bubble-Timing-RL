@@ -72,11 +72,19 @@ class Seen(pc.Backbone):                                 # split arms: with a he
 
 
 pc.Backbone = Seen; fm.sample_residual = lambda head, condition, steps=8, noise=None: (noise, torch.ones_like(noise)); inputs = {}
-for arm in ("backbone", "dfun", "tv"):
-    seen = []; raw_file = f"{D}/start_state/raw_{arm}_s0.pt"
+for arm in ("backbone", "dfun", "tv", "gate"):
+    seen = []; raw_file = f"{D}/start_state/raw_{arm}_s0.pt"; extra = ("--gate-row", "32") if arm == "gate" else ()
     if os.path.exists(raw_file): os.remove(raw_file)
-    run("run", "--arm", arm, "--limit", "4"); inputs[arm] = seen[1]          # the input of the second backbone call = the output of the first step
+    run("run", "--arm", arm, "--limit", "4", *extra); inputs[arm] = seen[1]          # the input of the second backbone call = the output of the first step
 for arm, want in (("dfun", (1, 0, 0, 0)), ("tv", (0, 1, 1, 1))):
     change = (inputs[arm] - inputs["backbone"]).transpose(1, 2).flatten(2); assert all(torch.allclose(change[:, c], torch.tensor(float(w)), atol=1e-5) for c, w in enumerate(want)), arm
 print("split arms: the residual reaches only the kept fields: ok")
+change = inputs["gate"] - inputs["backbone"]; shape = change[:, :, 0]; assert torch.allclose(change[:, :, 1:], torch.ones(()), atol=1e-5)
+assert shape[..., :112, :].abs().max() < 1e-5 and torch.allclose(shape[..., 146:, :], torch.ones(()), atol=1e-5) and (shape[..., 112:146, :].diff(dim=-2) > -1e-5).all()      # 0 up to coarse row 28, 1 from row 36 (fine row 146 is the first one the bilinear enlargement leaves at 1)
+assert os.path.exists(f"{D}/start_state/raw_gate32_s0.pt")
+print("gate arm: no signed-distance residual near the wall, all of it higher up, other fields everywhere: ok")
+TR = (90, 94, 98, 102, 106, 110)                         # --split train: the six training Twall, its own starts and output folder
+for t in TR: np.save(f"{D}/Twall_{t}_fields512.npy", sim[97]); json.dump(meta, open(f"{D}/Twall_{t}.json", "w"))
+np.savez(f"{D}/starts_train.npz", frames=np.stack([sim[97][3:8]] * 6), twall=TR, first=[3] * 6); run("run", "--split", "train", "--arm", "gate", "--gate-row", "16")
+r = torch.load(f"{D}/start_state_train/raw_gate16_s0.pt", weights_only=False)["rows"]; assert {q["twall"] for q in r} == set(TR); print("training split: ok")
 shutil.rmtree(D); print("ALL OK")

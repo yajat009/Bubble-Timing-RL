@@ -15,8 +15,10 @@ from bubbleformer_io import HF, fluid_params, read_frames
 from flow_matching_head import average_to_128, load_head, output_scale_tensor, sample_residual
 import posttrain_common as pc
 
+TRAIN = (90, 94, 98, 102, 106, 110)
 EVAL, SNAPSHOTS, FORK_BUNDLES, FRAMES = (97, 107), (20, 30, 40), 7, 5      # same constants as fork_rl_v2.py
 KEEP = {"dfun": (1., 0., 0., 0.), "tv": (0., 1., 1., 1.)}               # --arm: fields (dfun, temperature, velx, vely) that get the head's residual
+TAPER = 4                                              # --arm gate: the signed-distance residual is 0 below coarse row gate-row - TAPER, full from gate-row + TAPER, linear between (8 rows = 1 l_c, row 0 = wall)
 p = argparse.ArgumentParser()
 p.add_argument("mode", choices=["run", "summary"])
 p.add_argument("--root", default="/pub/ynagaraj/fork_rl"); p.add_argument("--data", default=pc.DATA); p.add_argument("--heads", default="/pub/ynagaraj/bubble_posttrain")
@@ -24,10 +26,12 @@ p.add_argument("--ckpt", default="/pub/ynagaraj/bubbleformer_ckpt/Bubbleformer-S
 p.add_argument("--seed", type=int, default=0); p.add_argument("--batch", type=int, default=8, help="8 = the batch of the locked farm, so the model parents use the same noise")
 p.add_argument("--scale", type=float, nargs=4, default=None, help="tuned output_scale (scripts/tuned_factors.py)")
 p.add_argument("--limit", type=int, default=0, help="only the first N starts (smoke test)")
-p.add_argument("--arm", choices=["noise", "zero", "backbone", "dfun", "tv"], default="noise", help="noise = head with random noise (the locked static arm); zero = head integrated from z = 0 (not its mean); backbone = no head; dfun / tv = the noisy head's residual on the signed distance only / on temperature and velocity only. Parents and forks both use it")
-args = p.parse_args()
+p.add_argument("--arm", choices=["noise", "zero", "backbone", "dfun", "tv", "gate"], default="noise", help="noise = head with random noise (the locked static arm); zero = head integrated from z = 0 (not its mean); backbone = no head; dfun / tv = the noisy head's residual on the signed distance only / on temperature and velocity only; gate = the full residual, but on the signed distance only above --gate-row. Parents and forks both use it")
+p.add_argument("--gate-row", type=int, default=0, help="--arm gate: center of the gate in coarse rows; picked on training Twall only (CLAUDE.md rule 2)")
+p.add_argument("--split", choices=["eval", "train"], default="eval", help="train = starts_train.npz, the six training Twall, output in <root>/start_state_train")
+args = p.parse_args(); WALLS = EVAL if args.split == "eval" else TRAIN; assert (args.arm == "gate") == (args.gate_row > 0), "--arm gate needs --gate-row"
 device = "cuda" if torch.cuda.is_available() else "cpu"
-OUT = f"{args.root}/start_state"
+OUT = f"{args.root}/start_state" + ("" if args.split == "eval" else "_train")
 EDGES = np.array(json.load(open(args.frozen))["size_edges"]); size_class = lambda size: int(np.searchsorted(EDGES, size, side="right"))
 
 
@@ -46,7 +50,7 @@ class World:
         self.head, self.norm = load_head(f"{args.heads}/head_pretrained_s{args.seed}.pt", device, None)
         assert args.scale, "--scale is required: the static arm is the tuned noise size"
         self.head.output_scale.copy_(output_scale_tensor(args.scale, device))
-        self.meta = {t: metadata(t) for t in EVAL}; self.columns = pc.heater_columns(self.meta[EVAL[0]]).to(device)
+        self.meta = {t: metadata(t) for t in WALLS}; self.columns = pc.heater_columns(self.meta[WALLS[0]]).to(device)
 
     @torch.no_grad()
     def step(self, frames, twall, noise):
@@ -59,6 +63,9 @@ class World:
         condition = self.norm.build_condition(average_to_128(prediction), average_to_128(frames[:, -1]), wall)
         residual = self.norm.to_physical_residual(sample_residual(self.head, condition, noise=noise)[1])
         if args.arm in KEEP: residual = residual * torch.tensor(KEEP[args.arm], device=residual.device).view(1, 1, 4, 1, 1)
+        if args.arm == "gate":
+            weight = torch.ones_like(residual); rows = torch.arange(residual.shape[-2], device=residual.device, dtype=residual.dtype)
+            weight[:, :, 0] = ((rows - args.gate_row + TAPER) / (2 * TAPER)).clamp(0, 1).view(-1, 1); residual = residual * weight
         out = prediction + torch.nn.functional.interpolate(residual.flatten(0, 1), scale_factor=4, mode="bilinear", align_corners=False).view_as(prediction)
         if not torch.isfinite(out).all(): raise FloatingPointError("rollout is not finite")
         return out
@@ -101,9 +108,9 @@ def fork(world, states, twall, seeds):
 
 
 if args.mode == "run":
-    world, z = World(), np.load(f"{args.root}/starts_eval.npz"); os.makedirs(OUT, exist_ok=True)
+    world, z = World(), np.load(f"{args.root}/starts_{args.split}.npz"); os.makedirs(OUT, exist_ok=True)
     frames_all, twall_all, first_all = z["frames"], z["twall"], z["first"]; n = args.limit or len(twall_all)
-    path = f"{OUT}/raw_{'' if args.arm == 'noise' else args.arm + '_'}s{args.seed}.pt"; old = torch.load(path, weights_only=False) if os.path.exists(path) else {"done": [], "rows": []}
+    path = f"{OUT}/raw_{'' if args.arm == 'noise' else args.arm + (str(args.gate_row) if args.gate_row else '') + '_'}s{args.seed}.pt"; old = torch.load(path, weights_only=False) if os.path.exists(path) else {"done": [], "rows": []}
     rows, done, failed = old["rows"], set(old["done"]), old.get("failed", [])
     for i in range(0, n, args.batch):
         ids = list(range(i, min(i + args.batch, n)))
@@ -142,7 +149,7 @@ if args.mode == "run":
 else:
     runs = [torch.load(f, weights_only=False) for f in sorted(glob.glob(f"{OUT}/raw_s*.pt"))]; rng = np.random.default_rng(0); summary = {}
     for rule in ("loose", "strict"):
-        for t in EVAL:
+        for t in WALLS:
             for c in range(3):
                 for source in ("sim", "true", "model"):
                     per_start = {}                                                                          # start -> list of rose-within-30 flags (pooled over seeds and snapshots)

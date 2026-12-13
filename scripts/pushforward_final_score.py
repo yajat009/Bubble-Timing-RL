@@ -85,5 +85,5 @@ r3 = {t: {**state_ok(E, t), "no overshoot": E[f"model F30 {t}"]["A1"]["mean"] <=
 ok = [all(r1.values()), all(r2.values()), all(all(v.values()) for v in r3.values()), bool(r4) and all(all(v.values()) for v in r4.values())]
 verdict = "PASS" if all(ok) else "PASS on the explored Twall only, not confirmed (no unseen Twall)" if all(ok[:3]) and not r4 else "NOT CONFIRMED: rules 1-3 hold, the unseen Twall fail" if all(ok[:3]) else "PARTIAL IMPROVEMENT, not a pass (rules 2 and 3 hold, rule 1 fails)" if ok[1] and ok[2] else "NO PASS"
 if len(seeds) < 5 or (U and len(unseen) < 5): verdict += f"; PARTIAL DATA: {len(seeds)} of 5 pairs at 97 / 107, {len(unseen)} of 5 at 85 / 117"
-verdict += "; tracker not checked against human labels" + (f"; {NOTE}" if NOTE else "")
+verdict += "; the tracker missed its preset rule against human labels (recall 0.81)" + (f"; {NOTE}" if NOTE else "")
 S["rules"] = {"1": r1, "2": r2, "3": r3, "4": r4, "verdict": verdict}; print(f"\nRule 1 {r1}\nRule 2 {r2}\nRule 3 {r3}\nRule 4 {r4}\nVERDICT: {verdict}"); json.dump(S, open(f"{folder}/summary.json", "w"), indent=1, default=float)

@@ -134,6 +134,15 @@ Block 3P of `plans/EXPERIMENT_PLAN.md`, rules written before the run; details in
 - Plain extra training changes little, so the backbone was not simply under-trained.
 - Intervals resample starts for fixed training seeds. Two seeds, one recipe: this does not show that every form of rollout training fails.
 
+## 9. Full training run and final test: no pass
+
+Ten models (A0 and A1, five new training seeds, the pilot's recipe), each scored once at Twall 97, 107 (229 pairs) and at the unseen 85, 117 (240 pairs). Exploratory, because the pilot said stop. `scripts/pushforward_final_score.py` (rules in code before any trained model was scored there), results in `results/pushforward/full/` **[Measured]**.
+
+- **All four pass rules fail.** F(t) error from own rollouts at 97 / 107: A1 0.082, A0 0.061, untouched backbone 0.073, full head 0.053, simulation 0.016 (bar 0.036). A1 minus A0: +0.021 [+0.018, +0.025] over seeds, worse in all five.
+- F(30), A1 minus A0: 97 +0.004 [-0.015, +0.023]; 107 +0.003 [-0.039, +0.046]; 117 -0.024 [-0.045, -0.002]; 85 +0.046 [+0.022, +0.070], where the simulation is already below every model.
+- A1's bubbles are too large at 97 and 107 (43 cells against 32 and 34), as in the pilot.
+- Unseen check of sections 1 and 4 (`scripts/unseen_head_check.py`, exploratory): at 117 the full head is 0.11 below the simulation from true states and 0.05 below the backbone alone, as at 97 and 107. **At 85 the sign flips: the model makes too many bubbles rise** (0.16 against 0.09 in own rollouts).
+
 ## What this changes in the plan
 
 - **Step 3 (neck-cut correction) is deprioritized:** pinch-off is not the bottleneck **[Inference]**.

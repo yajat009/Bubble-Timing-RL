@@ -20,7 +20,7 @@ p.add_argument("--steps", type=int, default=4000); p.add_argument("--batch", typ
 p.add_argument("--lr", type=float, default=1e-5); p.add_argument("--lr-min", type=float, default=1e-6); p.add_argument("--warmup", type=int, default=200); p.add_argument("--wd", type=float, default=0.1)
 p.add_argument("--unroll", type=int, default=2, help="A1: most forecasts without gradient"); p.add_argument("--share", type=float, default=0.5, help="A1: final share of unrolled samples"); p.add_argument("--save-every", type=int, default=200)
 p.add_argument("--starts", default="/pub/ynagaraj/pushforward/starts_dev.npz", help="onestep: the development starts"); p.add_argument("--check-steps", type=int, default=200); p.add_argument("--used-starts", nargs="*", default=["/pub/ynagaraj/fork_rl/starts_train.npz"])
-args = p.parse_args(); device = "cuda" if torch.cuda.is_available() else "cpu"
+args = p.parse_args(); assert args.mode != "train" or args.arm, "train needs --arm"; device = "cuda" if torch.cuda.is_available() else "cpu"
 
 
 def load_fields(walls, ram):
@@ -143,4 +143,4 @@ else:
         if device == "cuda": torch.cuda.reset_peak_memory_stats()
         a = {k: v.detach().cpu().clone() for k, v in run("A1", 99, n, full, data, force=True).state_dict().items()}; peak = torch.cuda.max_memory_allocated() / 2 ** 30 if device == "cuda" else 0.0
         run("A1", 99, n, parts, data, stop=n // 2, force=True); b = run("A1", 99, n, parts, data, force=True).state_dict(); worst = max(float((a[k].float() - v.detach().cpu().float()).abs().max()) for k, v in b.items())
-        print(f"CHECK peak memory {peak:.1f} GB, largest weight difference after a stop and restart {worst:.3g}:", "OK" if worst == 0 else "NOT IDENTICAL")
+        print(f"CHECK peak memory {peak:.1f} GB, largest weight difference after a stop and restart {worst:.3g}:", "OK" if worst == 0 else "NOT IDENTICAL"); assert worst == 0

@@ -35,12 +35,12 @@ def table(model, source, walls=DEV, snapshots=(20, 30, 40)):
     for d in rows(model, source):
         for q in pairs:
             if wall[q[0]] in walls and q[1] in snapshots: m[at[q[0]]] += d[q][0]; sizes.append(d[q][1])
-    t = dict(zip(COLS, m.sum(0))); return {"F30": t["rise"] / t["bubbles"], "vapor": t["vapor"] / t["forks"], "flux": t["flux"] / t["forks"], "size": float(np.median(np.concatenate(sizes))), "bubbles": t["bubbles"] / len(rows(model, source))}, m
+    t = dict(zip(COLS, m.sum(0))); return {"F30": t["rise"] / max(t["bubbles"], 1), "vapor": t["vapor"] / t["forks"], "flux": t["flux"] / t["forks"], "size": float(np.median(np.concatenate(sizes))) if sum(map(len, sizes)) else 0.0, "bubbles": t["bubbles"] / len(rows(model, source))}, m
 
 
 def ft_error(d):
     strata = [(t, k) for t in DEV for k in range(3)]; w = np.array([float(ref[f"n_{t}_{k}"]) for t, k in strata]); e = []
-    for t, k in strata: part = [f[1:] for q in pairs if wall[q[0]] == t for f in d[q][2] if np.searchsorted(EDGES, f[0], side="right") == k]; assert part, (t, k); e.append(np.abs(lc.incidence(part) - ref[f"F_{t}_{k}"]).mean())
+    for t, k in strata: part = [f[1:] for q in pairs if wall[q[0]] == t for f in d[q][2] if np.searchsorted(EDGES, f[0], side="right") == k]; e.append(np.abs((lc.incidence(part) if part else 0.0) - ref[f"F_{t}_{k}"]).mean())           # no bubbles left in a stratum: nothing rises
     return float(np.dot(w / w.sum(), e))
 
 
@@ -52,7 +52,7 @@ for source in ("true", "model"):
 E = {src: {n: ft_error(X[n, src]) for n in sum(MODELS.values(), [])} for src in ("true", "model")}; E_sim = ft_error(X["S", "sim"]); err = {src: {a: float(np.mean([E[src][n] for n in names])) for a, names in MODELS.items()} for src in E}
 one = {n: json.load(open(f"{folder}/{n}/onestep.json"))["mean"] for n in sum(MODELS.values(), [])}; loss = {a: float(np.mean([one[n] for n in names])) for a, names in MODELS.items()}
 seeds = []
-for a0, a1 in zip(MODELS["A0"], MODELS["A1"]): f = [sum(X[n, "model"][q][0][0] for q in pairs) / sum(X[n, "model"][q][0][1] for q in pairs) for n in (a0, a1)]; seeds.append(f[1] - f[0])
+for a0, a1 in zip(MODELS["A0"], MODELS["A1"]): f = [sum(X[n, "model"][q][0][0] for q in pairs) / max(sum(X[n, "model"][q][0][1] for q in pairs), 1) for n in (a0, a1)]; seeds.append(f[1] - f[0])
 print(f"\nF(t) error, own rollouts: {err['model']} per run {E['model']}; true states {err['true']}; simulation itself {E_sim:.4f}\none-step loss: {loss} per run {one}\nA1 minus A0 in F30 (own rollouts) per seed: {[round(x, 3) for x in seeds]}")
 
 M, T = S["model/all"], S["true/all"]; gap = M["sim"]["F30"] - M["S"]["F30"]; assert gap > 0, "S has no deficit on the development Twall"; gain, share = M["A1"]["F30"] - M["A0"]["F30"], {a: (M[a]["F30"] - M["S"]["F30"]) / gap for a in ("A0", "A1")}
@@ -64,5 +64,6 @@ elif under: decision = "PAUSE: A0 alone closes a third of the gap and beats S; S
 elif c1 and c2: decision = "GO to the full run (needs Yajat's separate OK)"
 elif gain < .02 or min(seeds) < 0 < max(seeds): decision = "STOP: A1 minus A0 is below 0.02 or the two seeds disagree"
 else: decision = "STOP: no go after the extension" if extended else "EXTEND both arms once to 8,000 steps"
+if extended and not decision.startswith(("GO", "STOP")): decision = "STOP: no go after the extension (" + decision + ")"
 print(f"\n(1) A1 minus A0 {gain:+.3f}, both seeds positive {min(seeds) > 0}: {c1}\n(2) share of the gap closed A1 {share['A1']:.2f} (A0 {share['A0']:.2f}), F(t) error below S and A0: {c2}\n(3) state {state}, no overshoot {M['A1']['F30'] <= M['sim']['F30'] + .05}: {c3}\n(4) true-state F30 A1 minus A0 {T['A1']['F30'] - T['A0']['F30']:+.3f}, one-step loss ratio {loss['A1'] / loss['A0']:.3f}: {c4}\nA0 alone: {under}\nDECISION: {decision}")
 S["decision"] = dict(gain=gain, seeds=seeds, share=share, ft_error=err, ft_error_sim=E_sim, onestep=loss, conditions=[c1, c2, c3, c4], state=state, a0_alone=under, decision=decision); json.dump(S, open(f"{folder}/summary.json", "w"), indent=1, default=float)

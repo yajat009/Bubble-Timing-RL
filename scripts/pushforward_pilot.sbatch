@@ -18,5 +18,5 @@ date; hostname; nvidia-smi -L; echo "$NAME, $STEPS steps"; W=(); ONE=S
 if [ $A != S ]; then [ -f $OUT/weights.pt ] || $E scripts/pushforward_v2.py train --arm $A --seed $K --steps $STEPS --out $OUT; W=(--weights $OUT/weights.pt); ONE=$OUT/weights.pt; date; fi
 $E scripts/pushforward_v2.py onestep --weights $ONE --starts $ROOT/starts_dev.npz --out $OUT/onestep.json
 ln -sfn $ROOT/starts_dev.npz $OUT/starts_dev.npz
-$E scripts/start_state_v2.py run --split dev --arm backbone --seed 0 --root $OUT --scale $($E scripts/tuned_factors.py) "${W[@]}"; date
+$E scripts/start_state_v2.py run --split dev --arm backbone --seed 0 --root $OUT --scale $($E scripts/tuned_factors.py) ${W[@]+"${W[@]}"}; date
 echo TASK_DONE

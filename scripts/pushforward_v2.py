@@ -7,7 +7,7 @@
 #   python scripts/pushforward_v2.py onestep --weights <file or S> --out <file.json>     GPU: the training loss of one forecast from true states on the development Twall, fixed windows
 # Fine-tuning reads Twall 90, 98, 106 only; development is 94, 102, 110. Any other Twall (97 and 107 above all) is refused.
 # Samples and all randomness (drop path) are a function of (seed, step), so a resumed run repeats the uninterrupted one, and A0 and A1 get the same Twall and target frames in the same order.
-import argparse, json, os, time
+import argparse, functools, json, os, time
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 import numpy as np, torch
 import bubbleformer_io as bio
@@ -31,8 +31,12 @@ def load_fields(walls, ram):
     return out
 
 
-def fluid(walls):
-    meta = {t: json.load(open(f"{args.data}/Twall_{t}.json")) for t in sorted(set(walls))}; return torch.cat([bio.fluid_params(meta[t]) for t in walls]).to(device)
+@functools.lru_cache(maxsize=None)
+def fluid_of(t):
+    with open(f"{args.data}/Twall_{t}.json") as f: return bio.fluid_params(json.load(f))              # read once: the shared disk of HPC3 made this the slowest part of a step
+
+
+def fluid(walls): return torch.cat([fluid_of(t) for t in walls]).to(device)
 
 
 def build(weights="S"):

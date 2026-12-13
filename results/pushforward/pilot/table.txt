@@ -1,0 +1,96 @@
+start / time pairs: 216
+
+true states, all
+  sim  F30 0.339  median blob 32  vapor 0.0309  flux 54722  bubbles 948
+  S    F30 0.286  median blob 33  vapor 0.0307  flux 56257  bubbles 948  minus sim -0.053 [-0.075, -0.030]  minus A0 +0.006 [-0.006, +0.018]
+  A0   F30 0.280  median blob 33  vapor 0.0304  flux 57541  bubbles 948  minus sim -0.059 [-0.079, -0.038]  minus S -0.006 [-0.018, +0.006]
+  A1   F30 0.276  median blob 33  vapor 0.0295  flux 57704  bubbles 948  minus sim -0.063 [-0.084, -0.042]  minus S -0.010 [-0.022, +0.002]  minus A0 -0.004 [-0.014, +0.005]
+
+true states, Twall 94
+  sim  F30 0.327  median blob 27  vapor 0.0206  flux 46043  bubbles 278
+  S    F30 0.288  median blob 28  vapor 0.0202  flux 46940  bubbles 278  minus sim -0.040 [-0.073, -0.004]  minus A0 +0.009 [-0.011, +0.032]
+  A0   F30 0.279  median blob 27  vapor 0.0202  flux 47310  bubbles 278  minus sim -0.049 [-0.084, -0.015]  minus S -0.009 [-0.032, +0.011]
+  A1   F30 0.277  median blob 28  vapor 0.0202  flux 46977  bubbles 278  minus sim -0.050 [-0.090, -0.012]  minus S -0.011 [-0.032, +0.009]  minus A0 -0.002 [-0.023, +0.020]
+
+true states, Twall 102
+  sim  F30 0.278  median blob 32  vapor 0.0304  flux 54056  bubbles 338
+  S    F30 0.237  median blob 32  vapor 0.0297  flux 56161  bubbles 338  minus sim -0.041 [-0.082, +0.000]  minus A0 +0.013 [-0.005, +0.032]
+  A0   F30 0.223  median blob 32  vapor 0.0298  flux 56936  bubbles 338  minus sim -0.055 [-0.089, -0.018]  minus S -0.013 [-0.032, +0.005]
+  A1   F30 0.229  median blob 33  vapor 0.0294  flux 56195  bubbles 338  minus sim -0.049 [-0.085, -0.012]  minus S -0.007 [-0.029, +0.013]  minus A0 +0.006 [-0.008, +0.019]
+
+true states, Twall 110
+  sim  F30 0.410  median blob 37  vapor 0.0416  flux 64065  bubbles 332
+  S    F30 0.334  median blob 39  vapor 0.0424  flux 65670  bubbles 332  minus sim -0.075 [-0.112, -0.039]  minus A0 -0.005 [-0.025, +0.016]
+  A0   F30 0.339  median blob 39  vapor 0.0410  flux 68378  bubbles 332  minus sim -0.071 [-0.105, -0.037]  minus S +0.005 [-0.016, +0.025]
+  A1   F30 0.322  median blob 39  vapor 0.0390  flux 69940  bubbles 332  minus sim -0.087 [-0.121, -0.053]  minus S -0.012 [-0.033, +0.008]  minus A0 -0.017 [-0.031, -0.003]
+
+true states, after 100 frames
+  sim  F30 0.327  median blob 31  vapor 0.0308  flux 54541  bubbles 312
+  S    F30 0.279  median blob 32  vapor 0.0307  flux 55758  bubbles 312  minus sim -0.048 [-0.086, -0.013]  minus A0 +0.019 [+0.002, +0.038]
+  A0   F30 0.260  median blob 32  vapor 0.0303  flux 57265  bubbles 312  minus sim -0.067 [-0.104, -0.032]  minus S -0.019 [-0.038, -0.002]
+  A1   F30 0.266  median blob 32  vapor 0.0295  flux 57032  bubbles 312  minus sim -0.061 [-0.102, -0.022]  minus S -0.013 [-0.038, +0.013]  minus A0 +0.006 [-0.010, +0.023]
+
+true states, after 150 frames
+  sim  F30 0.356  median blob 33  vapor 0.0309  flux 54751  bubbles 317
+  S    F30 0.312  median blob 33  vapor 0.0308  flux 56590  bubbles 317  minus sim -0.044 [-0.081, -0.006]  minus A0 +0.002 [-0.023, +0.026]
+  A0   F30 0.311  median blob 33  vapor 0.0304  flux 57859  bubbles 317  minus sim -0.046 [-0.083, -0.008]  minus S -0.002 [-0.026, +0.023]
+  A1   F30 0.295  median blob 33  vapor 0.0294  flux 58166  bubbles 317  minus sim -0.062 [-0.094, -0.029]  minus S -0.017 [-0.041, +0.005]  minus A0 -0.016 [-0.036, +0.003]
+
+true states, after 200 frames
+  sim  F30 0.332  median blob 32  vapor 0.0309  flux 54873  bubbles 319
+  S    F30 0.266  median blob 33  vapor 0.0308  flux 56423  bubbles 319  minus sim -0.066 [-0.102, -0.029]  minus A0 -0.003 [-0.027, +0.021]
+  A0   F30 0.270  median blob 33  vapor 0.0305  flux 57500  bubbles 319  minus sim -0.063 [-0.097, -0.029]  minus S +0.003 [-0.021, +0.027]
+  A1   F30 0.266  median blob 34  vapor 0.0297  flux 57915  bubbles 319  minus sim -0.066 [-0.100, -0.033]  minus S +0.000 [-0.020, +0.019]  minus A0 -0.003 [-0.023, +0.018]
+
+own rollouts, all
+  sim  F30 0.339  median blob 32  vapor 0.0309  flux 54722  bubbles 948
+  S    F30 0.227  median blob 37  vapor 0.0328  flux 54934  bubbles 963  minus sim -0.111 [-0.148, -0.074]  minus A0 +0.010 [-0.015, +0.035]
+  A0   F30 0.217  median blob 35  vapor 0.0299  flux 56039  bubbles 938  minus sim -0.121 [-0.154, -0.088]  minus S -0.010 [-0.035, +0.015]
+  A1   F30 0.227  median blob 45  vapor 0.0305  flux 58466  bubbles 772  minus sim -0.112 [-0.145, -0.079]  minus S -0.001 [-0.029, +0.027]  minus A0 +0.009 [-0.012, +0.030]
+
+own rollouts, Twall 94
+  sim  F30 0.327  median blob 27  vapor 0.0206  flux 46043  bubbles 278
+  S    F30 0.208  median blob 33  vapor 0.0247  flux 43936  bubbles 307  minus sim -0.119 [-0.193, -0.044]  minus A0 +0.035 [-0.012, +0.084]
+  A0   F30 0.174  median blob 31  vapor 0.0228  flux 44746  bubbles 302  minus sim -0.154 [-0.216, -0.093]  minus S -0.035 [-0.084, +0.012]
+  A1   F30 0.157  median blob 39  vapor 0.0239  flux 44900  bubbles 274  minus sim -0.170 [-0.234, -0.108]  minus S -0.051 [-0.100, -0.005]  minus A0 -0.016 [-0.043, +0.010]
+
+own rollouts, Twall 102
+  sim  F30 0.278  median blob 32  vapor 0.0304  flux 54056  bubbles 338
+  S    F30 0.195  median blob 37  vapor 0.0298  flux 54514  bubbles 338  minus sim -0.083 [-0.139, -0.029]  minus A0 -0.015 [-0.051, +0.025]
+  A0   F30 0.210  median blob 35  vapor 0.0290  flux 55343  bubbles 318  minus sim -0.068 [-0.123, -0.013]  minus S +0.015 [-0.025, +0.051]
+  A1   F30 0.228  median blob 48  vapor 0.0308  flux 56685  bubbles 276  minus sim -0.050 [-0.110, +0.007]  minus S +0.033 [-0.017, +0.077]  minus A0 +0.017 [-0.022, +0.058]
+
+own rollouts, Twall 110
+  sim  F30 0.410  median blob 37  vapor 0.0416  flux 64065  bubbles 332
+  S    F30 0.280  median blob 43  vapor 0.0439  flux 66352  bubbles 318  minus sim -0.130 [-0.188, -0.065]  minus A0 +0.014 [-0.029, +0.057]
+  A0   F30 0.266  median blob 39  vapor 0.0379  flux 68027  bubbles 318  minus sim -0.143 [-0.192, -0.091]  minus S -0.014 [-0.057, +0.029]
+  A1   F30 0.310  median blob 52  vapor 0.0368  flux 73812  bubbles 222  minus sim -0.100 [-0.151, -0.049]  minus S +0.030 [-0.024, +0.085]  minus A0 +0.044 [+0.001, +0.089]
+
+own rollouts, after 100 frames
+  sim  F30 0.327  median blob 31  vapor 0.0308  flux 54541  bubbles 312
+  S    F30 0.230  median blob 36  vapor 0.0318  flux 55214  bubbles 317  minus sim -0.097 [-0.168, -0.024]  minus A0 -0.002 [-0.050, +0.046]
+  A0   F30 0.232  median blob 34  vapor 0.0293  flux 56726  bubbles 312  minus sim -0.095 [-0.154, -0.035]  minus S +0.002 [-0.046, +0.050]
+  A1   F30 0.232  median blob 43  vapor 0.0304  flux 57830  bubbles 263  minus sim -0.095 [-0.159, -0.034]  minus S +0.002 [-0.047, +0.049]  minus A0 -0.000 [-0.038, +0.037]
+
+own rollouts, after 150 frames
+  sim  F30 0.356  median blob 33  vapor 0.0309  flux 54751  bubbles 317
+  S    F30 0.230  median blob 37  vapor 0.0331  flux 54995  bubbles 322  minus sim -0.127 [-0.195, -0.061]  minus A0 +0.027 [-0.020, +0.074]
+  A0   F30 0.203  median blob 34  vapor 0.0299  flux 55481  bubbles 310  minus sim -0.153 [-0.212, -0.096]  minus S -0.027 [-0.074, +0.020]
+  A1   F30 0.237  median blob 46  vapor 0.0306  flux 58497  bubbles 259  minus sim -0.119 [-0.182, -0.058]  minus S +0.008 [-0.036, +0.049]  minus A0 +0.034 [-0.004, +0.075]
+
+own rollouts, after 200 frames
+  sim  F30 0.332  median blob 32  vapor 0.0309  flux 54873  bubbles 319
+  S    F30 0.222  median blob 40  vapor 0.0336  flux 54592  bubbles 324  minus sim -0.110 [-0.169, -0.053]  minus A0 +0.006 [-0.035, +0.047]
+  A0   F30 0.216  median blob 37  vapor 0.0305  flux 55910  bubbles 316  minus sim -0.116 [-0.167, -0.065]  minus S -0.006 [-0.047, +0.035]
+  A1   F30 0.210  median blob 48  vapor 0.0305  flux 59071  bubbles 250  minus sim -0.123 [-0.176, -0.072]  minus S -0.013 [-0.060, +0.032]  minus A0 -0.007 [-0.045, +0.031]
+
+F(t) error, own rollouts: {'S': 0.06449906894849458, 'A0': 0.06037782738917554, 'A1': 0.08147923290290895} per run {'S': 0.06449906894849458, 'A0_s0': 0.06507935566385645, 'A0_s1': 0.055676299114494635, 'A1_s0': 0.08686240407898922, 'A1_s1': 0.0760960617268287}; true states {'S': 0.029716480702724483, 'A0': 0.029478019687433327, 'A1': 0.03090407064241299}; simulation itself 0.0209
+one-step loss: {'S': 0.23899692614321355, 'A0': 0.2471245369632487, 'A1': 0.2568214536747999} per run {'S': 0.23899692614321355, 'A0_s0': 0.24810040666273347, 'A0_s1': 0.24614866726376392, 'A1_s0': 0.25471409817260726, 'A1_s1': 0.2589288091769925}
+A1 minus A0 in F30 (own rollouts) per seed: [np.float64(-0.01), np.float64(0.029)]
+
+(1) A1 minus A0 +0.009, both seeds positive False: False
+(2) share of the gap closed A1 -0.01 (A0 -0.09), F(t) error below S and A0: False
+(3) state {'all size': False, 'all vapor': True, 'all flux': True, 'Twall 110 size': False, 'Twall 110 vapor': False, 'Twall 110 flux': False}, no overshoot True: False
+(4) true-state F30 A1 minus A0 -0.004, one-step loss ratio 1.039: True
+A0 alone: False
+DECISION: STOP: condition 3 fails

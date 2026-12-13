@@ -85,6 +85,7 @@ All pass and kill thresholds below are proposals fixed before the runs. They are
 ### Block 2f: one confirmation of the frozen gate (written Dec 12, before Block 2e ran)
 
 - Runs once, only if 2e picks a gate. Arm gate at the picked height, Twall 97 and 107, head seeds 1–5, the 229 pairs; noise and tv reused from 2d. `scripts/tv_seeds_score.py results/tv_seeds 1,2,3,4,5 gate<row> results/gate_seeds`.
+- Change before the run (Dec 12, no height picked yet, 2e results not read): Yajat asked for Lambda, so 2f runs on one A100 (`scripts/gate_confirm_lambda.sh`). Random numbers differ between GPU types, so the noise arm is rerun there at seeds 1–5 and the comparison uses only Lambda files: `scripts/tv_seeds_score.py results/gate_confirm 1,2,3,4,5 gate<row>`. tv is not rerun. Rules and limits are unchanged.
 - Rules: S (safe) and G (one-step gain) of Block 2d with the gate in place of tv, same limits; R is reported.
 - Prediction: G holds, S holds, R fails.
 - 97 and 107 were used for exploration in blocks 2c and 2d, so a pass is supportive, not clean. A clean check needs an unseen Twall (85 or 117), whose 512 x 512 data is not on HPC3 yet.

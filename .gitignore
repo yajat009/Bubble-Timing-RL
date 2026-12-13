@@ -11,3 +11,4 @@ results/start_state/arms/raw_*.pt
 results/tv_seeds/raw_*.pt
 results/gate_dev/raw_*.pt
 results/tracker_labels/answer_key.json
+results/pushforward/**/*.pt

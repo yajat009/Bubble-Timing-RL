@@ -7,26 +7,26 @@
 #   python scripts/pushforward_v2.py onestep --weights <file or S> --out <file.json>     GPU: the training loss of one forecast from true states on the development Twall, fixed windows
 # Fine-tuning reads Twall 90, 98, 106 only; development is 94, 102, 110. Any other Twall (97 and 107 above all) is refused.
 # Samples and all randomness (drop path) are a function of (seed, step), so a resumed run repeats the uninterrupted one, and A0 and A1 get the same Twall and target frames in the same order.
-import argparse, functools, json, os, time
+import argparse, functools, json, os, shutil, tempfile, threading, time
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 import numpy as np, torch
 import bubbleformer_io as bio
 
-TRAIN, DEV, FRAMES, FIRST = (90, 98, 106), (94, 102, 110), 5, 100      # frames before 100 are not used, as in the original training
+TRAIN, DEV, UNSEEN, FRAMES, FIRST = (90, 98, 106), (94, 102, 110), (85, 117), 5, 100      # frames before 100 are not used, as in the original training
 p = argparse.ArgumentParser()
-p.add_argument("mode", choices=["train", "check", "starts", "onestep"]); p.add_argument("--arm", choices=["A0", "A1"]); p.add_argument("--seed", type=int, default=0); p.add_argument("--out", required=True)
+p.add_argument("mode", choices=["train", "check", "starts", "onestep"]); p.add_argument("--unseen", action="store_true", help="starts: Twall 85 and 117 (final check only, 40 starts each, starts_unseen.npz) instead of the development Twall"); p.add_argument("--arm", choices=["A0", "A1"]); p.add_argument("--seed", type=int, default=0); p.add_argument("--out", required=True)
 p.add_argument("--data", default="/pub/ynagaraj/bubbleml2/PoolBoiling-Subcooled-FC72-2D"); p.add_argument("--ckpt", default="/pub/ynagaraj/bubbleformer_ckpt/Bubbleformer-S-PB-Subcooled.ckpt"); p.add_argument("--weights", default="S")
 p.add_argument("--steps", type=int, default=4000); p.add_argument("--batch", type=int, default=8); p.add_argument("--micro", type=int, default=4, help="samples per backward pass; gradients are averaged over the batch")
 p.add_argument("--lr", type=float, default=1e-5); p.add_argument("--lr-min", type=float, default=1e-6); p.add_argument("--warmup", type=int, default=200); p.add_argument("--wd", type=float, default=0.1)
 p.add_argument("--unroll", type=int, default=2, help="A1: most forecasts without gradient"); p.add_argument("--share", type=float, default=0.5, help="A1: final share of unrolled samples"); p.add_argument("--save-every", type=int, default=200)
-p.add_argument("--starts", default="/pub/ynagaraj/pushforward/starts_dev.npz", help="onestep: the development starts"); p.add_argument("--check-steps", type=int, default=200); p.add_argument("--used-starts", nargs="*", default=["/pub/ynagaraj/fork_rl/starts_train.npz"])
+p.add_argument("--starts", default="/pub/ynagaraj/pushforward/starts_dev.npz", help="onestep: the development starts"); p.add_argument("--scratch", default=os.environ.get("TMPDIR", "/tmp"), help="fast local disk for the training state"); p.add_argument("--check-steps", type=int, default=200); p.add_argument("--used-starts", nargs="*", default=["/pub/ynagaraj/fork_rl/starts_train.npz"])
 args = p.parse_args(); assert args.mode != "train" or args.arm, "train needs --arm"; device = "cuda" if torch.cuda.is_available() else "cpu"
 
 
 def load_fields(walls, ram):
     out = {}
     for t in walls:
-        assert t in TRAIN + DEV, f"Twall {t} is not training or development data"
+        assert t in TRAIN + DEV or (args.mode == "starts" and args.unseen and t in UNSEEN), f"Twall {t} is not training or development data"
         out[t] = np.load(f"{args.data}/Twall_{t}_fields512.npy", mmap_mode=None if ram else "r")
     return out
 
@@ -100,6 +100,21 @@ def train_step(model, shift, scale, optimizer, data, jobs, step, seed, lr):
 def save(path, content): os.makedirs(os.path.dirname(path), exist_ok=True); torch.save(content, path + ".tmp"); os.replace(path + ".tmp", path)
 
 
+class Saver:
+    """Saves the training state without waiting for a slow shared disk: written to the node's own disk, then copied to its place by a thread. While one copy is still running, the next state is skipped."""
+
+    def __init__(self, path): self.path, self.thread = path, None; self.local = os.path.join(tempfile.mkdtemp(dir=args.scratch), "state.pt"); os.makedirs(os.path.dirname(path), exist_ok=True)
+
+    def copy(self): shutil.copyfile(self.local, self.path + ".tmp"); os.replace(self.path + ".tmp", self.path)
+
+    def __call__(self, content, wait=False):
+        if self.thread and self.thread.is_alive():
+            if not wait: print("previous state still being copied, this one skipped", flush=True); return
+            self.thread.join()
+        torch.save(content, self.local); self.thread = threading.Thread(target=self.copy); self.thread.start()
+        if wait: self.thread.join(); shutil.rmtree(os.path.dirname(self.local), ignore_errors=True)
+
+
 def run(arm, seed, steps, out, data, stop=None, force=False):
     """Train from the last saved state (or the public checkpoint) to `stop` (default: the end). Returns the model."""
     config = dict(arm=arm, seed=seed, steps=steps, batch=args.batch, micro=args.micro, lr=args.lr, lr_min=args.lr_min, warmup=args.warmup, wd=args.wd, unroll=args.unroll, share=args.share, walls=list(TRAIN))
@@ -108,11 +123,11 @@ def run(arm, seed, steps, out, data, stop=None, force=False):
         s = torch.load(path, map_location=device, weights_only=True); assert s["config"] == config, f"{path} belongs to another run: {s['config']}"
         model.load_state_dict(s["model"]); [a.copy_(b) for a, b in zip(optimizer.m, s["momentum"])]; begin, log = s["step"], s["log"]; print("continues at step", begin, flush=True)
     stop, lengths, t0 = min(stop or steps, steps), {t: len(a) for t, a in data.items()}, time.time()
-    keep = lambda n: save(path, dict(model=model.state_dict(), momentum=optimizer.m, step=n, log=log, config=config))
+    saver, spent = Saver(path), 0.0; keep = lambda n: saver(dict(model=model.state_dict(), momentum=optimizer.m, step=n, log=log, config=config), wait=n == stop)
     for step in range(begin, stop):
         jobs = plan(arm, seed, step, steps, lengths, force); log.append([step, train_step(model, shift, scale, optimizer, data, jobs, step, seed, rate(step, steps)), float(np.mean([k > 0 for *_, k in jobs]))])
         if (step + 1) % args.save_every == 0 or step + 1 == stop:
-            keep(step + 1); recent = np.mean([l[1] for l in log[-args.save_every:]]); print(f"{arm} seed {seed} step {step + 1}/{steps} loss {recent:.5f} unrolled {np.mean([l[2] for l in log[-args.save_every:]]):.2f} {(time.time() - t0) / (step + 1 - begin):.2f} s/step", flush=True)
+            s0 = time.time(); keep(step + 1); spent += time.time() - s0; recent = np.mean([l[1] for l in log[-args.save_every:]]); print(f"{arm} seed {seed} step {step + 1}/{steps} loss {recent:.5f} unrolled {np.mean([l[2] for l in log[-args.save_every:]]):.2f} {(time.time() - t0) / (step + 1 - begin):.2f} s/step, saving {spent:.0f} s in all", flush=True)
     if stop == steps: save(f"{out}/weights.pt", dict(model=model.state_dict(), config=config)); json.dump(log, open(f"{out}/log.json", "w"))
     return model
 
@@ -123,12 +138,12 @@ def dev_windows():
 
 
 if args.mode == "starts":
-    data, taken, rng, rows = load_fields(DEV, False), set(), np.random.default_rng(20261213), []
+    walls, per, name = (UNSEEN, 40, "starts_unseen") if args.unseen else (DEV, 24, "starts_dev"); data, taken, rng, rows = load_fields(walls, False), set(), np.random.default_rng(20261213), []
     for f in args.used_starts: z = np.load(f); taken |= set(zip(z["twall"].tolist(), z["first"].tolist()))
-    for t in DEV:
-        edges = np.linspace(FIRST, len(data[t]) - 200 - FRAMES - 40, 25).astype(int)                       # one start in each of 24 equal parts; the simulation must reach 200 + 40 frames past it
+    for t in walls:
+        edges = np.linspace(FIRST, len(data[t]) - 200 - FRAMES - 40, per + 1).astype(int)                       # one start in each of 24 equal parts; the simulation must reach 200 + 40 frames past it
         for a, b in zip(edges, edges[1:]): rows.append((t, int(rng.choice([i for i in range(a, b) if (t, i) not in taken]))))
-    os.makedirs(args.out, exist_ok=True); np.savez(f"{args.out}/starts_dev.npz", frames=np.stack([np.asarray(data[t][f:f + FRAMES]) for t, f in rows]), twall=[t for t, _ in rows], first=[f for _, f in rows]); print(len(rows), "starts", rows[:3])
+    os.makedirs(args.out, exist_ok=True); np.savez(f"{args.out}/{name}.npz", frames=np.stack([np.asarray(data[t][f:f + FRAMES]) for t, f in rows]), twall=[t for t, _ in rows], first=[f for _, f in rows]); print(len(rows), "starts", rows[:3])
 
 elif args.mode == "onestep":
     data = load_fields(DEV, False); model, shift, scale = build(args.weights); model.eval(); jobs, losses = dev_windows(), []
@@ -142,7 +157,6 @@ else:
     torch.use_deterministic_algorithms(True, warn_only=True); torch.backends.cudnn.benchmark = False; data = load_fields(TRAIN, True); print("training data in memory:", {t: a.shape for t, a in data.items()}, flush=True)
     if args.mode == "train": run(args.arm, args.seed, args.steps, args.out, data)
     else:
-        import shutil
         n = args.check_steps; full, parts = f"{args.out}/full", f"{args.out}/parts"; [shutil.rmtree(d, ignore_errors=True) for d in (full, parts)]
         if device == "cuda": torch.cuda.reset_peak_memory_stats()
         a = {k: v.detach().cpu().clone() for k, v in run("A1", 99, n, full, data, force=True).state_dict().items()}; peak = torch.cuda.max_memory_allocated() / 2 ** 30 if device == "cuda" else 0.0

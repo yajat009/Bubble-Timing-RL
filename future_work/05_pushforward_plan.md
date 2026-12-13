@@ -1,6 +1,6 @@
 # Plan: train the Bubbleformer-S backbone against its own drift (pushforward)
 
-Written Dec 12, 2026. **Nothing here has been run. No training starts, pilot included, until Yajat approves it.** The binding rules are Block 3P in `refine-logs/EXPERIMENT_PLAN.md`; this page explains them. Statement types as in 01: **[Measured]**, **[Literature]**, **[Inference]**.
+Written Dec 12, 2026. **Yajat approved the free pilot on Dec 12. The full run needs a separate OK.** The binding rules are Block 3P in `refine-logs/EXPERIMENT_PLAN.md`; this page explains them. Statement types as in 01: **[Measured]**, **[Literature]**, **[Inference]**.
 
 ## Why training, and why this kind
 

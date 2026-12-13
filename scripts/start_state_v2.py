@@ -15,7 +15,7 @@ from bubbleformer_io import HF, fluid_params, read_frames
 from flow_matching_head import average_to_128, load_head, output_scale_tensor, sample_residual
 import posttrain_common as pc
 
-TRAIN = (90, 94, 98, 102, 106, 110)
+TRAIN, DEV = (90, 94, 98, 102, 106, 110), (94, 102, 110)
 EVAL, SNAPSHOTS, FORK_BUNDLES, FRAMES = (97, 107), (20, 30, 40), 7, 5      # same constants as fork_rl_v2.py
 KEEP = {"dfun": (1., 0., 0., 0.), "tv": (0., 1., 1., 1.)}               # --arm: fields (dfun, temperature, velx, vely) that get the head's residual
 TAPER = 4                                              # --arm gate: the signed-distance residual is 0 below coarse row gate-row - TAPER, full from gate-row + TAPER, linear between (8 rows = 1 l_c, row 0 = wall)
@@ -28,10 +28,11 @@ p.add_argument("--scale", type=float, nargs=4, default=None, help="tuned output_
 p.add_argument("--limit", type=int, default=0, help="only the first N starts (smoke test)")
 p.add_argument("--arm", choices=["noise", "zero", "backbone", "dfun", "tv", "gate"], default="noise", help="noise = head with random noise (the locked static arm); zero = head integrated from z = 0 (not its mean); backbone = no head; dfun / tv = the noisy head's residual on the signed distance only / on temperature and velocity only; gate = the full residual, but on the signed distance only above --gate-row. Parents and forks both use it")
 p.add_argument("--gate-row", type=int, default=0, help="--arm gate: center of the gate in coarse rows; picked on training Twall only (CLAUDE.md rule 2)")
-p.add_argument("--split", choices=["eval", "train"], default="eval", help="train = starts_train.npz, the six training Twall, output in <root>/start_state_train")
-args = p.parse_args(); WALLS = EVAL if args.split == "eval" else TRAIN; assert (args.arm == "gate") == (args.gate_row > 0), "--arm gate needs --gate-row"
+p.add_argument("--split", choices=["eval", "train", "dev"], default="eval", help="train = starts_train.npz, the six training Twall, output in <root>/start_state_train; dev = starts_dev.npz (pushforward_v2.py starts), Twall 94, 102, 110")
+p.add_argument("--weights", default=None, help="fine-tuned backbone weights (pushforward_v2.py); only with --arm backbone, because the head belongs to the public checkpoint")
+args = p.parse_args(); WALLS = {"eval": EVAL, "train": TRAIN, "dev": DEV}[args.split]; assert args.weights is None or args.arm == "backbone", "--weights needs --arm backbone"; assert (args.arm == "gate") == (args.gate_row > 0), "--arm gate needs --gate-row"
 device = "cuda" if torch.cuda.is_available() else "cpu"
-OUT = f"{args.root}/start_state" + ("" if args.split == "eval" else "_train")
+OUT = f"{args.root}/start_state" + ("" if args.split == "eval" else f"_{args.split}")
 EDGES = np.array(json.load(open(args.frozen))["size_edges"]); size_class = lambda size: int(np.searchsorted(EDGES, size, side="right"))
 
 
@@ -47,6 +48,7 @@ class World:
 
     def __init__(self):
         self.backbone = pc.Backbone(args.ckpt, device)
+        if args.weights: self.backbone.model.load_state_dict(torch.load(args.weights, map_location=device, weights_only=True)["model"]); self.backbone.model.eval()
         self.head, self.norm = load_head(f"{args.heads}/head_pretrained_s{args.seed}.pt", device, None)
         assert args.scale, "--scale is required: the static arm is the tuned noise size"
         self.head.output_scale.copy_(output_scale_tensor(args.scale, device))

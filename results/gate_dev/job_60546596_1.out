@@ -1,0 +1,54 @@
+Sat Dec 12 03:17:36 PM PST 2026
+hpc3-gpu-l54-00
+GPU 0: NVIDIA A30 (UUID: GPU-f13ba05b-7387-8197-ba18-f779bad12bdb)
+snapshot 40: 1 start(s) skipped, simulation ends too early
+starts 0-7 done
+starts 8-15 done
+starts 16-23 done
+snapshot 20: 1 start(s) skipped, simulation ends too early
+snapshot 30: 1 start(s) skipped, simulation ends too early
+snapshot 40: 1 start(s) skipped, simulation ends too early
+starts 24-31 done
+starts 32-39 done
+snapshot 40: 1 start(s) skipped, simulation ends too early
+starts 40-47 done
+failed starts: []
+forks: 417 wall bubbles: 1789
+Sat Dec 12 03:43:14 PM PST 2026
+snapshot 40: 1 start(s) skipped, simulation ends too early
+starts 0-7 done
+starts 8-15 done
+starts 16-23 done
+snapshot 20: 1 start(s) skipped, simulation ends too early
+snapshot 30: 1 start(s) skipped, simulation ends too early
+snapshot 40: 1 start(s) skipped, simulation ends too early
+starts 24-31 done
+starts 32-39 done
+snapshot 40: 1 start(s) skipped, simulation ends too early
+starts 40-47 done
+failed starts: []
+forks: 417 wall bubbles: 1854
+Sat Dec 12 03:50:53 PM PST 2026
+snapshot 40: 1 start(s) skipped, simulation ends too early
+starts 0-7 done
+starts 8-15 done
+starts 16-23 done
+snapshot 20: 1 start(s) skipped, simulation ends too early
+snapshot 30: 1 start(s) skipped, simulation ends too early
+snapshot 40: 1 start(s) skipped, simulation ends too early
+starts 24-31 done
+starts 32-39 done
+snapshot 40: 1 start(s) skipped, simulation ends too early
+starts 40-47 done
+failed starts: []
+forks: 417 wall bubbles: 1838
+Sat Dec 12 04:14:54 PM PST 2026
+snapshot 40: 1 start(s) skipped, simulation ends too early
+starts 0-7 done
+starts 8-15 done
+starts 16-23 done
+snapshot 20: 1 start(s) skipped, simulation ends too early
+snapshot 30: 1 start(s) skipped, simulation ends too early
+snapshot 40: 1 start(s) skipped, simulation ends too early
+starts 24-31 done
+[2026-12-12T16:31:56.872] error: *** JOB 60546601 ON hpc3-gpu-l54-00 CANCELLED AT 2026-12-12T16:31:56 DUE TO PREEMPTION ***

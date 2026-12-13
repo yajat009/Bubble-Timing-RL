@@ -71,6 +71,31 @@ All pass and kill thresholds below are proposals fixed before the runs. They are
 
 - **Result (Dec 12, jobs 60544479 and one resubmission): G yes, S no, R no.** S fails at Twall 107 on the state checks (vapor share 0.042 vs 0.034, median blob 42 vs 34 cells), not on F(30). The prediction that S holds was wrong. Table: results/tv_seeds/table.txt.
 
+### Block 2e: pick the height of a near-wall gate on training Twall only (written Dec 12, before the run)
+
+- Why: the shape (dfun) correction hurts departures (2c), but dropping it everywhere lets vapor build up in rollouts at Twall 107, mostly high above the wall (2d, looked at after scoring). Arm **gate** = the full head, except that the signed-distance residual is 0 below a height and full above it.
+- Project rule 2: thresholds come from training Twall. The idea came from 97 and 107, so the height must not. An earlier draft fixed it at coarse row 32 from the 97 / 107 data; it was never run and is dropped. Row 32 stays only as one of four candidates.
+- Candidates: gate center at coarse row 16, 24, 32 or 48 (2, 3, 4, 6 l_c above the wall), linear taper of 4 rows on each side. No other values will be tried.
+- Data: starts_train.npz (Twall 90, 94, 98, 102, 106, 110; 8 starts each), snapshots 100 / 150 / 200 frames, true and own-rollout states as in the start-state test, head seeds 0–2, arms noise, tv and the four gates. Free HPC3 GPU. The head was trained on these Twall, so its errors may be smaller here than on 97 / 107.
+- Measures: F(30) of all wall bubbles (strict), median blob size, vapor share, heat flux; pooled over all six Twall, and for the cool (90, 94, 98) and hot (102, 106, 110) groups.
+- A candidate is eligible if (i) from own rollouts, in BOTH groups, median blob size, vapor share and heat flux are each within 10% of the simulation or at least as close to it as noise; (ii) from own rollouts, pooled, its F(30) is at most 0.02 below noise; (iii) from true states, pooled, it closes at least half of the noise-to-tv gain in F(30). If tv is not above noise there, the step ends: nothing to gate.
+- Pick: the eligible candidate with the highest pooled F(30) from true states; among eligible candidates within 0.01 of it, the LOWEST gate (it changes the head least). None eligible: stop, no run at 97 / 107.
+- Point estimates decide the pick; intervals are printed. That is fine for choosing, not for claiming.
+
+- **Result (Dec 12, jobs 60546596 and 60549334): PICK = coarse row 16** (2 l_c; taper rows 12 to 20). Eligible: 16 and 24. Rows 32 and 48 fail the blob-size check in the hot group. True-state F(30): simulation 0.291, noise 0.183, tv 0.255, gate16 0.249, gate24 0.252. Own rollouts: noise 0.223, gate16 0.208 (-0.015 [-0.052, +0.022]), gate24 0.220. Table: results/gate_dev/table.txt. **Frozen from here on.**
+
+### Block 2f: one confirmation of the frozen gate (written Dec 12, before Block 2e ran)
+
+- Runs once, only if 2e picks a gate. Arm gate at the picked height, Twall 97 and 107, head seeds 1–5, the 229 pairs; noise and tv reused from 2d. `scripts/tv_seeds_score.py results/tv_seeds 1,2,3,4,5 gate<row> results/gate_seeds`.
+- Change before the run (Dec 12, no height picked yet, 2e results not read): Yajat asked for Lambda, so 2f runs on one A100 (`scripts/gate_confirm_lambda.sh`). Random numbers differ between GPU types, so the noise arm is rerun there at seeds 1–5 and the comparison uses only Lambda files: `scripts/tv_seeds_score.py results/gate_confirm 1,2,3,4,5 gate<row>`. tv is not rerun. Rules and limits are unchanged.
+- Change before the run (Dec 12, gate frozen at row 16, nothing run at 97 / 107): the free A30 queue is open again, so 2f starts there (`scripts/gate_confirm.sbatch`) and reuses the A30 noise and tv files of 2d, as first planned: `scripts/tv_seeds_score.py results/tv_seeds 1,2,3,4,5 gate16 results/gate_seeds`. The Lambda version is the fallback if the free jobs are bumped and Yajat approves the cost. Whichever finishes first is the one confirmation; the other is not run.
+- Rules: S (safe) and G (one-step gain) of Block 2d with the gate in place of tv, same limits; R is reported.
+- Prediction: G holds, S holds, R fails.
+- 97 and 107 were used for exploration in blocks 2c and 2d, so a pass is supportive, not clean. A clean check needs an unseen Twall (85 or 117), whose 512 x 512 data is not on HPC3 yet.
+- S or G fails: stop adjusting the head by hand. The remaining options need training; ask first.
+
+- **Result (Dec 12, job 60549833, free A30; the Lambda version was not run): G yes, S no at both Twall, R no.** Own rollouts, gate16 minus noise: 97 -0.023 [-0.051, +0.002], 107 +0.005 [-0.028, +0.045]; state checks fail on vapor share at 97 and median blob size at 107. The prediction that S holds was wrong. Adjusting the head by hand stops; training needs Yajat's go-ahead. Table: results/gate_seeds/table.txt.
+
 ### Block 3: Fixed neck-wall correction vs the unchanged model (step 3)
 - Claim tested: C3.
 - Compared systems: no correction; redistance-only control; neck rule at h_c ∈ {1, 1.5, 2} coarse cells; size gate at the 75th/90th/95th percentile of simulation departure sizes. Neck and size thresholds calibrated on training Twall only.

@@ -1,0 +1,27 @@
+Sat Dec 12 05:41:45 PM PST 2026
+hpc3-gpu-18-04
+GPU 0: NVIDIA A30 (UUID: GPU-09ff6ca0-34dd-b24f-e0ee-04c9a75e4ddf)
+/dev/nvme0n1p2  1.8T  165G  1.6T  10% /tmp
+97 (2001, 4, 512, 512)
+107 (2001, 4, 512, 512)
+Sat Dec 12 05:42:40 PM PST 2026
+starts 0-7 done
+starts 8-15 done
+starts 16-23 done
+starts 24-31 done
+snapshot 20: 1 start(s) skipped, simulation ends too early
+snapshot 30: 2 start(s) skipped, simulation ends too early
+snapshot 40: 2 start(s) skipped, simulation ends too early
+starts 32-39 done
+starts 40-47 done
+starts 48-55 done
+starts 56-63 done
+starts 64-71 done
+snapshot 20: 1 start(s) skipped, simulation ends too early
+snapshot 30: 2 start(s) skipped, simulation ends too early
+snapshot 40: 3 start(s) skipped, simulation ends too early
+starts 72-79 done
+failed starts: []
+forks: 687 wall bubbles: 3046
+Sat Dec 12 06:08:51 PM PST 2026
+ALL_ARMS_DONE

@@ -1,6 +1,6 @@
 # Step 2 results: where the rises are lost (Dec 11–12, 2026)
 
-Step 2 of the plan (start-state test) and the oracle tests T-A/T-B have run. Then two follow-ups: a re-contact split and a head ablation. Code is on branch `main`. Raw masks are kept off git for rescoring after the tracker check (step 1, still open). All numbers use the strict tracker unless noted; the locked rule differs by at most 0.01. Twall 97 and 107 were used for scoring only, never for calibration. Statement types as in 01: **[Measured]** or **[Inference]**.
+Step 2 of the plan (start-state test) and the oracle tests T-A/T-B have run. Then two follow-ups: a re-contact split and a head ablation. Code is on branch `main`. Raw masks are kept off git for rescoring after the tracker check (step 1, still open). All numbers use the strict tracker unless noted; the locked rule differs by at most 0.01. No threshold was calibrated on Twall 97 or 107, but sections 3–6 explored variants on them and chose each next step from what they showed. For this line of work (head fields, near-wall gate) 97 and 107 are no longer fully untouched test data: a later pass there is supportive, and a clean claim needs an unseen Twall. Statement types as in 01: **[Measured]** or **[Inference]**.
 
 ## 1. Start-state test: the deficit is there one forecast from a true state
 
@@ -94,9 +94,30 @@ Pre-registered as Block 2d (879d7ac, before the run). Arms full head and tv (tem
 - The shape correction is therefore needed somewhere in long rollouts and harmful at departure: fix it, do not drop it **[Inference]**.
 - A t interval over the five per-seed differences gives the same reading for F(30).
 
+## 7. Near-wall gate: better short forecasts, not safe in rollouts
+
+Arm **gate**: the full head, but its shape (dfun) residual is 0 near the wall and full above a height. The height was picked on the six training Twall only (Block 2e; four candidates; rule committed before the run, 9328975), frozen at coarse row 16 = 2 l_c (fefc0e8), then run once at 97 and 107 with head seeds 1–5 (Block 2f). HPC3 free GPU, no cost. Results in `results/gate_dev/` and `results/gate_seeds/` **[Measured]**:
+
+| F(30), all wall bubbles | Simulation | Full head | Gate at 2 l_c | Gate minus full head [95%] |
+|---|---|---|---|---|
+| Training Twall, true states | 0.29 | 0.18 | 0.25 | +0.07 [0.04, 0.09] |
+| Training Twall, own rollouts | 0.29 | 0.22 | 0.21 | -0.02 [-0.05, +0.02] |
+| 97, true states | 0.29 | 0.21 | 0.27 | +0.06 [0.04, 0.08] |
+| 107, true states | 0.34 | 0.23 | 0.30 | +0.07 [0.04, 0.09] |
+| 97, own rollouts | 0.29 | 0.20 | 0.18 | -0.02 [-0.051, +0.002] |
+| 107, own rollouts | 0.34 | 0.26 | 0.27 | +0.01 [-0.03, +0.05] |
+
+- **Rule G (one-step gain): yes**, in all 5 seeds at both Twall.
+- **Rule S (safe in rollouts): no**, at both Twall, by small margins. 97: the lower end is -0.051 (limit -0.05), and the vapor share is 0.021 against 0.026 in the simulation and 0.022 with the full head. 107: the median blob is 39 cells against 34 and 37 (limit 10%). The prediction (S holds) was wrong, as in Block 2d.
+- At 97 all five seeds are below the full head in own rollouts (t interval over seeds -0.041 to -0.006), so this is more than a technical miss **[Inference]**.
+- **Rule R (helps rollouts): no.** Own rollouts stay 0.12 (97) and 0.08 (107) below the simulation.
+- The gate does remove most of the extra vapor of the tv arm at 107 (0.035 against 0.042; simulation 0.034).
+- As the plan says, adjusting the head by hand stops here. Better one-step departures do not carry over to rollouts with any of the variants tried (zero noise, no head, tv, gate) **[Inference]**.
+
 ## What this changes in the plan
 
 - **Step 3 (neck-cut correction) is deprioritized:** pinch-off is not the bottleneck **[Inference]**.
 - **Pushforward fine-tuning is not first either:** the largest gap appears in the first predicted frame **[Inference]**.
 - **Split-head test done (section 5):** the shape correction causes the head's damage; dropping it everywhere is not safe in rollouts at Twall 107 (section 6, fresh seeds 1–5).
+- **Blocks 2e and 2f are done (section 7):** the near-wall gate is not safe in rollouts either. No training-free change of the head fixed the rollouts. What remains needs training (rollout / pushforward fine-tuning of the backbone, with a head refitted to it), which costs GPU money and needs Yajat's go-ahead. Pushforward, set aside after section 3, is back as a candidate because the rollout deficit survives every fix of the one-step map.
 - Step 1 (tracker against blind human labels) is still open and still needed before any of these numbers go into a paper.

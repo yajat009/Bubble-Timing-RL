@@ -1,6 +1,6 @@
 # Plan: train the Bubbleformer-S backbone against its own drift (pushforward)
 
-Written Dec 12, 2026. **Yajat approved the free pilot on Dec 12. The full run needs a separate OK.** The binding rules are Block 3P in `refine-logs/EXPERIMENT_PLAN.md`; this page explains them. Statement types as in 01: **[Measured]**, **[Literature]**, **[Inference]**.
+Written Dec 12, 2026. **Yajat approved the free pilot on Dec 12. The full run needs a separate OK.** **Scope change, Dec 12 (11:41 PM PT): Yajat's write-up is due Sunday, so there is no full run and no extension. The pilot finishes, is scored once by the rules below, and is reported as preliminary (2 seeds).** The cost table below was too low: the pilot ran at about 1.8–2.6 s per step without disk stalls, so a full run would be about 28 (4,000 steps) or 51 (8,000) A30-hours, or about $31–41 or $54–71 on Lambda. The binding rules are Block 3P in `refine-logs/EXPERIMENT_PLAN.md`; this page explains them. Statement types as in 01: **[Measured]**, **[Literature]**, **[Inference]**.
 
 ## Why training, and why this kind
 

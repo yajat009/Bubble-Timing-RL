@@ -1,0 +1,40 @@
+# One-page summary for the write-up (Dec 13, 2026)
+
+**Main message.** Bubbleformer-S with its noise head produces too few rising bubbles for two separate reasons: the head's correction of the bubble shape damages single departures, and the backbone drifts away from realistic states when it runs on its own output. Changing the head fixes most of the first problem. Nothing tried here fixes the second.
+
+**How it is measured.** F(30) is the share of wall bubbles that rise within 30 frames. "True states" start from simulation frames; "own rollouts" start after 100–200 frames of the model's own forecast. Pool boiling of FC-72 at wall temperatures (Twall) 97 and 107, 229 start / time pairs. Brackets are 95% bootstrap intervals. Details: [04_step2_results.md](04_step2_results.md).
+
+| # | Finding | Twall 97 | Twall 107 | Main caveat |
+|---|---|---|---|---|
+| 1 | **The deficit is already there one forecast from a true state.** F(30), model vs simulation | 0.20 vs 0.29; difference -0.09 [-0.12, -0.06] | 0.23 vs 0.34; -0.12 [-0.15, -0.09] | 3 head seeds |
+| 2 | It is also there in own rollouts | 0.18 vs 0.29; -0.11 [-0.15, -0.08] | 0.23 vs 0.34; -0.12 [-0.15, -0.08] | 3 head seeds |
+| 3 | **Pinch-off is near normal.** Pinches off within 10 frames, started 1–5 frames before | 0.82 vs 0.85; -0.03 [-0.08, +0.01] | 0.71 vs 0.73; -0.03 [-0.08, +0.03] | No clear difference is not proof of equality |
+| 4 | **Just-detached bubbles rejoin a wall bubble too often.** Merges within 10 frames | 0.40 vs 0.17; +0.23 [0.16, 0.30] | 0.46 vs 0.22; +0.23 [0.17, 0.30] | On a 128 x 128 mask a very thin gap can look joined |
+| 5 | Most of that happens in the first predicted frame | 0.22 vs 0.04; +0.19 [0.14, 0.24] | 0.30 vs 0.09; +0.21 [0.15, 0.27] | Exploratory: added after seeing finding 4 |
+| 6 | **The head causes about two thirds of the extra merging.** Merges without the head, minus with it | -0.15 [-0.23, -0.07] | -0.19 [-0.26, -0.11] | 1 head seed |
+| 7 | **The cause is its shape correction.** F(30) from true states with that part off, minus full head | +0.06 [0.04, 0.08] | +0.07 [0.04, 0.09] | 5 fresh head seeds, all positive |
+| 8 | **It does not help own rollouts.** The same difference there | -0.01 [-0.04, +0.03] | +0.01 [-0.02, +0.05] | At 107, 24% too much vapor: failed the preset safety rule |
+| 9 | Switching it off only near the wall (below 2 length units) does not help either. Own rollouts, minus full head | -0.02 [-0.05, +0.00] | +0.01 [-0.03, +0.05] | Height chosen on other Twall. Failed the same safety rule at both, by small margins |
+
+**The backbone alone** has an F(t) error (the locked metric, lower is better) of 0.020 from true states and 0.073 from own rollouts. The simulation's own continuation scores 0.016. So almost all of its remaining error appears in rollouts. These are point values without intervals.
+
+**Training pilot (preliminary).** PENDING. Fine-tuning the backbone on its own short forecasts is being compared with plain extra training: 2 seeds each, scored on Twall 94, 102 and 110 only. The result goes here. Until then, write only that a pilot was started.
+
+## Say this in the write-up
+
+- **The bubble tracker has not been checked against human labels.** Every number above depends on it. A 96-clip labeling set is ready but not labeled. This is the most important limitation.
+- **Twall 97 and 107 are no longer untouched test data.** Findings 3–9 explored variants on them. Findings 7–9 had their rules written before the run, but the ideas came from the same two temperatures.
+- The intervals are not corrected for the number of comparisons.
+- The locked Fork RL test stands as reported: no pass, RL minus the one-decision arm +0.0052 in error (95% interval -0.0007 to +0.0112, higher is worse).
+
+## Not done
+
+- No full training run and no confirmation at Twall 97 and 107. The pilot cannot show that training works; it can only say whether a full run is worth doing.
+- No test at unseen temperatures (Twall 85 and 117).
+- No neck-cut correction: finding 3 made it a low priority.
+- No human labels for the tracker.
+
+## Safe wording
+
+- *Can be said:* "In these tests, the head's shape correction accounts for most of the one-step rise deficit, and removing it does not repair long rollouts."
+- *Should not be said:* that the deficit is fixed, that pinch-off is proven correct, or that training on the model's own forecasts works.

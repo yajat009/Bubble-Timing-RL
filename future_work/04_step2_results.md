@@ -114,6 +114,26 @@ Arm **gate**: the full head, but its shape (dfun) residual is 0 near the wall an
 - The gate does remove most of the extra vapor of the tv arm at 107 (0.035 against 0.042; simulation 0.034).
 - As the plan says, adjusting the head by hand stops here. Better one-step departures do not carry over to rollouts with any of the variants tried (zero noise, no head, tv, gate) **[Inference]**.
 
+## 8. Pushforward pilot: stop
+
+Block 3P of `plans/EXPERIMENT_PLAN.md`, rules written before the run; details in [05_pushforward_plan.md](05_pushforward_plan.md). Bubbleformer-S without the head, fine-tuned on Twall 90, 98 and 106 for 4,000 steps, two training seeds per arm, scored on Twall 94, 102 and 110 (216 start / time pairs). **A0** = plain one-step training continued, **A1** = trained on its own forecasts 5 or 10 frames ahead. HPC3 free GPUs. `scripts/pushforward_score.py`, results in `results/pushforward/pilot/` **[Measured]**:
+
+| Own rollouts, all three Twall | Simulation | Untouched | A0 | A1 |
+|---|---|---|---|---|
+| F(30), all wall bubbles | 0.339 | 0.227 | 0.217 | 0.227 |
+| F(t) error (simulation itself 0.021) | | 0.064 | 0.060 | 0.081 |
+| Median blob, cells | 32 | 37 | 35 | 45 |
+| Wall bubbles | 948 | 963 | 938 | 772 |
+| Vapor share | 0.0309 | 0.0328 | 0.0299 | 0.0305 |
+| Heat-flux proxy | 54,700 | 54,900 | 56,000 | 58,500 |
+
+- A1 minus A0 in F(30): +0.009 [-0.012, +0.030]; per seed -0.010 and +0.029. Condition 1 (at least +0.04, both positive) and condition 2 (a third of the gap) fail.
+- **Condition 3 fails: A1's bubbles are too large**, pooled and at Twall 110, where heat flux (73,800 against 64,100) and vapor fail as well. **Decision: stop.**
+- Short forecasts stay intact (F(30) from true states 0.276 against 0.280; one-step loss 4% higher), so condition 4 holds.
+- Fewer, larger, merged bubbles is what loss on uncertain targets is expected to give (blur). The pilot does not test that explanation **[Inference]**.
+- Plain extra training changes little, so the backbone was not simply under-trained.
+- Intervals resample starts for fixed training seeds. Two seeds, one recipe: this does not show that every form of rollout training fails.
+
 ## What this changes in the plan
 
 - **Step 3 (neck-cut correction) is deprioritized:** pinch-off is not the bottleneck **[Inference]**.

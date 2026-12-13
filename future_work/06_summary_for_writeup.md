@@ -18,7 +18,9 @@
 
 **The backbone alone** has an F(t) error (the locked metric, lower is better) of 0.020 from true states and 0.073 from own rollouts. The simulation's own continuation scores 0.016. So almost all of its remaining error appears in rollouts. These are point values without intervals.
 
-**Training pilot (preliminary).** PENDING. Fine-tuning the backbone on its own short forecasts is being compared with plain extra training: 2 seeds each, scored on Twall 94, 102 and 110 only. The result goes here. Until then, write only that a pilot was started.
+**Training pilot: stop (preliminary, 2 training seeds each).** The backbone was fine-tuned for 4,000 steps on its own short forecasts (up to 15 frames ahead) and compared with plain extra training of the same length, on Twall 94, 102 and 110. In own rollouts F(30) did not improve: 0.227 against 0.217 for plain training, 0.227 for the untouched model and 0.339 for the simulation; difference to plain training +0.01 [-0.01, +0.03], and the two seeds disagree in sign. Bubbles became too large (median 45 cells against 32 in the simulation and 37 untouched), there were fewer of them (772 against 948), and the F(t) error rose from 0.064 to 0.081. The rule written before the run says stop.
+
+**Full training run (5 new seeds each): exploratory because of that stop.** PENDING: trained, being scored at Twall 97, 107, 85 and 117.
 
 ## Say this in the write-up
 
@@ -31,8 +33,8 @@
 
 ## Not done
 
-- No full training run and no confirmation at Twall 97 and 107. The pilot cannot show that training works; it can only say whether a full run is worth doing.
-- No test at unseen temperatures (Twall 85 and 117).
+- The full training run was started before the pilot was read, to make the deadline. The pilot then said stop, so nothing from the full run counts as a confirmation.
+- No RL on departure timing: it needed a fixed correction that passed its checks, and none did.
 - No neck-cut correction: finding 3 made it a low priority.
 - The tracker was not repaired after it missed its rule. That would mean recomputing every number.
 

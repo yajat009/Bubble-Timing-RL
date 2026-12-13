@@ -1,5 +1,6 @@
 # Scores the full pushforward run with the pass rules of Block 3P (refine-logs/EXPERIMENT_PLAN.md; written before any trained model was scored at these Twall). CPU.
 #   python scripts/pushforward_final_score.py [folder] [seeds]     default results/pushforward/full 10,11,12,13,14 (only finished pairs are used; fewer than 5 = "partial")
+# --note=... is added to the verdict (for example: exploratory, the pilot said stop).
 # Reads <folder>/<A0|A1>_s<k>/eval.pt and unseen.pt, <folder>/S/unseen.pt, <folder>/static/unseen_s<1-3>.pt, and for 97 / 107 the existing S (results/start_state/arms/raw_backbone_s0.pt) and static arm
 # (results/tv_seeds/raw_s1-5.pt, full head). Own rollouts unless stated. -> <folder>/summary.json, text table on stdout.
 # F(30): strict rule, rises / wall bubbles. F(t) error: the locked formula (loose rule; at 85 / 117, which have no locked reference, the reference is the simulation's continuation of the same windows).
@@ -8,6 +9,7 @@ import json, os, sys
 import numpy as np, torch
 from scipy import ndimage, stats
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+NOTE = next((a[7:] for a in sys.argv if a.startswith("--note=")), ""); sys.argv = [a for a in sys.argv if not a.startswith("--note=")]
 folder = sys.argv[1] if len(sys.argv) > 1 else "results/pushforward/full"; SEEDS = [int(k) for k in (sys.argv[2] if len(sys.argv) > 2 else "10,11,12,13,14").split(",")]
 EDGES = np.array(json.load(open("results/fork_rl/frozen.json"))["size_edges"]); ref = np.load("results/pushforward/reference_eval.npz"); rng, S, H, B = np.random.default_rng(0), {}, 30, 4000
 load = lambda p: torch.load(p, weights_only=False); have = lambda k, part: all(os.path.exists(f"{folder}/{a}_s{k}/{part}.pt") for a in ("A0", "A1"))
@@ -57,6 +59,8 @@ def analyse(label, files, walls, seeds, locked):
             for a, b in (("A1", "A0"), ("A1", "S"), ("A1", "static"), ("A0", "S"), ("A1", "sim")):
                 if b not in q: continue
                 d = np.array(point[a]) - (np.array(point[b]) if b == "A0" else q[b]["mean"]); h = stats.t.ppf(.975, len(d) - 1) * d.std(ddof=1) / len(d) ** .5 if len(d) > 1 else np.inf; lo, hi = np.percentile(boots[a] - boots[b], [2.5, 97.5])
+                if b == "static" and min(len(point[a]), len(point[b])) > 1:                                          # two independent groups of seeds: Welch interval
+                    va, vb = np.var(point[a], ddof=1) / len(point[a]), np.var(point[b], ddof=1) / len(point[b]); df = (va + vb) ** 2 / max(va ** 2 / (len(point[a]) - 1) + vb ** 2 / (len(point[b]) - 1), 1e-30); h = stats.t.ppf(.975, df) * (va + vb) ** .5
                 q[f"{a}-{b}"] = {"diff": float(d.mean()), "t": [float(d.mean() - h), float(d.mean() + h)], "boot": [float(lo), float(hi)], "seeds": d.tolist()}; text += f"\n      {a}-{b} {d.mean():+.4f}  t [{d.mean() - h:+.4f}, {d.mean() + h:+.4f}]  starts [{lo:+.4f}, {hi:+.4f}]  seeds " + " ".join(f"{x:+.3f}" for x in d)
             out[f"{source} {m}"] = q; print(f"{'own rollouts' if source == 'model' else 'true states '}  {m:11s} {text}")
         for t in walls:
@@ -79,5 +83,7 @@ def state_ok(out, t): v = {a: out[f"model state {t} {a}"] for a in ("sim", "S", 
 e = E["model F(t) error"]; r1 = {"at most 0.036": e["A1"]["mean"] <= .036, **{f"better than {b}": below(e[f"A1-{b}"]) for b in ("A0", "S", "static")}}; r2 = {t: above(E[f"model F30 {t}"]["A1-A0"]) for t in (97, 107)}
 r3 = {t: {**state_ok(E, t), "no overshoot": E[f"model F30 {t}"]["A1"]["mean"] <= E[f"model F30 {t}"]["sim"]["mean"] + .05} for t in (97, 107)}; r4 = {t: {"A1 above A0": U[f"model F30 {t}"]["A1-A0"]["diff"] > 0, "no overshoot": U[f"model F30 {t}"]["A1"]["mean"] <= U[f"model F30 {t}"]["sim"]["mean"] + .05} for t in (85, 117)} if U else None
 ok = [all(r1.values()), all(r2.values()), all(all(v.values()) for v in r3.values()), bool(r4) and all(all(v.values()) for v in r4.values())]
-verdict = ("PASS" if all(ok) else "PASS on explored Twall only (supportive)" if all(ok[:3]) and not r4 else "PARTIAL IMPROVEMENT, not a pass" if ok[1] and ok[2] else "NO PASS") + ("" if len(seeds) == 5 else f"; PARTIAL DATA, {len(seeds)} of 5 pairs")
+verdict = "PASS" if all(ok) else "PASS on the explored Twall only, not confirmed (no unseen Twall)" if all(ok[:3]) and not r4 else "NOT CONFIRMED: rules 1-3 hold, the unseen Twall fail" if all(ok[:3]) else "PARTIAL IMPROVEMENT, not a pass (rules 2 and 3 hold, rule 1 fails)" if ok[1] and ok[2] else "NO PASS"
+if len(seeds) < 5 or (U and len(unseen) < 5): verdict += f"; PARTIAL DATA: {len(seeds)} of 5 pairs at 97 / 107, {len(unseen)} of 5 at 85 / 117"
+verdict += "; tracker not checked against human labels" + (f"; {NOTE}" if NOTE else "")
 S["rules"] = {"1": r1, "2": r2, "3": r3, "4": r4, "verdict": verdict}; print(f"\nRule 1 {r1}\nRule 2 {r2}\nRule 3 {r3}\nRule 4 {r4}\nVERDICT: {verdict}"); json.dump(S, open(f"{folder}/summary.json", "w"), indent=1, default=float)

@@ -20,6 +20,10 @@ The plan stays under $100, at about $55–90 on a Lambda A100.
 
 Step 2 and the oracle tests have run: see [04_step2_results.md](04_step2_results.md). The deficit is already there one forecast from a true simulation state; pinch-off is near normal; the extra loss is mostly just-detached bubbles merging back into wall bubbles in the first predicted frame, about two-thirds of it caused by the noise head. The neck-cut correction (step 3) is deprioritized; a split-head test is running. Step 1 (tracker labels) is still open. Errata in 01–03 are listed at the end of [03_audit_claims_checked.md](03_audit_claims_checked.md).
 
+**Update, Dec 12 evening:** no change of the noise head fixed the model's own rollouts (04, sections 5–7). The next step is a training plan, not yet approved and not run: [05_pushforward_plan.md](05_pushforward_plan.md). The clips for step 1 (tracker labels) are ready in `results/tracker_labels/`.
+
+**For the write-up due Dec 13:** [06_summary_for_writeup.md](06_summary_for_writeup.md), one page with the findings, intervals, caveats and what was not done.
+
 ## Read in this order
 
 1. [01_methods_to_fix_bubbleformer_rises.md](01_methods_to_fix_bubbleformer_rises.md) is the next-steps report. Read the revision box at the top and the revised plan near the end first. The rest ranks the candidate fixes by payoff against compute.

@@ -34,6 +34,7 @@ All pass and kill thresholds below are proposals fixed before the runs. They are
 - Success criterion: precision and recall ≥ 0.85 on model clips.
 - Failure interpretation: fix the tracker before any GPU run.
 - Priority: MUST-RUN. CPU only, $0, 1–2 h of labeling.
+- Ready to label (Dec 12): `results/tracker_labels/`, 96 clips from the six training Twall (full-head rollouts and simulation, shuffled, source hidden), one outlined bubble per clip. Label with `python3 scripts/label_fates_v2.py`, then score with `scripts/score_fate_labels_v2.py`. Pass, fixed before labeling: strict tracker on the model clips, precision and recall at least 0.85, a rise counting as right within 3 frames. Do not open `answer_key.json` or the second half of `scripts/make_fate_clips_v2.py` before labeling. The noise-arm clips of the first draft of this block are left out: the gate and tv work made that question less urgent.
 
 ### Block 2: Start-state test and oracle tests (step 2)
 - Claim tested: C1, C2.
@@ -95,6 +96,23 @@ All pass and kill thresholds below are proposals fixed before the runs. They are
 - S or G fails: stop adjusting the head by hand. The remaining options need training; ask first.
 
 - **Result (Dec 12, job 60549833, free A30; the Lambda version was not run): G yes, S no at both Twall, R no.** Own rollouts, gate16 minus noise: 97 -0.023 [-0.051, +0.002], 107 +0.005 [-0.028, +0.045]; state checks fail on vapor share at 97 and median blob size at 107. The prediction that S holds was wrong. Adjusting the head by hand stops; training needs Yajat's go-ahead. Table: results/gate_seeds/table.txt.
+
+### Block 3P: pushforward fine-tune of the backbone (written Dec 12; pilot approved Dec 12, full run not approved)
+
+- Replaces Block 3 as the next step. Block 3 (neck cut) stays below unchanged but is deprioritized: pinch-off is near normal (future_work/04, section 2). Reasons, settings and costs: future_work/05_pushforward_plan.md.
+- Claim tested: the rise deficit in own rollouts is drift of the one-step-trained backbone, and training on its own short rollouts reduces it.
+- Baselines on the locked F(t) error at Twall 97 / 107 (files of Blocks 2–2f): backbone alone 0.020 from true states, 0.073 from own rollouts; full head 0.053 (seeds 1–5, A30) to 0.065 (seeds 0–2, A100) from own rollouts (locked value 0.0605, six seeds); simulation continuation 0.016.
+- Arms, equal gradient steps, same target frames and order: **A0** one-step training continued; **A1** pushforward, 1 or 2 no-gradient bundles (uniform), share of unrolled samples 0 to 50% over the first quarter. Full Bubbleformer-S weights, original loss, Lion with 200 warm-up steps to 1e-5, cosine to 1e-6, weight decay 0.1, batch 8, no head.
+- Data: fine-tune on Twall 90, 98, 106; every choice on 94, 102, 110; 97 and 107 (and 85, 117 if approved) once at the end with everything frozen.
+- Checks before the pilot: speed and memory over 200 steps with every sample unrolled twice; exact weights after a kill and resume at step 200. One GPU type per comparison.
+- Pilot: 2 training seeds per arm, 4,000 steps, free HPC3 GPU, about 8 GPU-hours. 24 new starts per development Twall x 100 / 150 / 200 frames; S, A0, A1, no head. Pooled over Twall, times and seeds.
+- Conditions (own rollouts unless stated, point estimates): (1) A1 minus A0 in F(30), all wall bubbles, at least 0.04 and positive for both seeds; (2) A1 closes at least 1/3 of the S-to-simulation gap in F(30), and its F(t) error is below S and A0; (3) vapor share, median blob size, heat flux each within 10% of the simulation or at least as close as S, pooled and at Twall 110 alone, and F(30) at most 0.05 above the simulation; (4) from true states F(30) at most 0.02 below A0, one-step loss at most 5% above A0.
+- Decision, read in this order: (3) or (4) fails -> **stop**. A0 alone closes 1/3 of the gap and beats S on F(t) error -> **pause**, S was under-trained, redesign. All four hold -> **go**. A1 minus A0 below 0.02 or seeds disagree in sign -> **stop**. Anything else -> one extension of both arms to 8,000 steps, scored once by the same order; anything but go is then a stop.
+- Full run (after a go, Block 1, and a separate approval): the pilot's recipe and steps, A0 and A1, 5 new training seeds each. About 20 (4,000 steps) or 37 (8,000) A30-hours free on HPC3, or $24–30 / $42–52 on Lambda, hard cap $60.
+- **Pass** (once, all): (1) A1's mean F(t) error from own rollouts at most 0.036, and A1 better than A0, S without head and the static arm on the same starts; (2) A1 above A0 in F(30) at both 97 and 107; (3) condition (3) at both Twall; (4) at 85 and 117 the same direction as (2) and F(30) at most 0.05 above the simulation. Intervals for (1) and (2): paired t over the 5 seeds and bootstrap over starts, both must exclude 0. Without 85 and 117 a pass is "supportive, on explored Twall", not "confirmed". Rules (2) and (3) without the 0.036 bar: "partial improvement", not a pass.
+- Pilot approved by Yajat (Dec 12, free HPC3 only). Details fixed before the run: target frames start at frame 115 or later, so that every input window lies after frame 100; drop path 0.2 in the gradient step as in the original training, off in the model's own forecasts; 32-bit; the extension is a fresh run from the public checkpoint with its own 8,000-step schedule, so that the full run can repeat it exactly; "seeds disagree in sign" means one A1 minus A0 difference above 0 and one below; the one-step loss uses 216 fixed development windows. Code: `scripts/pushforward_v2.py`, `scripts/pushforward_score.py`, `tests/test_pushforward.py`. Preempted jobs are resubmitted at most twice.
+- One Gemini review round (Dec 12) on the draft: adopted 5 seeds with t intervals, 2 pilot seeds, equal recipe in pilot and full run, shorter unroll with equal target frames, warm-up, the ordered decision table, comparison with A0 for short forecasts, resume and memory checks, labels before the full run. Not adopted: loosening the 0.036 bar (reviewers may add checks, not move thresholds).
+- Priority: next, after approval.
 
 ### Block 3: Fixed neck-wall correction vs the unchanged model (step 3)
 - Claim tested: C3.

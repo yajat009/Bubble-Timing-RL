@@ -1,0 +1,40 @@
+seeds [1, 2, 3, 4, 5] start-state pairs 229
+true/97/F30_small       sim 0.143 noise 0.064 gate16 0.131  noise-sim -0.079 [-0.124, -0.039]  gate16-sim -0.011 [-0.057, +0.032]  gate16-noise +0.067 [+0.036, +0.101]  per seed +0.086 +0.064 +0.071 +0.057 +0.057
+true/97/F30_medium      sim 0.199 noise 0.100 gate16 0.172  noise-sim -0.099 [-0.161, -0.036]  gate16-sim -0.027 [-0.085, +0.029]  gate16-noise +0.072 [+0.034, +0.110]  per seed +0.051 +0.068 +0.097 +0.080 +0.062
+true/97/F30_large       sim 0.487 noise 0.417 gate16 0.463  noise-sim -0.070 [-0.116, -0.026]  gate16-sim -0.024 [-0.058, +0.009]  gate16-noise +0.046 [+0.008, +0.087]  per seed +0.070 +0.075 +0.016 +0.053 +0.016
+true/97/F30_all         sim 0.290 noise 0.208 gate16 0.269  noise-sim -0.082 [-0.114, -0.050]  gate16-sim -0.021 [-0.049, +0.007]  gate16-noise +0.061 [+0.041, +0.083]  per seed +0.068 +0.070 +0.060 +0.064 +0.044
+true/97/rises_per_fork  sim 1.270 noise 0.910 gate16 1.176  noise-sim -0.360 [-0.497, -0.220]  gate16-sim -0.094 [-0.211, +0.031]  gate16-noise +0.266 [+0.177, +0.360]  per seed +0.296 +0.304 +0.261 +0.278 +0.191
+true/97/vapor           sim 0.026 noise 0.022 gate16 0.024  noise-sim -0.004 [-0.004, -0.003]  gate16-sim -0.002 [-0.002, -0.001]  gate16-noise +0.002 [+0.002, +0.002]  per seed +0.002 +0.002 +0.002 +0.002 +0.002
+true/97/flux            sim 47618.325 noise 49147.825 gate16 50867.914  noise-sim +1529.500 [+711.186, +2321.464]  gate16-sim +3249.589 [+2638.584, +3878.317]  gate16-noise +1720.089 [+1030.667, +2384.072]  per seed +2245.819 +2607.463 +1773.885 +631.139 +1342.138
+true/97/median_size {'sim': 32.0, 'noise': 30.0, 'gate16': 31.0}
+model/97/F30_small       sim 0.143 noise 0.048 gate16 0.026  noise-sim -0.095 [-0.151, -0.036]  gate16-sim -0.117 [-0.171, -0.064]  gate16-noise -0.022 [-0.063, +0.016]  per seed -0.013 +0.019 -0.079 -0.015 -0.018
+model/97/F30_medium      sim 0.199 noise 0.077 gate16 0.082  noise-sim -0.122 [-0.186, -0.058]  gate16-sim -0.117 [-0.183, -0.048]  gate16-noise +0.005 [-0.039, +0.053]  per seed -0.002 -0.020 -0.035 +0.060 +0.036
+model/97/F30_large       sim 0.487 noise 0.367 gate16 0.319  noise-sim -0.119 [-0.182, -0.056]  gate16-sim -0.167 [-0.226, -0.111]  gate16-noise -0.048 [-0.104, +0.004]  per seed -0.059 -0.070 -0.058 -0.003 -0.048
+model/97/F30_all         sim 0.290 noise 0.198 gate16 0.175  noise-sim -0.092 [-0.130, -0.052]  gate16-sim -0.115 [-0.151, -0.079]  gate16-noise -0.023 [-0.051, +0.002]  per seed -0.037 -0.036 -0.022 -0.004 -0.015
+model/97/rises_per_fork  sim 1.270 noise 0.748 gate16 0.703  noise-sim -0.522 [-0.687, -0.343]  gate16-sim -0.567 [-0.728, -0.393]  gate16-noise -0.045 [-0.153, +0.054]  per seed -0.087 -0.087 -0.070 -0.009 +0.026
+model/97/vapor           sim 0.026 noise 0.022 gate16 0.021  noise-sim -0.004 [-0.005, -0.003]  gate16-sim -0.005 [-0.006, -0.003]  gate16-noise -0.000 [-0.001, +0.001]  per seed -0.001 +0.001 -0.001 -0.001 +0.001
+model/97/flux            sim 47618.325 noise 50420.059 gate16 51102.167  noise-sim +2801.734 [+1836.361, +3781.486]  gate16-sim +3483.842 [+2375.678, +4647.359]  gate16-noise +682.109 [-244.259, +1503.718]  per seed -99.199 +1234.435 +972.344 +901.912 +401.051
+model/97/median_size {'sim': 32.0, 'noise': 34.0, 'gate16': 33.0}
+true/107/F30_small       sim 0.130 noise 0.033 gate16 0.081  noise-sim -0.096 [-0.154, -0.042]  gate16-sim -0.048 [-0.111, +0.008]  gate16-noise +0.048 [+0.013, +0.089]  per seed +0.019 +0.049 +0.025 +0.105 +0.043
+true/107/F30_medium      sim 0.207 noise 0.111 gate16 0.154  noise-sim -0.095 [-0.147, -0.045]  gate16-sim -0.053 [-0.103, -0.005]  gate16-noise +0.043 [-0.006, +0.088]  per seed +0.092 +0.040 +0.046 +0.000 +0.034
+true/107/F30_large       sim 0.644 noise 0.505 gate16 0.611  noise-sim -0.139 [-0.209, -0.070]  gate16-sim -0.033 [-0.090, +0.025]  gate16-noise +0.106 [+0.055, +0.160]  per seed +0.119 +0.139 +0.062 +0.124 +0.088
+true/107/F30_all         sim 0.343 noise 0.232 gate16 0.299  noise-sim -0.112 [-0.144, -0.078]  gate16-sim -0.044 [-0.072, -0.017]  gate16-noise +0.068 [+0.042, +0.092]  per seed +0.079 +0.079 +0.045 +0.077 +0.057
+true/107/rises_per_fork  sim 1.596 noise 1.077 gate16 1.391  noise-sim -0.519 [-0.671, -0.365]  gate16-sim -0.205 [-0.332, -0.081]  gate16-noise +0.314 [+0.193, +0.433]  per seed +0.368 +0.368 +0.211 +0.360 +0.263
+true/107/vapor           sim 0.034 noise 0.030 gate16 0.033  noise-sim -0.004 [-0.004, -0.003]  gate16-sim -0.001 [-0.001, -0.001]  gate16-noise +0.003 [+0.002, +0.003]  per seed +0.002 +0.003 +0.002 +0.004 +0.002
+true/107/flux            sim 60608.060 noise 61396.761 gate16 62466.006  noise-sim +788.701 [-292.969, +1897.715]  gate16-sim +1857.946 [+1032.798, +2623.889]  gate16-noise +1069.245 [+70.408, +2152.833]  per seed +1607.803 +2796.744 +790.814 +579.644 -428.782
+true/107/median_size {'sim': 34.0, 'noise': 34.0, 'gate16': 34.0}
+model/107/F30_small       sim 0.130 noise 0.056 gate16 0.046  noise-sim -0.074 [-0.134, -0.018]  gate16-sim -0.083 [-0.141, -0.029]  gate16-noise -0.009 [-0.043, +0.026]  per seed -0.024 +0.011 +0.004 -0.012 -0.027
+model/107/F30_medium      sim 0.207 noise 0.115 gate16 0.151  noise-sim -0.092 [-0.162, -0.018]  gate16-sim -0.056 [-0.116, +0.005]  gate16-noise +0.036 [-0.016, +0.086]  per seed +0.064 +0.083 +0.020 -0.018 +0.031
+model/107/F30_large       sim 0.644 noise 0.473 gate16 0.507  noise-sim -0.172 [-0.240, -0.099]  gate16-sim -0.138 [-0.215, -0.062]  gate16-noise +0.034 [-0.033, +0.104]  per seed -0.029 +0.134 -0.005 +0.027 +0.037
+model/107/F30_all         sim 0.343 noise 0.263 gate16 0.268  noise-sim -0.081 [-0.120, -0.040]  gate16-sim -0.075 [-0.113, -0.036]  gate16-noise +0.005 [-0.028, +0.045]  per seed -0.010 +0.056 +0.012 -0.024 -0.005
+model/107/rises_per_fork  sim 1.596 noise 1.121 gate16 1.221  noise-sim -0.475 [-0.659, -0.282]  gate16-sim -0.375 [-0.538, -0.209]  gate16-noise +0.100 [-0.062, +0.271]  per seed +0.079 +0.316 +0.132 -0.096 +0.070
+model/107/vapor           sim 0.034 noise 0.031 gate16 0.035  noise-sim -0.003 [-0.005, -0.000]  gate16-sim +0.001 [-0.001, +0.004]  gate16-noise +0.004 [+0.001, +0.008]  per seed +0.002 +0.007 +0.001 +0.010 +0.001
+model/107/flux            sim 60608.060 noise 61989.784 gate16 62806.095  noise-sim +1381.724 [+584.470, +2238.316]  gate16-sim +2198.035 [+1097.080, +3235.315]  gate16-noise +816.311 [-140.688, +1848.290]  per seed +285.736 +2347.958 +340.915 +405.588 +701.358
+model/107/median_size {'sim': 34.0, 'noise': 37.0, 'gate16': 39.0}
+sensitivity true/97/F30_all  mean of 5 seed differences +0.061, t interval [+0.048, +0.074]
+sensitivity true/107/F30_all  mean of 5 seed differences +0.068, t interval [+0.048, +0.087]
+sensitivity model/97/F30_all  mean of 5 seed differences -0.023, t interval [-0.041, -0.006]
+sensitivity model/107/F30_all  mean of 5 seed differences +0.006, t interval [-0.032, +0.044]
+97: own rollouts gate16-noise [-0.051, +0.002], overshoot False, state checks {'median_size': True, 'vapor': False, 'flux': True}
+107: own rollouts gate16-noise [-0.028, +0.045], overshoot False, state checks {'median_size': False, 'vapor': True, 'flux': True}
+Rules: {'S': 'no', 'G': True, 'R': False, 'per_wall': {'S': ['no', 'no'], 'G': [True, True], 'R': [False, False]}}

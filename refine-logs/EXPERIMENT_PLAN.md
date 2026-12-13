@@ -94,6 +94,8 @@ All pass and kill thresholds below are proposals fixed before the runs. They are
 - 97 and 107 were used for exploration in blocks 2c and 2d, so a pass is supportive, not clean. A clean check needs an unseen Twall (85 or 117), whose 512 x 512 data is not on HPC3 yet.
 - S or G fails: stop adjusting the head by hand. The remaining options need training; ask first.
 
+- **Result (Dec 12, job 60549833, free A30; the Lambda version was not run): G yes, S no at both Twall, R no.** Own rollouts, gate16 minus noise: 97 -0.023 [-0.051, +0.002], 107 +0.005 [-0.028, +0.045]; state checks fail on vapor share at 97 and median blob size at 107. The prediction that S holds was wrong. Adjusting the head by hand stops; training needs Yajat's go-ahead. Table: results/gate_seeds/table.txt.
+
 ### Block 3: Fixed neck-wall correction vs the unchanged model (step 3)
 - Claim tested: C3.
 - Compared systems: no correction; redistance-only control; neck rule at h_c ∈ {1, 1.5, 2} coarse cells; size gate at the 75th/90th/95th percentile of simulation departure sizes. Neck and size thresholds calibrated on training Twall only.

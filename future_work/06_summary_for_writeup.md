@@ -45,7 +45,7 @@ Short forecasts from true states were not harmed. Plain extra training lowered t
 | 85, true states | 0.09 | 0.11 | 0.12 | +0.03 [+0.01, +0.05] | +0.01 [-0.01, +0.02] |
 | 85, own rollouts | 0.09 | 0.11 | 0.16 | **+0.07 [+0.03, +0.10]** | +0.05 [+0.02, +0.09] |
 
-Findings 1, 2 and 6 hold at 117, on data not used before. At 85 they do not: there the model overshoots. Which field of the head is responsible was not tested at these two.
+At 117, on data not used before, findings 1 and 2 hold, and the head again lowers the rise rate one forecast from a true state. Merging (findings 4–6) was not checked there. At 85 the picture is different: the model overshoots. Which field of the head is responsible was not tested at these two.
 
 ## Say this in the write-up
 

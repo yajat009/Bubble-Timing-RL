@@ -1,0 +1,51 @@
+Sat Dec 12 05:01:27 PM PST 2026
+hpc3-gpu-18-03
+GPU 0: NVIDIA A30 (UUID: GPU-4003c3d3-e823-6197-71be-f36b9683d992)
+failed starts: []
+forks: 417 wall bubbles: 1810
+Sat Dec 12 05:03:46 PM PST 2026
+failed starts: []
+forks: 417 wall bubbles: 1832
+Sat Dec 12 05:04:07 PM PST 2026
+failed starts: []
+forks: 417 wall bubbles: 1827
+Sat Dec 12 05:04:32 PM PST 2026
+snapshot 20: 1 start(s) skipped, simulation ends too early
+snapshot 30: 1 start(s) skipped, simulation ends too early
+snapshot 40: 1 start(s) skipped, simulation ends too early
+starts 24-31 done
+starts 32-39 done
+snapshot 40: 1 start(s) skipped, simulation ends too early
+starts 40-47 done
+failed starts: []
+forks: 417 wall bubbles: 1830
+Sat Dec 12 05:18:19 PM PST 2026
+snapshot 40: 1 start(s) skipped, simulation ends too early
+starts 0-7 done
+starts 8-15 done
+starts 16-23 done
+snapshot 20: 1 start(s) skipped, simulation ends too early
+snapshot 30: 1 start(s) skipped, simulation ends too early
+snapshot 40: 1 start(s) skipped, simulation ends too early
+starts 24-31 done
+starts 32-39 done
+snapshot 40: 1 start(s) skipped, simulation ends too early
+starts 40-47 done
+failed starts: []
+forks: 417 wall bubbles: 1826
+Sat Dec 12 05:25:26 PM PST 2026
+snapshot 40: 1 start(s) skipped, simulation ends too early
+starts 0-7 done
+starts 8-15 done
+starts 16-23 done
+snapshot 20: 1 start(s) skipped, simulation ends too early
+snapshot 30: 1 start(s) skipped, simulation ends too early
+snapshot 40: 1 start(s) skipped, simulation ends too early
+starts 24-31 done
+starts 32-39 done
+snapshot 40: 1 start(s) skipped, simulation ends too early
+starts 40-47 done
+failed starts: []
+forks: 417 wall bubbles: 1826
+Sat Dec 12 05:39:42 PM PST 2026
+ALL_ARMS_DONE

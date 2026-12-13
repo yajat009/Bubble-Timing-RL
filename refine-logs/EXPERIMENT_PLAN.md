@@ -82,10 +82,13 @@ All pass and kill thresholds below are proposals fixed before the runs. They are
 - Pick: the eligible candidate with the highest pooled F(30) from true states; among eligible candidates within 0.01 of it, the LOWEST gate (it changes the head least). None eligible: stop, no run at 97 / 107.
 - Point estimates decide the pick; intervals are printed. That is fine for choosing, not for claiming.
 
+- **Result (Dec 12, jobs 60546596 and 60549334): PICK = coarse row 16** (2 l_c; taper rows 12 to 20). Eligible: 16 and 24. Rows 32 and 48 fail the blob-size check in the hot group. True-state F(30): simulation 0.291, noise 0.183, tv 0.255, gate16 0.249, gate24 0.252. Own rollouts: noise 0.223, gate16 0.208 (-0.015 [-0.052, +0.022]), gate24 0.220. Table: results/gate_dev/table.txt. **Frozen from here on.**
+
 ### Block 2f: one confirmation of the frozen gate (written Dec 12, before Block 2e ran)
 
 - Runs once, only if 2e picks a gate. Arm gate at the picked height, Twall 97 and 107, head seeds 1–5, the 229 pairs; noise and tv reused from 2d. `scripts/tv_seeds_score.py results/tv_seeds 1,2,3,4,5 gate<row> results/gate_seeds`.
 - Change before the run (Dec 12, no height picked yet, 2e results not read): Yajat asked for Lambda, so 2f runs on one A100 (`scripts/gate_confirm_lambda.sh`). Random numbers differ between GPU types, so the noise arm is rerun there at seeds 1–5 and the comparison uses only Lambda files: `scripts/tv_seeds_score.py results/gate_confirm 1,2,3,4,5 gate<row>`. tv is not rerun. Rules and limits are unchanged.
+- Change before the run (Dec 12, gate frozen at row 16, nothing run at 97 / 107): the free A30 queue is open again, so 2f starts there (`scripts/gate_confirm.sbatch`) and reuses the A30 noise and tv files of 2d, as first planned: `scripts/tv_seeds_score.py results/tv_seeds 1,2,3,4,5 gate16 results/gate_seeds`. The Lambda version is the fallback if the free jobs are bumped and Yajat approves the cost. Whichever finishes first is the one confirmation; the other is not run.
 - Rules: S (safe) and G (one-step gain) of Block 2d with the gate in place of tv, same limits; R is reported.
 - Prediction: G holds, S holds, R fails.
 - 97 and 107 were used for exploration in blocks 2c and 2d, so a pass is supportive, not clean. A clean check needs an unseen Twall (85 or 117), whose 512 x 512 data is not on HPC3 yet.

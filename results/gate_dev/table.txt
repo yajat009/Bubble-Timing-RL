@@ -1,0 +1,62 @@
+seeds [0, 1, 2] pairs 139 {90: 23, 94: 24, 98: 24, 102: 21, 106: 24, 110: 23}
+
+true states, cool (90, 94, 98)
+  sim     F30 0.275                                                median blob 28  vapor 0.0219  flux 44636  bubbles 302
+  noise   F30 0.190  minus sim -0.085 [-0.120, -0.053]  minus noise +0.000 [+0.000, +0.000]  median blob 28  vapor 0.0198  flux 44724  bubbles 302
+  tv      F30 0.256  minus sim -0.019 [-0.046, +0.006]  minus noise +0.066 [+0.031, +0.101]  median blob 28  vapor 0.0218  flux 45990  bubbles 302
+  gate16  F30 0.242  minus sim -0.033 [-0.061, -0.007]  minus noise +0.052 [+0.020, +0.084]  median blob 27  vapor 0.0213  flux 45879  bubbles 302
+  gate24  F30 0.244  minus sim -0.031 [-0.059, -0.004]  minus noise +0.054 [+0.023, +0.087]  median blob 27  vapor 0.0215  flux 45909  bubbles 302
+  gate32  F30 0.244  minus sim -0.031 [-0.058, -0.005]  minus noise +0.054 [+0.023, +0.085]  median blob 27  vapor 0.0215  flux 45899  bubbles 302
+  gate48  F30 0.244  minus sim -0.031 [-0.061, -0.005]  minus noise +0.054 [+0.019, +0.090]  median blob 27  vapor 0.0217  flux 45877  bubbles 302
+
+model states, cool (90, 94, 98)
+  sim     F30 0.275                                                median blob 28  vapor 0.0219  flux 44636  bubbles 302
+  noise   F30 0.192  minus sim -0.082 [-0.138, -0.024]  minus noise +0.000 [+0.000, +0.000]  median blob 35  vapor 0.0212  flux 44882  bubbles 282
+  tv      F30 0.189  minus sim -0.086 [-0.141, -0.036]  minus noise -0.003 [-0.044, +0.033]  median blob 34  vapor 0.0248  flux 45514  bubbles 312
+  gate16  F30 0.161  minus sim -0.114 [-0.171, -0.060]  minus noise -0.031 [-0.090, +0.031]  median blob 34  vapor 0.0229  flux 44873  bubbles 302
+  gate24  F30 0.191  minus sim -0.084 [-0.143, -0.034]  minus noise -0.001 [-0.049, +0.044]  median blob 34  vapor 0.0231  flux 45312  bubbles 302
+  gate32  F30 0.175  minus sim -0.100 [-0.151, -0.055]  minus noise -0.018 [-0.065, +0.028]  median blob 33  vapor 0.0227  flux 45401  bubbles 303
+  gate48  F30 0.185  minus sim -0.090 [-0.145, -0.036]  minus noise -0.008 [-0.055, +0.046]  median blob 33  vapor 0.0236  flux 45622  bubbles 301
+
+true states, hot (102, 106, 110)
+  sim     F30 0.306                                                median blob 33  vapor 0.0349  flux 58850  bubbles 314
+  noise   F30 0.177  minus sim -0.128 [-0.165, -0.090]  minus noise +0.000 [+0.000, +0.000]  median blob 34  vapor 0.0306  flux 58604  bubbles 314
+  tv      F30 0.255  minus sim -0.051 [-0.086, -0.013]  minus noise +0.077 [+0.042, +0.112]  median blob 34  vapor 0.0353  flux 60574  bubbles 314
+  gate16  F30 0.256  minus sim -0.050 [-0.086, -0.009]  minus noise +0.079 [+0.043, +0.114]  median blob 33  vapor 0.0335  flux 60858  bubbles 314
+  gate24  F30 0.260  minus sim -0.046 [-0.082, -0.007]  minus noise +0.083 [+0.047, +0.117]  median blob 34  vapor 0.0338  flux 60799  bubbles 314
+  gate32  F30 0.256  minus sim -0.050 [-0.084, -0.013]  minus noise +0.079 [+0.044, +0.112]  median blob 34  vapor 0.0340  flux 60770  bubbles 314
+  gate48  F30 0.259  minus sim -0.047 [-0.081, -0.010]  minus noise +0.082 [+0.048, +0.116]  median blob 34  vapor 0.0343  flux 60789  bubbles 314
+
+model states, hot (102, 106, 110)
+  sim     F30 0.306                                                median blob 33  vapor 0.0349  flux 58850  bubbles 314
+  noise   F30 0.253  minus sim -0.053 [-0.117, +0.009]  minus noise +0.000 [+0.000, +0.000]  median blob 37  vapor 0.0265  flux 60758  bubbles 281
+  tv      F30 0.254  minus sim -0.052 [-0.109, +0.004]  minus noise +0.001 [-0.043, +0.038]  median blob 38  vapor 0.0371  flux 62509  bubbles 302
+  gate16  F30 0.256  minus sim -0.050 [-0.108, +0.014]  minus noise +0.003 [-0.043, +0.048]  median blob 36  vapor 0.0310  flux 62739  bubbles 297
+  gate24  F30 0.250  minus sim -0.056 [-0.113, -0.002]  minus noise -0.003 [-0.046, +0.040]  median blob 36  vapor 0.0317  flux 62407  bubbles 300
+  gate32  F30 0.236  minus sim -0.070 [-0.124, -0.014]  minus noise -0.017 [-0.058, +0.027]  median blob 38  vapor 0.0329  flux 62227  bubbles 305
+  gate48  F30 0.256  minus sim -0.049 [-0.104, +0.008]  minus noise +0.004 [-0.042, +0.051]  median blob 38  vapor 0.0336  flux 62534  bubbles 295
+
+true states, all (90, 94, 98, 102, 106, 110)
+  sim     F30 0.291                                                median blob 30  vapor 0.0283  flux 51590  bubbles 616
+  noise   F30 0.183  minus sim -0.107 [-0.133, -0.081]  minus noise +0.000 [+0.000, +0.000]  median blob 31  vapor 0.0251  flux 51514  bubbles 616
+  tv      F30 0.255  minus sim -0.035 [-0.060, -0.011]  minus noise +0.072 [+0.046, +0.096]  median blob 31  vapor 0.0284  flux 53124  bubbles 616
+  gate16  F30 0.249  minus sim -0.042 [-0.066, -0.017]  minus noise +0.065 [+0.040, +0.090]  median blob 30  vapor 0.0273  flux 53207  bubbles 616
+  gate24  F30 0.252  minus sim -0.038 [-0.063, -0.014]  minus noise +0.069 [+0.044, +0.092]  median blob 30  vapor 0.0275  flux 53193  bubbles 616
+  gate32  F30 0.250  minus sim -0.041 [-0.064, -0.017]  minus noise +0.067 [+0.043, +0.090]  median blob 31  vapor 0.0276  flux 53174  bubbles 616
+  gate48  F30 0.252  minus sim -0.039 [-0.063, -0.016]  minus noise +0.068 [+0.041, +0.095]  median blob 31  vapor 0.0279  flux 53172  bubbles 616
+
+model states, all (90, 94, 98, 102, 106, 110)
+  sim     F30 0.291                                                median blob 30  vapor 0.0283  flux 51590  bubbles 616
+  noise   F30 0.223  minus sim -0.068 [-0.112, -0.025]  minus noise +0.000 [+0.000, +0.000]  median blob 36  vapor 0.0238  flux 52649  bubbles 563
+  tv      F30 0.221  minus sim -0.070 [-0.108, -0.031]  minus noise -0.002 [-0.030, +0.023]  median blob 36  vapor 0.0308  flux 53828  bubbles 614
+  gate16  F30 0.208  minus sim -0.083 [-0.120, -0.046]  minus noise -0.015 [-0.052, +0.022]  median blob 35  vapor 0.0269  flux 53613  bubbles 599
+  gate24  F30 0.220  minus sim -0.070 [-0.111, -0.034]  minus noise -0.002 [-0.037, +0.030]  median blob 35  vapor 0.0273  flux 53675  bubbles 602
+  gate32  F30 0.205  minus sim -0.085 [-0.123, -0.048]  minus noise -0.017 [-0.052, +0.018]  median blob 35  vapor 0.0277  flux 53633  bubbles 608
+  gate48  F30 0.220  minus sim -0.070 [-0.110, -0.032]  minus noise -0.002 [-0.039, +0.031]  median blob 35  vapor 0.0285  flux 53896  bubbles 596
+
+Rule of Block 2e: noise-to-tv gain from true states +0.072
+  gate16: (i) state True []  (ii) rollout F30 True  (iii) share of the gain 0.91 True
+  gate24: (i) state True []  (ii) rollout F30 True  (iii) share of the gain 0.95 True
+  gate32: (i) state False ['hot size']  (ii) rollout F30 True  (iii) share of the gain 0.92 True
+  gate48: (i) state False ['hot size']  (ii) rollout F30 True  (iii) share of the gain 0.95 True
+eligible: [16, 24]  PICK: 16

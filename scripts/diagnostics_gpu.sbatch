@@ -9,7 +9,7 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=48G
 #SBATCH --time=04:00:00
-#SBATCH --output=results/diagnostics/logs_diag_gpu_%j.out
+#SBATCH --output=slurm-logs_diag_gpu_%j.out
 set -euo pipefail
 PY=/pub/ynagaraj/envs/bubble/bin/python
 CKPT=/pub/ynagaraj/bubbleformer_ckpt/Bubbleformer-S-PB-Subcooled.ckpt

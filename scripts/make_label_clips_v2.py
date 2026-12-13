@@ -13,7 +13,7 @@
 #   labels.csv             - the file to fill in by hand (see the rule below)
 #   answer_key.json        - source of each clip and the detector's events; do not open it before labeling
 #
-# Labeling rule (from analysis/TEST_PLAN.md, T1): a departure is the first frame where a bubble's main vapor body
+# Labeling rule (from the test plan, T1): a departure is the first frame where a bubble's main vapor body
 # has no pixel in the bottom 2 rows. Remnants smaller than about 30% of the bubble are ignored.
 # For each departure, write one row in labels.csv: clip, frame (as printed on the panel), x (pixel column, read
 # from the panel axis), and a category: departure, or unsure. Also write one row per special case you see, with the

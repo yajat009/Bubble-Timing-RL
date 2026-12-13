@@ -1,5 +1,5 @@
 #!/bin/bash
-# Split-head test (future_work/plans/EXPERIMENT_PLAN.md, Block 2c) on a free HPC3 GPU (no allocation charged). Submit from the repo root: sbatch scripts/split_head.sbatch
+# Split-head test (the experiment plan, Block 2c) on a free HPC3 GPU (no allocation charged). Submit from the repo root: sbatch scripts/split_head.sbatch
 # Arms dfun and tv, head seed 0: oracle T-A / T-B events, then the start-state pairs, with the seeds of the existing arms; new files beside theirs. Fields go to the node's own disk. Safe to requeue: finished batches are kept.
 #SBATCH --job-name=split-head
 #SBATCH --account=ynagaraj
@@ -10,7 +10,7 @@
 #SBATCH --time=04:00:00
 #SBATCH --requeue
 #SBATCH --open-mode=append
-#SBATCH --output=/pub/ynagaraj/start_state_arms/split_job_%j.out
+#SBATCH --output=slurm-split_job_%j.out
 set -euo pipefail
 E=/pub/ynagaraj/envs/bubble/bin/python; ROOT=/pub/ynagaraj/start_state_arms; D=${TMPDIR:-/tmp}/fields_$SLURM_JOB_ID; SRC=/pub/ynagaraj/bubbleml2/PoolBoiling-Subcooled-FC72-2D
 export PYTHONPATH=/pub/ynagaraj/Bubbleformer:scripts OMP_NUM_THREADS=4

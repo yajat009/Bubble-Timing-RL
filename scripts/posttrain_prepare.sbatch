@@ -10,7 +10,7 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=48G
 #SBATCH --time=04:00:00
-#SBATCH --output=results/posttrain/logs/prepare_%j.out
+#SBATCH --output=slurm-prepare_%j.out
 set -e
 PY=/pub/ynagaraj/envs/bubble/bin/python
 CKPT=/pub/ynagaraj/bubbleformer_ckpt/Bubbleformer-S-PB-Subcooled.ckpt

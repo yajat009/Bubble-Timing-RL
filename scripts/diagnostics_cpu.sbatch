@@ -11,7 +11,7 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=64G
 #SBATCH --time=04:00:00
-#SBATCH --output=results/diagnostics/logs_diag_cpu_%j.out
+#SBATCH --output=slurm-logs_diag_cpu_%j.out
 set -euo pipefail
 PY=/pub/ynagaraj/envs/bubble/bin/python
 export PYTHONPATH=/pub/ynagaraj/Bubbleformer:scripts

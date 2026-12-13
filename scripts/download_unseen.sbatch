@@ -8,6 +8,6 @@
 #SBATCH --mem=12G
 #SBATCH --time=06:00:00
 #SBATCH --open-mode=append
-#SBATCH --output=/pub/ynagaraj/pushforward/download_%a.out
+#SBATCH --output=slurm-download_%a.out
 set -euo pipefail
 date; hostname; /pub/ynagaraj/envs/bubble/bin/python scripts/download_fullres_v2.py $SLURM_ARRAY_TASK_ID; date; echo DOWNLOAD_DONE

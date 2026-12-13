@@ -149,7 +149,7 @@ Speed: 61 frames/s for one pair, 66 batched; 32 needed. The locked result matche
 | Of which idle | About 3 hours after training and 1.5 hours after the test, while the Mac was offline |
 | Total | **About $39 to $40** (Lambda's Sunday invoice gives the exact amount), against the $150 cap |
 
-Files in `results/fork_rl/lambda/`: `fork_results.tar` (all 24 evaluation files, 18 trained policies with their logs, preflight files; sha256 59e6117f...), `score_noise.log` (the locked score), `train_noise.log`, `eval_noise.log`, `preflight.log`, `preflight_noise.log`, `preflight_gain_report_s0.json`, `preflight_noise_report_s0.json`, `env.log`. The run's design and code: *The Lambda compute files* (PDF) and `analysis/FORK_RL.md`.
+Files in `results/fork_rl/lambda/`: `fork_results.tar` (all 24 evaluation files, 18 trained policies with their logs, preflight files; sha256 59e6117f...), `score_noise.log` (the locked score), `train_noise.log`, `eval_noise.log`, `preflight.log`, `preflight_noise.log`, `preflight_gain_report_s0.json`, `preflight_noise_report_s0.json`, `env.log`. The run's design and code: *The Lambda compute files* (PDF) (the frozen plan is summarized in the report, Appendix A).
 
 ## 10. What an exact re-score needs
 

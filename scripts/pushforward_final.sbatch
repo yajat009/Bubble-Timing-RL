@@ -9,7 +9,7 @@
 #SBATCH --mem=24G
 #SBATCH --time=04:00:00
 #SBATCH --open-mode=append
-#SBATCH --output=/pub/ynagaraj/pushforward/final_%A_%a.out
+#SBATCH --output=slurm-final_%A_%a.out
 set -euo pipefail
 E=/pub/ynagaraj/envs/bubble/bin/python; T=$SLURM_ARRAY_TASK_ID; P=/pub/ynagaraj/pushforward; SRC=/pub/ynagaraj/bubbleml2/PoolBoiling-Subcooled-FC72-2D; D=${TMPDIR:-/tmp}/final_$SLURM_JOB_ID; export PYTHONPATH=/pub/ynagaraj/Bubbleformer:scripts OMP_NUM_THREADS=4
 trap 'rm -rf "$D"' EXIT; trap 'exit 143' TERM; mkdir -p $D; date; hostname; nvidia-smi -L; SCALE=$($E scripts/tuned_factors.py)

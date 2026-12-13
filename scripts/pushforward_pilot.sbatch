@@ -10,7 +10,7 @@
 #SBATCH --mem=40G
 #SBATCH --time=08:00:00
 #SBATCH --open-mode=append
-#SBATCH --output=/pub/ynagaraj/pushforward/pilot_%A_%a.out
+#SBATCH --output=slurm-pilot_%A_%a.out
 set -euo pipefail
 E=/pub/ynagaraj/envs/bubble/bin/python; STEPS=${STEPS:-4000}; ROOT=/pub/ynagaraj/pushforward; export PYTHONPATH=/pub/ynagaraj/Bubbleformer:scripts OMP_NUM_THREADS=4
 ARM=(S A0 A0 A1 A1); SEED=(0 0 1 0 1); A=${ARM[$SLURM_ARRAY_TASK_ID]}; K=${SEED[$SLURM_ARRAY_TASK_ID]}; NAME=$A; [ $A = S ] || NAME=${A}_s$K; OUT=$ROOT/steps$STEPS/$NAME; mkdir -p $OUT

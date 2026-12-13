@@ -10,7 +10,7 @@
 #SBATCH --time=04:00:00
 #SBATCH --requeue
 #SBATCH --open-mode=append
-#SBATCH --output=/pub/ynagaraj/start_state_arms/job_%j.out
+#SBATCH --output=slurm-job_%j.out
 set -euo pipefail
 E=/pub/ynagaraj/envs/bubble/bin/python; ROOT=/pub/ynagaraj/start_state_arms; D=${TMPDIR:-/tmp}/fields_$SLURM_JOB_ID; SRC=/pub/ynagaraj/bubbleml2/PoolBoiling-Subcooled-FC72-2D
 export PYTHONPATH=/pub/ynagaraj/Bubbleformer:scripts OMP_NUM_THREADS=4

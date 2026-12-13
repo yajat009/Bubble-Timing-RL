@@ -5,7 +5,7 @@
 # Each run: <WORK>/runs/<reward>_exp5_s<seed>/, and results/posttrain/exp5/eval_<reward>_s<seed>/eval_seeds.{md,json}
 # (4 evaluation rollouts at Twall 97 and 107, coarse statistics). Seed 0 also gets the full-resolution tables
 # results/posttrain/exp5/rollout_timing_Twall_<T>_<reward>e5s0.md.
-# Gate status: started Dec 6 before the Experiment 1 labels exist (see analysis/NEXT_RUNS.md). Results are provisional until then.
+# Gate status: started Dec 6 before the Experiment 1 labels exist (see the pre-registered rules). Results are provisional until then.
 # Safe to submit again after a stop: training continues from runs/<name>/state.pt, and a finished run exits at once.
 #SBATCH --job-name=exp5-run
 #SBATCH --account=eecs195221_class_gpu
@@ -14,7 +14,7 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=48G
 #SBATCH --time=16:00:00
-#SBATCH --output=results/posttrain/logs/exp5_%x_%j.out
+#SBATCH --output=slurm-exp5_%x_%j.out
 set -euo pipefail
 REWARD=$1; SEED=$2; NAME=${REWARD}_exp5_s${SEED}
 # Reward rollouts of 200 bundles = 1,000 frames: Experiment 2 showed R3 only separates a 20% drop in departures from

@@ -12,7 +12,7 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=48G
 #SBATCH --time=06:00:00
-#SBATCH --output=results/posttrain/logs/run_%x_%j.out
+#SBATCH --output=slurm-run_%x_%j.out
 set -euo pipefail   # stop at the first failed step, so no later step reads a missing or stale file
 REWARD=$1; SEED=${2:-0}; NAME=${REWARD}_v2_seed${SEED}
 PY=/pub/ynagaraj/envs/bubble/bin/python

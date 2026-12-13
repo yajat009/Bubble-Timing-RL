@@ -8,13 +8,13 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=48G
 #SBATCH --time=03:00:00
-#SBATCH --output=results/posttrain/logs/%x_%j.out
+#SBATCH --output=slurm-%x_%j.out
 set -euo pipefail
 PY=/pub/ynagaraj/envs/bubble/bin/python
 CKPT=/pub/ynagaraj/bubbleformer_ckpt/Bubbleformer-S-PB-Subcooled.ckpt
 W=/pub/ynagaraj/bubble_posttrain
 export PYTHONPATH=/pub/ynagaraj/Bubbleformer:scripts
-F=$(grep -h "rescale factors" results/posttrain/logs/exp5_rescaled_60244007.out | sed 's/.*: //')
+F=3.871,1.306,1.826,1.813  # rescale factors (dfun, temperature, velx, vely) printed by exp5_rescaled.sbatch
 if [ $1 = base ]; then LIST="S=none noise1=noise:1 noise05=noise:0.5 head_s0=$W/head_pretrained_s0.pt head_s1=$W/head_pretrained_s1.pt head_s2=$W/head_pretrained_s2.pt"
 else LIST="rescaled_s0=rescale:$F:$W/head_pretrained_s0.pt rescaled_s1=rescale:$F:$W/head_pretrained_s1.pt rescaled_s2=rescale:$F:$W/head_pretrained_s2.pt"; fi
 for H in $LIST; do N=${H%%=*}

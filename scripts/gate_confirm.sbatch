@@ -1,5 +1,5 @@
 #!/bin/bash
-# Block 2f (future_work/plans/EXPERIMENT_PLAN.md): the frozen near-wall gate (row 16, picked on training Twall by Block 2e) at Twall 97 and 107, head seeds 1-5, one free HPC3 GPU per seed (no allocation charged).
+# Block 2f (the experiment plan): the frozen near-wall gate (row 16, picked on training Twall by Block 2e) at Twall 97 and 107, head seeds 1-5, one free HPC3 GPU per seed (no allocation charged).
 # From the repo root: sbatch scripts/gate_confirm.sbatch. Same starts and noise as the A30 noise and tv runs in tv_seeds; output raw_gate16_s<seed>.pt there. Safe to submit again: finished batches are kept.
 #SBATCH --job-name=gate-confirm
 #SBATCH --array=1-5
@@ -10,7 +10,7 @@
 #SBATCH --mem=32G
 #SBATCH --time=03:00:00
 #SBATCH --open-mode=append
-#SBATCH --output=/pub/ynagaraj/tv_seeds/gate_%A_%a.out
+#SBATCH --output=slurm-gate_%A_%a.out
 set -euo pipefail
 E=/pub/ynagaraj/envs/bubble/bin/python; ROOT=/pub/ynagaraj/tv_seeds; D=${TMPDIR:-/tmp}/fields_$SLURM_JOB_ID; SRC=/pub/ynagaraj/bubbleml2/PoolBoiling-Subcooled-FC72-2D
 export PYTHONPATH=/pub/ynagaraj/Bubbleformer:scripts OMP_NUM_THREADS=4

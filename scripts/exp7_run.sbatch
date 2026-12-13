@@ -11,7 +11,7 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=48G
 #SBATCH --time=08:00:00
-#SBATCH --output=results/posttrain/logs/%x_%j.out
+#SBATCH --output=slurm-%x_%j.out
 set -euo pipefail
 ARM=$1; SEED=$2; NAME=${ARM}_exp7_s${SEED}; OUT=results/posttrain/exp7
 case $ARM in

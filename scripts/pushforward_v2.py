@@ -1,4 +1,4 @@
-# Pushforward fine-tune of the Bubbleformer-S backbone (future_work/05_pushforward_plan.md; future_work/plans/EXPERIMENT_PLAN.md, Block 3P).
+# Pushforward fine-tune of the Bubbleformer-S backbone (the experiment plan, Block 3P).
 #   python scripts/pushforward_v2.py train --arm A0|A1 --seed 0 --out <dir>      GPU. Arm A0: one forecast from a true state (the original training). A1: the same target frames, but for a share of the samples
 #                                                   (0 to 50% over the first quarter of the run) the model first runs 1 or 2 forecasts by itself, without gradient, from a true state 5 or 10 frames earlier.
 #                                                   Writes <out>/state.pt every --save-every steps (a stopped run continues from it) and <out>/weights.pt at the end.

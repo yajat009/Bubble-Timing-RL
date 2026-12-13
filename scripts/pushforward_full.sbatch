@@ -10,7 +10,7 @@
 #SBATCH --mem=24G
 #SBATCH --time=12:00:00
 #SBATCH --open-mode=append
-#SBATCH --output=/pub/ynagaraj/pushforward/full_%A_%a.out
+#SBATCH --output=slurm-full_%A_%a.out
 set -euo pipefail
 E=/pub/ynagaraj/envs/bubble/bin/python; T=$SLURM_ARRAY_TASK_ID; A=A$((T / 10 - 1)); K=$((T % 10 + 10)); OUT=/pub/ynagaraj/pushforward/full/${A}_s$K; export PYTHONPATH=/pub/ynagaraj/Bubbleformer:scripts OMP_NUM_THREADS=4
 date; hostname; nvidia-smi -L; echo "$A seed $K"; mkdir -p $OUT

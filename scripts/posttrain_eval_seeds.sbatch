@@ -9,7 +9,7 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=48G
 #SBATCH --time=04:00:00
-#SBATCH --output=results/posttrain/logs/eval_seeds_%j.out
+#SBATCH --output=slurm-eval_seeds_%j.out
 PY=/pub/ynagaraj/envs/bubble/bin/python
 CKPT=/pub/ynagaraj/bubbleformer_ckpt/Bubbleformer-S-PB-Subcooled.ckpt
 WORK=/pub/ynagaraj/bubble_posttrain

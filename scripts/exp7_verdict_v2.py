@@ -1,4 +1,4 @@
-# Exp 7 (and Exp 6) verdict with the rules of analysis/NEXT_RUNS.md (CPU only, saved rollouts).
+# Exp 7 (and Exp 6) verdict with the pre-registered rules (CPU only, saved rollouts).
 # Usage (from the repo root): PYTHONPATH=/pub/ynagaraj/Bubbleformer:scripts python scripts/exp7_verdict_v2.py --workers 8
 # Each seed: mean over 4 rollouts per Twall, minus the tuned noise size without a reward (same pretrained head), averaged over Twall 97 and 107.
 # Output: results/posttrain/exp7/verdict.md and .json

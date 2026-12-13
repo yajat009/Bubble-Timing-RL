@@ -1,4 +1,4 @@
-# Scores the full pushforward run with the pass rules of Block 3P (future_work/plans/EXPERIMENT_PLAN.md; written before any trained model was scored at these Twall). CPU.
+# Scores the full pushforward run with the pass rules of Block 3P (the experiment plan; written before any trained model was scored at these Twall). CPU.
 #   python scripts/pushforward_final_score.py [folder] [seeds]     default results/pushforward/full 10,11,12,13,14 (only finished pairs are used; fewer than 5 = "partial")
 # --note=... is added to the verdict (for example: exploratory, the pilot said stop).
 # Reads <folder>/<A0|A1>_s<k>/eval.pt and unseen.pt, <folder>/S/unseen.pt, <folder>/static/unseen_s<1-3>.pt, and for 97 / 107 the existing S (results/start_state/arms/raw_backbone_s0.pt) and static arm

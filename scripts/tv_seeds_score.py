@@ -1,4 +1,4 @@
-# Scores Block 2d of future_work/plans/EXPERIMENT_PLAN.md (rules written before the run): temperature / velocity-only head (tv) vs the full head (noise) at fresh head seeds. CPU.
+# Scores Block 2d of the experiment plan (rules written before the run): temperature / velocity-only head (tv) vs the full head (noise) at fresh head seeds. CPU.
 #   python scripts/tv_seeds_score.py [folder] [seeds] [arm] [output folder]   Block 2e uses arm gate with the same rules
 #      default results/tv_seeds 1,2,3,4,5; reads raw_s<k>.pt and raw_tv_s<k>.pt -> <folder>/summary.json, text table on stdout
 # F(30) = rises / wall bubbles, pooled over snapshots, starts and seeds. 95% bootstrap resamples starts and seeds (crossed); the same draw for every arm, so differences are paired.
@@ -50,7 +50,7 @@ for t in (97, 107):
         size = lambda a, s, ks: float(np.median(np.concatenate([D[a, s, k][p]["sizes"] for k in ks for p in pairs if wall[p[0]] == t])))
         S[f"{source}/{t}/median_size"] = q = {"sim": size("sim", "sim", [0]), **{a: size(a, source, SEEDS) for a in FILES}}; print(f"{source}/{t}/median_size", q)
 
-if len(SEEDS) == 5:                                      # sensitivity only, not part of the rules (Gemini review): a 5-seed bootstrap runs narrow, so also the t interval over the five per-seed differences (4 degrees of freedom)
+if len(SEEDS) == 5:                                      # sensitivity only, not part of the rules (outside review): a 5-seed bootstrap runs narrow, so also the t interval over the five per-seed differences (4 degrees of freedom)
     for source in ("true", "model"):
         for t in (97, 107):
             d = np.array(S[f"{source}/{t}/F30_all"][f"{ARM}-noise per seed"]); h = 2.776 * d.std(ddof=1) / 5 ** .5; S[f"{source}/{t}/F30_all"][f"{ARM}-noise seed t interval"] = [float(d.mean()), float(d.mean() - h), float(d.mean() + h)]

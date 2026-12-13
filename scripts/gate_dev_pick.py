@@ -1,4 +1,4 @@
-# Picks the near-wall gate height with the rule of Block 2e (future_work/plans/EXPERIMENT_PLAN.md, written before the run). Training Twall only; refuses 97 and 107. CPU.
+# Picks the near-wall gate height with the rule of Block 2e (the experiment plan, written before the run). Training Twall only; refuses 97 and 107. CPU.
 #   python scripts/gate_dev_pick.py [folder] [seeds]     default results/gate_dev 0,1,2; reads raw_s<k>.pt, raw_tv_s<k>.pt, raw_gate<row>_s<k>.pt -> <folder>/summary.json, text table on stdout
 # F(30) = rises / wall bubbles, pooled over snapshots, starts and seeds. Intervals (printed, not used by the rule): 95% bootstrap over starts within Twall and seeds, crossed, paired.
 import json, os, sys

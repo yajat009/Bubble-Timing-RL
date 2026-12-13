@@ -11,7 +11,7 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=48G
 #SBATCH --time=08:00:00
-#SBATCH --output=results/posttrain/logs/exp6_%x_%j.out
+#SBATCH --output=slurm-exp6_%x_%j.out
 set -euo pipefail
 REWARD=$1; SEED=$2; NAME=${REWARD}_exp6_s${SEED}; ALPHA=0.75
 PY=/pub/ynagaraj/envs/bubble/bin/python

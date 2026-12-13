@@ -1,6 +1,6 @@
 # Command-line settings of posttrain_v2.py, in their own module so the tests can check the defaults without a GPU.
 #
-# Dec 10 defaults: five fixes from the external audit (future_work/03_audit_claims_checked.md, items 1, 2, 4, 5, 6).
+# Dec 10 defaults: five fixes from the external audit (the code review, items 1, 2, 4, 5, 6).
 # --legacy restores the settings of every run before Dec 10 (calibration, Exp 5-8), so those runs reproduce exactly:
 #
 #   setting           legacy   now      why it changed

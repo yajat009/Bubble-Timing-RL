@@ -6,7 +6,7 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
 #SBATCH --time=03:00:00
-#SBATCH --output=results/posttrain/logs/finalize_%j.out
+#SBATCH --output=slurm-finalize_%j.out
 set -uo pipefail          # no -e: one missing input must not stop the other tables
 PY=/pub/ynagaraj/envs/bubble/bin/python
 D=/pub/ynagaraj/bubbleml2/PoolBoiling-Subcooled-FC72-2D

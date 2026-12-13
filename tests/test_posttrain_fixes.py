@@ -1,5 +1,5 @@
 # Checks the Dec 10 fixes to the post-training code on a CPU (seconds, no data, no backbone): python tests/test_posttrain_fixes.py
-# One check per audit item fixed (future_work/03_audit_claims_checked.md):
+# One check per audit item fixed (the code review):
 #   1. fresh NFT noise: in a linear-Gaussian flow, the regression target has the spread of fresh noise, not of the coupled pair;
 #   2. beta and the other settings: the Dec 10 defaults, and --legacy restores every earlier setting;
 #   3. native near-wall strip: the residual lands only in the bottom rows, at full resolution, and the coarse path is unchanged;
@@ -32,7 +32,7 @@ for s in (1.0, 0.3):
     ratio = {(m, n): float(fm.sample_residual(v, condition, n, noise=noise, method=m)[1].std() / (s * noise.std()))
              for m in fm.FLOW_METHODS for n in (8, 16)}
     print(f"s = {s}: std of samples / true std: " + ", ".join(f"{m} {n}: {r:.3f}" for (m, n), r in ratio.items()))
-    assert ratio["euler", 8] < 0.9, "8 Euler steps should visibly shrink the spread (future_work/03, item 6)"
+    assert ratio["euler", 8] < 0.9, "8 Euler steps should visibly shrink the spread (code review, item 6)"
     for m in ("heun", "midpoint"):
         assert abs(ratio[m, 16] - 1) < 0.03, f"{m} with 16 steps should keep the spread"
         assert abs(ratio[m, 16] - 1) < abs(ratio["euler", 16] - 1), f"{m} should beat Euler at the same step count"

@@ -1,4 +1,4 @@
-# Scores the pushforward pilot with the conditions and the ordered decision table of Block 3P (future_work/plans/EXPERIMENT_PLAN.md, written before the run). Development Twall only. CPU.
+# Scores the pushforward pilot with the conditions and the ordered decision table of Block 3P (the experiment plan, written before the run). Development Twall only. CPU.
 #   python scripts/pushforward_score.py [folder] [reference_train.npz] [--extended]       default results/pushforward/pilot; reads <folder>/<S, A0_s0, A0_s1, A1_s0, A1_s1>/raw_backbone_s0.pt and onestep.json
 #                                                                         -> <folder>/summary.json, text table on stdout. --extended: the 8,000-step run, where anything but a go is a stop.
 # F(30): rises / wall bubbles, strict rule, pooled over Twall, snapshots, starts and training seeds. F(t) error: the locked formula (loose rule, Twall x size strata weighted by the simulation's counts), mean over seeds.

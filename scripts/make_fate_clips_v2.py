@@ -1,4 +1,4 @@
-# Step 1 (future_work/plans/EXPERIMENT_PLAN.md, Block 1): blind clips that check scripts/lifecycle.py against a human. CPU, seconds.
+# Step 1 (the experiment plan, Block 1): blind clips that check scripts/lifecycle.py against a human. CPU, seconds.
 #   python scripts/make_fate_clips_v2.py        reads results/gate_dev/raw_s*.pt (simulation and full-head rollouts on the six TRAINING Twall; 97 and 107 stay untouched)
 #                                               -> results/tracker_labels/clips.json (what the labeler sees) and answer_key.json (git-ignored; do not open before labeling)
 # One clip = one wall bubble, outlined in frame 0, and 33 more frames. The labeler says what happens to it: rises (and when), merges, shrinks away, stays, or cannot tell.

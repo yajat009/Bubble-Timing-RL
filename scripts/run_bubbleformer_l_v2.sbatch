@@ -17,7 +17,7 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=48G
 #SBATCH --time=05:00:00
-#SBATCH --output=results/v2/logs/run_bubbleformer_l_%j.out
+#SBATCH --output=slurm-run_bubbleformer_l_%j.out
 
 PY=/pub/ynagaraj/envs/bubble/bin/python
 CKPT_L=/pub/ynagaraj/bubbleformer_ckpt/Bubbleformer-L-PB-Subcooled.ckpt

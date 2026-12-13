@@ -1,4 +1,4 @@
-# Scores the split-head test with the reading rules of future_work/plans/EXPERIMENT_PLAN.md, Block 2c (written before the run). CPU.
+# Scores the split-head test with the reading rules of the experiment plan, Block 2c (written before the run). CPU.
 #   python scripts/split_head_score.py      reads results/oracle/noise_off/raw_*s0.pt and results/start_state/arms/raw_*s0.pt -> results/split_head/summary.json, text table on stdout
 # All arms: head seed 0, HPC3. 95% bootstrap on paired differences: over events (oracle), over starts (start-state; the same resampled starts in both terms).
 import json, os, sys

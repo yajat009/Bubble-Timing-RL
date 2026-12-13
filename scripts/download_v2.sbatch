@@ -7,6 +7,6 @@
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=16G
 #SBATCH --time=04:00:00
-#SBATCH --output=results/v2/logs/download_%j.out
+#SBATCH --output=slurm-download_%j.out
 
 /pub/ynagaraj/envs/bubble/bin/python scripts/download_bubbleml_v2.py "$@"

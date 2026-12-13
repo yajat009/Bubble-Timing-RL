@@ -12,7 +12,7 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=48G
 #SBATCH --time=06:00:00
-#SBATCH --output=results/posttrain/logs/exp5_rescaled_%j.out
+#SBATCH --output=slurm-exp5_rescaled_%j.out
 set -euo pipefail
 PY=/pub/ynagaraj/envs/bubble/bin/python
 CKPT=/pub/ynagaraj/bubbleformer_ckpt/Bubbleformer-S-PB-Subcooled.ckpt

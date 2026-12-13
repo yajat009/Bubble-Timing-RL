@@ -1,5 +1,5 @@
 #!/bin/bash
-# Block 2f (future_work/plans/EXPERIMENT_PLAN.md) on one Lambda A100: the frozen near-wall gate at Twall 97 and 107, head seeds 1-5. Run from the repo root on the instance, after
+# Block 2f (the experiment plan) on one Lambda A100: the frozen near-wall gate at Twall 97 and 107, head seeds 1-5. Run from the repo root on the instance, after
 #   fork_pack.tar is unpacked to /pub/ynagaraj, scripts/fork_lambda.sh setup, scripts/start_state_lambda.sh data
 #   bash scripts/gate_confirm_lambda.sh <gate row picked by Block 2e>
 # The full head (noise) is rerun here: the GPU type changes the random numbers, and both arms must share them. Seeds run in pairs of arms, so a stopped run still leaves whole seeds.

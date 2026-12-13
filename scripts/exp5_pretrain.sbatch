@@ -11,7 +11,7 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=48G
 #SBATCH --time=02:00:00
-#SBATCH --output=results/posttrain/logs/exp5_pretrain_%a_%j.out
+#SBATCH --output=slurm-exp5_pretrain_%a_%j.out
 set -euo pipefail
 SEED=${SLURM_ARRAY_TASK_ID:-0}
 PY=/pub/ynagaraj/envs/bubble/bin/python

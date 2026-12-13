@@ -1,4 +1,4 @@
-# Oracle tests T-A and T-B (future_work/01, "Three cheap oracle tests"; plan step 2): does the model fail to complete pinch-off, or fail to lift a bubble that has detached?
+# Oracle tests T-A and T-B (methods review, "Three cheap oracle tests"; plan step 2): does the model fail to complete pinch-off, or fail to lift a bubble that has detached?
 #   python scripts/oracle_v2.py catalog                CPU: simulation departures at Twall 97 and 107 (512 files -> 128 x 128 vapor mask): every wall bubble the tracker sees rise,
 #                                                       with its detachment frame (first frame its blob no longer touches row 0) -> <root>/oracle/catalog.json
 #   python scripts/oracle_v2.py run --seed 0           GPU: for each catalogued departure (at most --per-wall per Twall, fixed random choice):

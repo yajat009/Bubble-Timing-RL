@@ -1,5 +1,5 @@
 #!/bin/bash
-# Block 2d (future_work/plans/EXPERIMENT_PLAN.md): arms noise and tv of the start-state test at head seeds 1-5, one free HPC3 GPU per seed (no allocation charged). From the repo root: sbatch scripts/tv_seeds.sbatch
+# Block 2d (the experiment plan): arms noise and tv of the start-state test at head seeds 1-5, one free HPC3 GPU per seed (no allocation charged). From the repo root: sbatch scripts/tv_seeds.sbatch
 # Same starts and seed formula as the existing arms; output raw_s<seed>.pt and raw_tv_s<seed>.pt in <ROOT>/start_state. Fields go to the node's own disk. Safe to requeue: finished batches are kept.
 #SBATCH --job-name=tv-seeds
 #SBATCH --array=1-5
@@ -11,7 +11,7 @@
 #SBATCH --time=03:00:00
 #SBATCH --requeue
 #SBATCH --open-mode=append
-#SBATCH --output=/pub/ynagaraj/tv_seeds/job_%A_%a.out
+#SBATCH --output=slurm-job_%A_%a.out
 set -euo pipefail
 E=/pub/ynagaraj/envs/bubble/bin/python; ROOT=/pub/ynagaraj/tv_seeds; D=${TMPDIR:-/tmp}/fields_$SLURM_JOB_ID; SRC=/pub/ynagaraj/bubbleml2/PoolBoiling-Subcooled-FC72-2D
 export PYTHONPATH=/pub/ynagaraj/Bubbleformer:scripts OMP_NUM_THREADS=4

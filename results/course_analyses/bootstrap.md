@@ -79,7 +79,7 @@ Experiment 1 gate: NOT passed. Frozen, strict and loose counts come from detecto
 
 ## What it shows
 
-- **Measured: the Exp 6 claim is not confirmed.** The rule in `analysis/NEXT_RUNS.md` needs a positive difference for all 3 new seeds. They give -0.188, +0.003 and +0.135 (mean of 97 and 107); the mean is -0.017.
+- **Measured: the Exp 6 claim is not confirmed.** The pre-registered rule needs a positive difference for all 3 new seeds. They give -0.188, +0.003 and +0.135 (mean of 97 and 107); the mean is -0.017.
 - **Measured:** over all 6 seeds the gain is +0.036, 95% bootstrap [-0.068, +0.111], so it is not different from 0. The first 3 seeds alone gave +0.088.
 - **Interpretation:** there is no evidence that R3d adds rising bubbles on top of the tuned noise size. The interval is wide, so a gain or a loss of up to about 0.1 is still possible.
 - **Measured:** the mean rising ratio is below 1 for all methods at both temperatures. All bootstrap intervals are below 1. The t intervals of R2 (3 seeds that differ a lot) include 1.

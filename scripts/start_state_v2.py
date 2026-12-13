@@ -1,4 +1,4 @@
-# Start-state test (step 2 of future_work/README.md): is the rise deficit already there one forecast from a TRUE simulation state, or only from the model's own states?
+# Start-state test (step 2 of the follow-up plan): is the rise deficit already there one forecast from a TRUE simulation state, or only from the model's own states?
 #   python scripts/start_state_v2.py run --seed 0        GPU: for every locked evaluation start (starts_eval.npz, Twall 97 and 107) and snapshot 100/150/200 frames:
 #                                                         - "model": the static tuned rollout from the true start, as in fork_rl_v2.py farm (same noise formula), forked for 35 frames
 #                                                         - "true":  the simulation's own 5 frames at the same time, forked for 35 frames with the SAME fork noise

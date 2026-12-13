@@ -8,7 +8,7 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=48G
 #SBATCH --time=04:00:00
-#SBATCH --output=results/posttrain/logs/%x_%j.out
+#SBATCH --output=slurm-%x_%j.out
 set -euo pipefail
 export PYTHONPATH=/pub/ynagaraj/Bubbleformer:scripts
 O=results/posttrain/audit/audit_$1_$2

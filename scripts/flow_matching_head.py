@@ -239,7 +239,7 @@ def integrate_flow(velocity, z, condition, steps=8, method="euler"):
     """Move z from tau = 0 to tau = 1 along velocity(z, tau, condition) in `steps` equal steps.
 
     euler: first order, 1 velocity call per step. With few steps it shrinks the spread of the samples: for a
-        Gaussian target and the exact velocity, 8 steps give 0.74-0.85 of the true std (future_work/03, item 6).
+        Gaussian target and the exact velocity, 8 steps give 0.74-0.85 of the true std (code review, item 6).
     midpoint, heun: second order, 2 velocity calls per step. Heun evaluates the velocity at tau = 1 on its last step.
     """
     if method not in FLOW_METHODS:

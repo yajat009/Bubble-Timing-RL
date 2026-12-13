@@ -22,7 +22,9 @@
 
 ## Say this in the write-up
 
-- **The bubble tracker has not been checked against human labels.** Every number above depends on it. A 96-clip labeling set is ready but not labeled. This is the most important limitation.
+- **The bubble tracker was checked against 96 blind human labels and did not pass its preset rule (precision and recall at least 0.85).** On the model's own rollouts, precision is 1.00 (30 of 30 tracker rises are real; exact 95% lower limit 0.88) and recall 0.81 [0.63, 1.00]. On the simulation: 0.89 [0.72, 1.00] and 0.87 [0.67, 1.00]. Rise times agree within 1.1 frames on average. So the tracker rarely invents a rise in model output, but it may miss some.
+- **The labels are too few to confirm the deficit in own rollouts (finding 2) by themselves.** On the six training Twall, the tracker gives 0.22 for the model and 0.29 for the simulation (-0.07). The human labels give 0.27 [0.23, 0.37] and 0.30 [0.23, 0.42], a difference of -0.02 [-0.16, +0.09] (exploratory). The estimate hangs on 2 rises among 30 model clips that the tracker did not call a rise. Forecasts from true states, and Twall 97 and 107, were not labeled.
+- This is the most important limitation. Comparisons between versions of the model share the tracker, which helps, but it could still miss more rises in one version than in another.
 - **Twall 97 and 107 are no longer untouched test data.** Findings 3–9 explored variants on them. Findings 7–9 had their rules written before the run, but the ideas came from the same two temperatures.
 - The intervals are not corrected for the number of comparisons.
 - The locked Fork RL test stands as reported: no pass, RL minus the one-decision arm +0.0052 in error (95% interval -0.0007 to +0.0112, higher is worse).
@@ -32,9 +34,9 @@
 - No full training run and no confirmation at Twall 97 and 107. The pilot cannot show that training works; it can only say whether a full run is worth doing.
 - No test at unseen temperatures (Twall 85 and 117).
 - No neck-cut correction: finding 3 made it a low priority.
-- No human labels for the tracker.
+- The tracker was not repaired after it missed its rule. That would mean recomputing every number.
 
 ## Safe wording
 
 - *Can be said:* "In these tests, the head's shape correction accounts for most of the one-step rise deficit, and removing it does not repair long rollouts."
-- *Should not be said:* that the deficit is fixed, that pinch-off is proven correct, or that training on the model's own forecasts works.
+- *Should not be said:* that the tracker is validated, that the deficit is fixed, that pinch-off is proven correct, or that training on the model's own forecasts works.

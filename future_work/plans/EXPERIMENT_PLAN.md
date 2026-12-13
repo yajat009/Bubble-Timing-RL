@@ -34,6 +34,7 @@ All pass and kill thresholds below are proposals fixed before the runs. They are
 - Success criterion: precision and recall ≥ 0.85 on model clips.
 - Failure interpretation: fix the tracker before any GPU run.
 - Priority: MUST-RUN. CPU only, $0, 1–2 h of labeling.
+- **Result (Dec 13, 96 labels by Yajat): NO PASS.** Strict tracker, model clips: precision 1.00, recall 0.81 [0.63, 1.00] (rule: both at least 0.85). Simulation: 0.89 and 0.87. The tracker is not changed: no time to recompute everything, and the labels must not be used to tune it and then to judge it. Tables: results/tracker_labels/score.md and rates.md (the second is exploratory).
 - Ready to label (Dec 12): `results/tracker_labels/`, 96 clips from the six training Twall (full-head rollouts and simulation, shuffled, source hidden), one outlined bubble per clip. Label with `python3 scripts/label_fates_v2.py`, then score with `scripts/score_fate_labels_v2.py`. Pass, fixed before labeling: strict tracker on the model clips, precision and recall at least 0.85, a rise counting as right within 3 frames. Do not open `answer_key.json` or the second half of `scripts/make_fate_clips_v2.py` before labeling. The noise-arm clips of the first draft of this block are left out: the gate and tv work made that question less urgent.
 
 ### Block 2: Start-state test and oracle tests (step 2)

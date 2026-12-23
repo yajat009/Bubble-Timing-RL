@@ -1,0 +1,34 @@
+HOW TO LABEL THE BUBBLE CLIPS
+
+Unzip the folder first, then open START_HERE.html in Chrome, Firefox or Edge. Nothing to install.
+There are 40 clips of 30 frames. Black is vapor. The heated wall is at the bottom.
+Plan for 1 to 2 hours. Take breaks: your work is saved in that browser on that computer.
+
+WHAT TO CLICK
+Click a bubble in the FIRST frame where its main body no longer touches the area below the red line.
+Ask: was it touching below the red line in the previous frame, and is it clear of it now?
+
+- Click each departure once, near the middle of the bubble from left to right. Height does not matter.
+- Click bubbles of any size.
+- A bubble still joined to the wall by a thin neck has not left yet.
+- Ignore a leftover piece smaller than about 30% of the bubble it came from.
+- Skip bubbles that are already off the wall in frame 0.
+- If two bubbles each leave the wall, click both, even if they join afterwards.
+- If a wall bubble joins a floating one, click it in the first frame where the joined shape is clear of the red line.
+- If the same bubble touches down and lifts again, click only the first lift.
+- Some clips have ragged, noisy shapes. Use the same rule. Some clips have no departures at all.
+
+KEYS
+Left / right arrow   change frame (the previous frame is shown above the current one)
+2, then click        unsure: you cannot decide
+3, 4 or 5, then click   optional notes: passing_bubble, coalesced_liftoff, condensing
+Click a label in the list to remove it
+Enter                clip finished, go to the next one (also when it has no departures)
+
+BEFORE YOU PRESS ENTER
+Step through the clip a second time, watching only the red line, to catch any you missed.
+
+WHEN YOU ARE DONE
+Click "Download labels" and send back the file labels_40of40.csv.
+Please work alone, and do not look at anyone else's labels or results until you have sent yours.
+(labels_blank.csv is only needed if you prefer to type the rows by hand: clip, frame, x, category.)

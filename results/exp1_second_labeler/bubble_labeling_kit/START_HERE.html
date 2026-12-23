@@ -1,0 +1,68 @@
+<!doctype html><meta charset="utf-8"><title>Label bubble departures</title>
+<style>
+body{margin:0;background:#1d1f22;color:#e6e6e6;font:14px system-ui}
+#bar{display:flex;gap:8px;align-items:center;padding:8px 14px;flex-wrap:wrap}
+button{background:#33373c;color:#eee;border:1px solid #555;border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer}
+button.on{outline:2px solid #fff}
+#main{padding:0 14px}canvas{display:block;width:100%;background:#fff}
+#prev{opacity:.75;height:27vh}#cur{cursor:crosshair;height:32vh}
+.cap{margin:4px 0 2px;color:#bbb}
+#grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0}
+#grid div{font-size:11px;cursor:pointer;border:2px solid transparent}#grid div.on{border-color:#4da3ff}
+#list span{display:inline-block;margin:3px 6px 3px 0;padding:3px 8px;border-radius:5px;background:#33373c;cursor:pointer}
+#err{display:none;background:#b3261e;padding:10px 14px;font-weight:600}
+details{padding:4px 14px 8px;line-height:1.5}svg{background:#fff;margin-right:8px}figure{display:inline-block;margin:6px 10px 6px 0;width:200px;vertical-align:top}figcaption{font-size:12px}
+</style>
+<div id="err"></div>
+<details id="help"><summary><b>The rule, with made-up drawings</b></summary>
+A <b>departure</b> is the first frame where a bubble's main body no longer touches the bottom 2 rows (below the red line).
+Ignore leftover fragments smaller than about 30% of the bubble. Click the bubble in that frame.
+Click bubbles of <b>any size</b>, once each. Skip bubbles that are already off the wall in frame 0.
+If two bubbles each leave the wall, click both, even if they join afterwards. If the same bubble touches down and lifts again, click only the first lift.<br>
+<figure><svg width="200" height="90"><ellipse cx="100" cy="52" rx="30" ry="36"/><path d="M0 82H200" stroke="red"/></svg><figcaption>Touches the bottom rows: not yet</figcaption></figure>
+<figure><svg width="200" height="90"><ellipse cx="100" cy="36" rx="30" ry="26"/><path d="M96 55h8v35h-8z"/><path d="M0 82H200" stroke="red"/></svg><figcaption>Still joined by a neck: not yet</figcaption></figure>
+<figure><svg width="200" height="90"><ellipse cx="100" cy="34" rx="30" ry="28"/><ellipse cx="100" cy="86" rx="7" ry="5"/><path d="M0 82H200" stroke="red"/></svg><figcaption>Body is off, small leftover stays: departure, if this is the first such frame</figcaption></figure>
+<br><b>unsure</b>: you cannot decide. <b>passing_bubble</b>: a detached bubble passes close to a wall bubble.
+<b>coalesced_liftoff</b>: one of two merged wall bubbles lifts off. <b>condensing</b>: a wall bubble shrinks and vanishes.
+</details>
+<div id="bar"><button id="back">◀ Clip</button><b id="title"></b><button id="next">Finished, next clip (Enter)</button><span id="cats"></span><span id="prog"></span><button id="dl">Download labels</button></div>
+<div id="main">
+<div class="cap" id="pcap"></div><canvas id="prev" width="1485" height="462"></canvas>
+<div class="cap" id="ccap"></div><canvas id="cur" width="1485" height="462"></canvas>
+<div id="list"></div><div id="grid"></div></div>
+<script>
+// Panel boxes in the PNGs (the same in all clips). Each panel is 496 pixels wide and covers x = 88 to 424.
+const LEFT=[46,588,1130,1672,2215], BOTTOM=[226,437,648,860,1071,1283], W=496, H=154, PX=496/336, X_LEFT=88;
+const CATS=["departure","unsure","passing_bubble","coalesced_liftoff","condensing"], COLOR=["#1a9850","#e6a700","#3b7ddd","#a64dd6","#e0563b"];
+const $=id=>document.getElementById(id); let S, c=0, f=0, cat=0, img=new Image(), queue=Promise.resolve();
+function panel(cv,k,marks){const g=cv.getContext("2d");g.imageSmoothingEnabled=false;g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);
+  if(k<0||!img.complete||!img.naturalWidth)return;
+  g.drawImage(img,LEFT[k%5],BOTTOM[Math.floor(k/5)]-H+1,W,H,0,0,cv.width,cv.height);
+  if(marks)for(const l of S.labels)if(l.clip==S.clips[c]&&l.frame==k){const x=(l.x-X_LEFT)*PX/W*cv.width,w=cv.width>600?3:2;
+    g.fillStyle=COLOR[CATS.indexOf(l.category)];g.fillRect(x-w/2,0,w,cv.height);}}
+function draw(){const id=S.clips[c];$("title").textContent=`Clip ${id} (${c+1} of ${S.clips.length})`+(S.done.includes(id)?" ✓":"");
+  $("prog").textContent=`${S.done.length} of ${S.clips.length} finished`;
+  $("pcap").textContent=f?`Frame ${f-1} (previous, for comparison)`:"No previous frame";$("ccap").textContent=`Frame ${f}: click a bubble here to label it · ← → change frame`;
+  panel($("prev"),f-1,true);panel($("cur"),f,true);
+  [...$("grid").children].forEach((d,k)=>{d.className=k==f?"on":"";panel(d.firstChild,k,true)});
+  [...$("cats").children].forEach((b,k)=>b.className=k==cat?"on":"");
+  $("list").innerHTML="";S.labels.filter(l=>l.clip==id).sort((a,b)=>a.frame-b.frame).forEach(l=>{const s=document.createElement("span");
+    s.style.borderLeft="5px solid "+COLOR[CATS.indexOf(l.category)];s.textContent=`frame ${l.frame}, x ${Math.round(l.x)}, ${l.category}  ✕`;s.title="Remove";
+    s.onclick=()=>{S.labels.splice(S.labels.indexOf(l),1);save();draw()};$("list").append(s)});}
+const KEY="bubble-labels-v1";
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));$("err").style.display="none"}catch(e){$("err").style.display="block";$("err").textContent="NOT SAVED in this browser. Keep this tab open and download your labels before closing it."}}
+function download(){const n=S.done.length,left=S.clips.filter(x=>!S.done.includes(x));if(left.length&&!confirm(`Not finished yet: clips ${left.join(", ")}. Download a partial file anyway?`))return;
+  const rows=[...S.labels].sort((a,b)=>a.clip.localeCompare(b.clip)||a.frame-b.frame||a.x-b.x).map(l=>[l.clip,l.frame,Math.round(l.x),l.category].join(","));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([["clip,frame,x,category",...rows].join("\n")+"\n"],{type:"text/csv"}));a.download=`labels_${n}of${S.clips.length}.csv`;a.click()}
+function go(n){c=Math.max(0,Math.min(S.clips.length-1,n));f=0;img=new Image();img.onload=draw;img.src=`clips/clip_${S.clips[c]}.png`;draw()}
+function finish(){const id=S.clips[c];if(!S.done.includes(id))S.done.push(id);save();if(S.done.length==S.clips.length)alert("All 40 clips are finished. Click Download labels and send that file back.");go(c+1)}
+$("cur").onclick=e=>{const r=$("cur").getBoundingClientRect(),nx=Math.round(X_LEFT+(e.clientX-r.left)/r.width*W/PX);if(S.labels.some(l=>l.clip==S.clips[c]&&l.frame==f&&Math.abs(l.x-nx)<=3))return;S.labels.push({clip:S.clips[c],frame:f,x:Math.round(X_LEFT+(e.clientX-r.left)/r.width*W/PX),category:CATS[cat]});cat=0;save();draw()};
+$("back").onclick=()=>go(c-1);$("next").onclick=e=>{e.target.blur();finish()};
+CATS.forEach((k,i)=>{const b=document.createElement("button");b.textContent=`${i+1} ${k}`;b.style.borderLeft="6px solid "+COLOR[i];b.onclick=()=>{cat=i;b.blur();draw()};$("cats").append(b)});
+for(let k=0;k<30;k++){const d=document.createElement("div"),v=document.createElement("canvas");v.width=495;v.height=154;d.append(v,String(k));d.onclick=()=>{f=k;draw()};$("grid").append(d)}
+onkeydown=e=>{if(e.metaKey||e.ctrlKey||e.repeat&&e.key=="Enter")return;if(e.key=="ArrowRight")f=Math.min(29,f+1);else if(e.key=="ArrowLeft")f=Math.max(0,f-1);
+  else if("12345".includes(e.key))cat=+e.key-1;else if(e.key=="Enter"&&e.target==document.body)return finish();else return;e.preventDefault();draw()};
+$("dl").onclick=e=>{e.target.blur();download()};
+let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=old||{clips:[...Array(40).keys()].map(k=>String(k).padStart(2,"0")),labels:[],done:[]};$("help").open=!old;{const n=S.clips.findIndex(x=>!S.done.includes(x));go(n<0?0:n)}
+</script>
